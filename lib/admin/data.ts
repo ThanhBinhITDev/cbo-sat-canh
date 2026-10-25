@@ -88,8 +88,55 @@ export const getPartnerGroupsAdmin = () =>
   select<PartnerGroup>("partner_groups", { col: "sort_order" });
 export const getTeamAdmin = () => select<TeamMember>("team_members", { col: "sort_order" });
 export const getMediaAdmin = () => select<Media>("media", { col: "created_at", asc: false });
-export const getContactsAdmin = () =>
-  select<ContactMessage>("contact_messages", { col: "created_at", asc: false });
+/** Danh sách câu hỏi đang hoạt động (loại row đã xoá mềm). */
+export async function getContactsAdmin(): Promise<AdminResult<ContactMessage>> {
+  const supabase = await createClient();
+  if (!supabase) return NOT_CONFIGURED;
+
+  const { data, error } = await supabase
+    .from("contact_messages")
+    .select("*")
+    .is("deleted_at", null)
+    .order("created_at", { ascending: false });
+
+  if (error) return failWith("Không đọc được danh sách câu hỏi.", error.message);
+  return { ok: true as const, rows: (data ?? []) as ContactMessage[] };
+}
+
+/** Thùng rác: câu hỏi đã xoá mềm (deleted_at khác null), mới nhất trước. */
+export async function getDeletedContactsAdmin(): Promise<AdminResult<ContactMessage>> {
+  const supabase = await createClient();
+  if (!supabase) return NOT_CONFIGURED;
+
+  // Purge tự động: câu hỏi ở thùng rác quá 7 ngày sẽ bị xoá vĩnh viễn.
+  await purgeExpiredContactMessages(supabase);
+
+  const { data, error } = await supabase
+    .from("contact_messages")
+    .select("*")
+    .not("deleted_at", "is", null)
+    .order("deleted_at", { ascending: false });
+
+  if (error) return failWith("Không đọc được thùng rác câu hỏi.", error.message);
+  return { ok: true as const, rows: (data ?? []) as ContactMessage[] };
+}
+
+/** Số ngày lưu lịch sử trong thùng rác trước khi xoá vĩnh viễn. */
+export const TRASH_RETENTION_DAYS = 7;
+
+/** Xoá vĩnh viễn các câu hỏi đã ở thùng rác quá hạn. Best-effort, nuốt lỗi. */
+async function purgeExpiredContactMessages(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+) {
+  if (!supabase) return;
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - TRASH_RETENTION_DAYS);
+  await supabase
+    .from("contact_messages")
+    .delete()
+    .not("deleted_at", "is", null)
+    .lt("deleted_at", cutoff.toISOString());
+}
 export const getNewslettersAdmin = () =>
   select<Newsletter>("newsletters", { col: "created_at", asc: false });
 export const getProfilesAdmin = () => select<Profile>("profiles", { col: "created_at" });
@@ -126,7 +173,7 @@ export async function getDashboardStats(): Promise<AdminValue<DashboardStats>> {
   if (!supabase) return failValue(NOT_CONFIGURED.message, NOT_CONFIGURED.detail);
 
   const [messages, posts, subs] = await Promise.all([
-    supabase.from("contact_messages").select("id, status"),
+    supabase.from("contact_messages").select("id, status").is("deleted_at", null),
     supabase.from("posts").select("id, status"),
     supabase.from("newsletters").select("id, is_active"),
   ]);
@@ -163,6 +210,7 @@ export async function getLatestMessages(
   const { data, error } = await supabase
     .from("contact_messages")
     .select("*")
+    .is("deleted_at", null)
     .order("created_at", { ascending: false })
     .limit(limit);
 
@@ -210,7 +258,8 @@ export async function getMessagesPerDay(): Promise<AdminValue<number[]>> {
 
   const { data, error } = await supabase
     .from("contact_messages")
-    .select("created_at");
+    .select("created_at")
+    .is("deleted_at", null);
 
   if (error)
     return failValue("Không tải được biểu đồ câu hỏi.", error.message);
@@ -254,7 +303,7 @@ export async function getLinkCounts(): Promise<AdminValue<LinkCounts>> {
   if (!supabase) return failValue(NOT_CONFIGURED.message, NOT_CONFIGURED.detail);
 
   const [messages, posts, services, team] = await Promise.all([
-    supabase.from("contact_messages").select("id, status"),
+    supabase.from("contact_messages").select("id, status").is("deleted_at", null),
     supabase.from("posts").select("id"),
     supabase.from("services").select("id"),
     supabase.from("team_members").select("id"),

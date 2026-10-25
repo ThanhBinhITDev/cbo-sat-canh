@@ -5,6 +5,8 @@ export type SessionUser = {
   id: string;
   email: string;
   profile: Profile | null;
+  /** Tên chức vụ (bảng positions) nếu hồ sơ đã gán. */
+  positionName?: string | null;
 };
 
 /**
@@ -47,7 +49,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("*")
+    .select("*, positions ( name )")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -63,10 +65,14 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     if (!syncErr) (profile as { email: string }).email = user.email;
   }
 
+  const positionName =
+    (profile as { positions?: { name?: string } | null } | null)?.positions?.name ?? null;
+
   return {
     id: user.id,
     email: user.email ?? "",
     profile: (profile as Profile) ?? null,
+    positionName,
   };
 }
 

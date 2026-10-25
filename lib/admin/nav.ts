@@ -22,6 +22,17 @@ export const ADMIN_NAV: NavGroup[] = [
     label: "Tổng quan",
     items: [
       { href: "/admin", label: "Dashboard", roles: ["admin", "editor", "collaborator"], exact: true },
+      { href: "/admin/trang-ca-nhan", label: "Trang cá nhân", roles: ["admin", "editor", "collaborator"] },
+      { href: "/admin/the-nhan-vien", label: "Thẻ nhân viên", roles: ["admin", "editor", "collaborator"] },
+      { href: "/admin/tin-noi-bo", label: "Tin nội bộ", roles: ["admin", "editor", "collaborator"] },
+    ],
+  },
+  {
+    key: "people",
+    label: "Nhân sự",
+    items: [
+      { href: "/admin/chuc-vu", label: "Chức vụ & nhóm quyền", roles: ["admin"] },
+      { href: "/admin/dang-ky", label: "Duyệt đăng ký", roles: ["admin"] },
     ],
   },
   {
@@ -123,6 +134,11 @@ export const ADMIN_NAV: NavGroup[] = [
 /** Các trang ngoài menu, dùng cho breadcrumb. */
 const EXTRA_LABELS: Record<string, string> = {
   "/admin/ho-so": "Hồ sơ của tôi",
+  "/admin/trang-ca-nhan": "Trang cá nhân",
+  "/admin/tin-noi-bo/[slug]": "Đọc tin nội bộ",
+  "/admin/dang-ky": "Duyệt đăng ký",
+  "/admin/chuc-vu/[id]": "Sửa chức vụ",
+  "/admin/chuc-vu/nhom/[id]": "Sửa nhóm quyền",
   "/admin/nhiem-vu/moi": "Thêm nhiệm vụ",
   "/admin/nhiem-vu/[id]": "Chi tiết nhiệm vụ",
   "/admin/nhiem-vu/[id]/sua": "Sửa nhiệm vụ",

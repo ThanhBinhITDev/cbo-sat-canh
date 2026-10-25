@@ -11,12 +11,21 @@ export type Profile = {
   is_active: boolean;
   /** Được phép quản lý nhiệm vụ (giao việc, duyệt kết quả) do admin cấp. */
   can_manage_tasks: boolean;
+  /** Chức vụ trong tổ chức (bảng positions), null nếu chưa gán. */
+  position_id?: string | null;
+  /** Trang cá nhân: giới thiệu ngắn, liên hệ và mạng xã hội. */
+  bio?: string | null;
+  phone?: string | null;
+  facebook_url?: string | null;
+  zalo_url?: string | null;
   created_at: string;
   updated_at: string;
 };
 
 export type PostStatus = "draft" | "published";
 export type PostCategory = "tin-tuc" | "hoat-dong";
+/** public = tin công khai; internal = tin nội bộ (chỉ nhân sự). */
+export type PostVisibility = "public" | "internal";
 
 export type Post = {
   id: string;
@@ -28,6 +37,7 @@ export type Post = {
   cover_url: string | null;
   category: PostCategory;
   status: PostStatus;
+  visibility?: PostVisibility;
   author_id: string | null;
   is_featured: boolean;
   meta_title: string | null;
@@ -109,6 +119,8 @@ export type ContactMessage = {
   source: string;
   handled_by: string | null;
   created_at: string;
+  /** Soft-delete: khác null nghĩa là đang ở thùng rác (lưu 7 ngày rồi xoá vĩnh viễn). */
+  deleted_at?: string | null;
 };
 
 export type Newsletter = {
@@ -194,6 +206,121 @@ export const ROLE_LABELS: Record<Role, string> = {
   editor: "Biên tập viên",
   collaborator: "Cộng tác viên",
 };
+
+/* ------------------------------------------------------------------ *
+ * Chức vụ & nhóm quyền
+ * ------------------------------------------------------------------ */
+
+/** Bộ quyền chi tiết gắn với nhóm quyền (điều khiển menu + server action). */
+export const PERMISSION_OPTIONS = [
+  { key: "content.posts", label: "Bài viết & tin tức" },
+  { key: "content.media", label: "Quản lý ảnh" },
+  { key: "collab.tasks", label: "Nhận và cập nhật nhiệm vụ" },
+  { key: "collab.manage", label: "Giao việc & duyệt kết quả" },
+  { key: "achievements.view", label: "Xem thành tích, xếp hạng" },
+  { key: "projects.view", label: "Dự án" },
+  { key: "events.view", label: "Hoạt động" },
+  { key: "docs.view", label: "Tài liệu nội bộ" },
+  { key: "notify.view", label: "Thông báo nội bộ" },
+  { key: "contacts.view", label: "Câu hỏi liên hệ" },
+  { key: "cards.manage", label: "Quản lý thẻ của mọi thành viên" },
+] as const;
+
+export type Permission = (typeof PERMISSION_OPTIONS)[number]["key"];
+
+export const PERMISSION_LABELS: Record<Permission, string> = Object.fromEntries(
+  PERMISSION_OPTIONS.map((p) => [p.key, p.label]),
+) as Record<Permission, string>;
+
+export type PositionGroup = {
+  id: string;
+  key: string;
+  name: string;
+  description: string | null;
+  role: Role;
+  can_manage_tasks: boolean;
+  permissions: string[];
+  sort_order: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type CardStyle = "executive" | "member";
+
+export type Position = {
+  id: string;
+  key: string;
+  name: string;
+  group_id: string;
+  card_style: CardStyle;
+  sort_order: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+/** Chức vụ kèm nhóm quyền (join khi hiển thị). */
+export type PositionWithGroup = Position & {
+  position_groups: Pick<PositionGroup, "id" | "name" | "role" | "permissions"> | null;
+};
+
+/* ------------------------------------------------------------------ *
+ * Đăng ký mở tài khoản
+ * ------------------------------------------------------------------ */
+
+export type AccountRequestStatus = "pending" | "approved" | "rejected";
+
+export type AccountRequest = {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  position_id: string | null;
+  desired_position: string | null;
+  message: string | null;
+  status: AccountRequestStatus;
+  review_note: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_profile_id: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export const ACCOUNT_REQUEST_STATUS_LABELS: Record<AccountRequestStatus, string> = {
+  pending: "Chờ duyệt",
+  approved: "Đã duyệt",
+  rejected: "Từ chối",
+};
+
+/* ------------------------------------------------------------------ *
+ * Thẻ nhân viên — 1:1 với profiles
+ * ------------------------------------------------------------------ */
+
+/** Chuẩn thẻ dọc: 54 × 86 mm; cỡ lớn 72 × 102 mm. */
+export type CardSize = "standard" | "large";
+
+export type MemberCard = {
+  profile_id: string;
+  display_name: string | null;
+  position: string | null;
+  department: string | null;
+  employee_code: string | null;
+  phone: string | null;
+  joined_on: string | null;
+  /** 'auto' = theo chức vụ; ngược lại ghi đè kiểu thẻ. */
+  card_style?: "auto" | CardStyle;
+  card_size?: CardSize;
+  created_at?: string;
+  updated_at?: string;
+};
+
+/** Hồ sơ rút gọn dùng để dựng thẻ nhân viên. */
+export type CardProfile = Pick<
+  Profile,
+  "id" | "full_name" | "email" | "role" | "avatar_url" | "is_active"
+> & { position_id?: string | null };
 
 /* ------------------------------------------------------------------ *
  * Cộng tác — nhiệm vụ (Giai đoạn 1)

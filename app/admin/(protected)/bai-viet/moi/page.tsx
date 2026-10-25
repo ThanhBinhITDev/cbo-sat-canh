@@ -7,13 +7,14 @@ export default async function NewPostPage({
 }: PageProps<"/admin/bai-viet/moi">) {
   await requireRole(["admin", "editor"]);
   const sp = await searchParams;
+  const internal = sp.visibility === "internal";
   return (
     <div className="grid gap-4">
       <Flash
         flash={typeof sp.flash === "string" ? sp.flash : undefined}
         error={typeof sp.err === "string" ? sp.err : undefined}
       />
-      <PostEditor />
+      <PostEditor defaultVisibility={internal ? "internal" : "public"} />
     </div>
   );
 }

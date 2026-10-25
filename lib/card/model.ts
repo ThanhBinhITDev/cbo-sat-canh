@@ -1,0 +1,138 @@
+import type {
+  CardProfile,
+  CardSize,
+  CardStyle,
+  MemberCard,
+  PositionWithGroup,
+  Role,
+} from "@/lib/types";
+import { ROLE_LABELS } from "@/lib/types";
+
+/** Dữ liệu đã ghép để vẽ thẻ: ưu tiên dữ liệu thẻ, thiếu thì lấy từ hồ sơ. */
+export type CardView = {
+  profileId: string;
+  fullName: string;
+  /** Chức vụ in trên thẻ (đã là chức vụ thật của tổ chức). */
+  position: string;
+  employeeCode: string;
+  email: string;
+  joinedOn: string | null;
+  roleLabel: string;
+  avatarUrl: string | null;
+  /** Kiểu thẻ đã chốt (không còn 'auto'). */
+  style: CardStyle;
+  size: CardSize;
+};
+
+export const CARD_ORG_LABEL = "Tổ chức dựa vào cộng đồng,";
+export const CARD_ORG_BRAND = "CBO Sát Cánh";
+
+export const CARD_STYLE_LABELS: Record<CardStyle, string> = {
+  executive: "Ban điều hành — nền đậm",
+  member: "Thành viên — nền sáng",
+};
+
+export const CARD_SIZE_LABELS: Record<CardSize, string> = {
+  standard: "Thẻ chuẩn 54 × 86 mm (dọc)",
+  large: "Thẻ lớn 72 × 102 mm (dọc)",
+};
+
+/** Định nghĩa 2 cỡ thẻ dọc: tỉ lệ đúng mm thật, phóng to để vẽ nét. */
+export const CARD_SIZES: Record<
+  CardSize,
+  { width: number; height: number; pxPerMm: number; label: string; code: string }
+> = {
+  standard: {
+    width: 810,
+    height: 1290,
+    pxPerMm: 15,
+    label: "54 × 86 mm",
+    code: "54x86",
+  },
+  large: {
+    width: 1080,
+    height: 1530,
+    pxPerMm: 15,
+    label: "72 × 102 mm",
+    code: "72x102",
+  },
+};
+
+export const CARD_MM: Record<CardSize, { width: number; height: number }> = {
+  standard: { width: 54, height: 86 },
+  large: { width: 72, height: 102 },
+};
+
+/** Mã nhân viên mặc định khi người dùng chưa nhập: 6 ký tự đầu của UUID. */
+export function defaultEmployeeCode(profileId: string): string {
+  return profileId.replace(/-/g, "").slice(0, 6).toUpperCase();
+}
+
+export function isCardSize(value: unknown): value is CardSize {
+  return value === "standard" || value === "large";
+}
+
+export function isCardStyle(value: unknown): value is CardStyle {
+  return value === "executive" || value === "member";
+}
+
+/** Kiểu thẻ hiệu lực: ghi đè trên thẻ → kiểu của chức vụ → thành viên. */
+export function resolveCardStyle(
+  cardStyle: MemberCard["card_style"] | undefined,
+  positionStyle: CardStyle | undefined,
+): CardStyle {
+  if (isCardStyle(cardStyle)) return cardStyle;
+  return positionStyle ?? "member";
+}
+
+export function resolveCard(
+  profile: CardProfile,
+  card?: MemberCard | null,
+  position?: PositionWithGroup | null,
+): CardView {
+  const positionName =
+    card?.position?.trim() ||
+    position?.name?.trim() ||
+    ROLE_LABELS[profile.role as Role] ||
+    "Thành viên";
+
+  return {
+    profileId: profile.id,
+    fullName: card?.display_name?.trim() || profile.full_name || profile.email,
+    position: positionName,
+    employeeCode: card?.employee_code?.trim() || defaultEmployeeCode(profile.id),
+    email: profile.email,
+    joinedOn: card?.joined_on ?? null,
+    roleLabel: ROLE_LABELS[profile.role as Role] ?? "Thành viên",
+    avatarUrl: profile.avatar_url,
+    style: resolveCardStyle(card?.card_style, position?.card_style),
+    size: isCardSize(card?.card_size) ? card.card_size : "standard",
+  };
+}
+
+/** Tên tệp an toàn cho mọi hệ điều hành (bỏ dấu tiếng Việt). */
+export function cardFileBase(view: CardView): string {
+  const slug = view.fullName
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 40);
+  const code = view.employeeCode.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 20);
+  const size = CARD_SIZES[view.size].code;
+  return ["the-nhan-vien", size, slug || "thanh-vien", code].filter(Boolean).join("-");
+}
+
+export function formatCardDate(value: string | null): string {
+  if (!value) return "—";
+  const date = new Date(`${value}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(date);
+}

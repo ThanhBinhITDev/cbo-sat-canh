@@ -6,7 +6,9 @@ import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import AccountCreateForm from "@/components/admin/AccountCreateForm";
 import { ToastForm } from "@/components/admin/ProfileForms";
 import { getProfilesAdmin } from "@/lib/admin/data";
+import { getPositions } from "@/lib/admin/positions";
 import { toggleAccountActive, updateAccountRole, toggleManageTasks } from "@/lib/admin/actions";
+import { updateAccountPosition } from "@/lib/admin/position-actions";
 import { getSessionUser } from "@/lib/auth";
 import { ROLE_LABELS, type Role } from "@/lib/types";
 import { formatDate } from "@/lib/format";
@@ -22,7 +24,9 @@ export default async function AccountsPage({
 }: PageProps<"/admin/tai-khoan">) {
   const sp = await searchParams;
   const current = await getSessionUser();
-  const result = await getProfilesAdmin();
+  const [result, positionsRes] = await Promise.all([getProfilesAdmin(), getPositions()]);
+  const positions = positionsRes.ok ? positionsRes.rows.filter((p) => p.is_active) : [];
+  const positionById = new Map(positions.map((p) => [p.id, p]));
 
   return (
     <>
@@ -75,6 +79,7 @@ export default async function AccountsPage({
                     <tr>
                       <th>Họ tên</th>
                       <th>Email</th>
+                      <th>Chức vụ</th>
                       <th>Vai trò</th>
                       <th>Quyền cộng tác</th>
                       <th>Trạng thái</th>
@@ -117,6 +122,49 @@ export default async function AccountsPage({
                             </div>
                           </td>
                           <td className="text-ink/70">{row.email}</td>
+                          <td>
+                            <ToastForm
+                              action={updateAccountPosition}
+                              loading="Đang cập nhật chức vụ..."
+                            >
+                              <input type="hidden" name="profile_id" value={row.id} />
+                              <select
+                                name="position_id"
+                                defaultValue={row.position_id ?? ""}
+                                className="select !w-auto !max-w-[190px] !py-1.5 !text-xs"
+                                disabled={isSelf}
+                              >
+                                <option value="">— Chưa gán —</option>
+                                {positions.map((p) => (
+                                  <option key={p.id} value={p.id}>
+                                    {p.name}
+                                  </option>
+                                ))}
+                              </select>
+                              {!isSelf && (
+                                <button
+                                  type="submit"
+                                  className="ml-1.5 rounded-lg border border-line px-2 py-1.5 text-[11px] font-bold text-ink/60 hover:border-primary hover:text-primary"
+                                >
+                                  Lưu
+                                </button>
+                              )}
+                            </ToastForm>
+                            {(() => {
+                              const pos = row.position_id
+                                ? positionById.get(row.position_id)
+                                : undefined;
+                              return pos ? (
+                                <span className="mt-1 block text-[11px] text-ink/45">
+                                  {pos.position_groups?.name ?? "—"}
+                                </span>
+                              ) : (
+                                <span className="mt-1 block text-[11px] text-ink/45">
+                                  Chưa có nhóm quyền
+                                </span>
+                              );
+                            })()}
+                          </td>
                           <td>
                             {isSelf ? (
                               <span className={`badge ${ROLE_BADGES[row.role]}`}>

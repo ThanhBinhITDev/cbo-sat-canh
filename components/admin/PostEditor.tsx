@@ -2,18 +2,22 @@
 
 import { useMemo, useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
-import { Save, ImageIcon, X } from "lucide-react";
+import { Save, ImageIcon, X, Lock, Globe } from "lucide-react";
 import { savePost } from "@/lib/admin/actions";
 import { submitWithToast } from "@/lib/admin/submit-with-toast";
 import { slugify } from "@/lib/slug";
-import { CATEGORY_LABELS, type Post } from "@/lib/types";
+import { CATEGORY_LABELS, type Post, type PostVisibility } from "@/lib/types";
 import { BackLink, Field } from "./ui";
 import RichTextEditor from "./RichTextEditor";
 import ImageDialog from "./ImageDialog";
 
-type Props = { post?: Post | null };
+type Props = {
+  post?: Post | null;
+  /** Chọn sẵn phạm vi khi tạo mới (từ trang Tin nội bộ). */
+  defaultVisibility?: PostVisibility;
+};
 
-export default function PostEditor({ post }: Props) {
+export default function PostEditor({ post, defaultVisibility = "public" }: Props) {
   const [pending, startTransition] = useTransition();
   const [state, setState] = useState<{ ok: boolean; message?: string } | null>(null);
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -34,6 +38,13 @@ export default function PostEditor({ post }: Props) {
   const [slugTouched, setSlugTouched] = useState(Boolean(post));
   const [cover, setCover] = useState(post?.cover_url ?? "");
   const [coverOpen, setCoverOpen] = useState(false);
+  const [visibility, setVisibility] = useState<PostVisibility>(
+    post?.visibility === "internal"
+      ? "internal"
+      : post
+        ? "public"
+        : defaultVisibility,
+  );
 
   const effectiveSlug = useMemo(() => {
     if (slugTouched) return slug;
@@ -174,6 +185,50 @@ export default function PostEditor({ post }: Props) {
 
         {/* ---------------- Cột phụ ---------------- */}
         <div className="space-y-4">
+          <div className="card p-5">
+            <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-ink/60">
+              Phạm vi hiển thị
+            </h2>
+
+            <input type="hidden" name="visibility" value={visibility} />
+            <div className="grid gap-2">
+              <button
+                type="button"
+                onClick={() => setVisibility("public")}
+                className={`flex items-start gap-2.5 rounded-xl border p-3 text-left transition ${
+                  visibility === "public"
+                    ? "border-primary bg-primary/5"
+                    : "border-line hover:border-primary/40"
+                }`}
+              >
+                <Globe size={16} className="mt-0.5 shrink-0 text-primary" />
+                <span>
+                  <span className="block text-sm font-semibold">Tin công khai</span>
+                  <span className="block text-xs text-ink/60">
+                    Hiện ở trang Tin tức và trang chủ cho mọi người.
+                  </span>
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisibility("internal")}
+                className={`flex items-start gap-2.5 rounded-xl border p-3 text-left transition ${
+                  visibility === "internal"
+                    ? "border-primary bg-primary/5"
+                    : "border-line hover:border-primary/40"
+                }`}
+              >
+                <Lock size={16} className="mt-0.5 shrink-0 text-primary" />
+                <span>
+                  <span className="block text-sm font-semibold">Tin nội bộ</span>
+                  <span className="block text-xs text-ink/60">
+                    Chỉ thành viên đã đăng nhập mới đọc được.
+                  </span>
+                </span>
+              </button>
+            </div>
+          </div>
+
           <div className="card p-5">
             <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-ink/60">
               Xuất bản

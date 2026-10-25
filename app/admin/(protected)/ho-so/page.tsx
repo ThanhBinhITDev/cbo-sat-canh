@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { KeyRound, Mail, ShieldCheck, UserRound } from "lucide-react";
+import Link from "next/link";
+import { IdCard, KeyRound, Mail, ShieldCheck, UserRound } from "lucide-react";
 import { Field, Flash, PageHeader, Panel, PanelHead } from "@/components/admin/ui";
 import AvatarPicker from "@/components/admin/AvatarPicker";
 import { ToastForm } from "@/components/admin/ProfileForms";
@@ -16,7 +17,7 @@ export default async function ProfilePage({
 }: PageProps<"/admin/ho-so">) {
   const sp = await searchParams;
   const user = await getSessionUser();
-  if (!user?.profile) redirect("/admin/login");
+  if (!user?.profile) redirect("/dang-nhap");
   const p = user.profile;
 
   return (
@@ -155,10 +156,44 @@ export default async function ProfilePage({
           <div className="card flex items-center gap-3 p-4">
             <ShieldCheck size={18} className="shrink-0 text-primary" />
             <p className="text-sm text-ink/70">
-              Vai trò hiện tại:{" "}
+              Chức vụ:{" "}
+              <b className="text-primary-dark">
+                {user.positionName ?? "chưa được gán"}
+              </b>
+              <br />
+              Vai trò hệ thống:{" "}
               <b className="text-primary-dark">{ROLE_LABELS[p.role]}</b>
-              {p.role !== "admin" && " — liên hệ quản trị viên nếu cần đổi."}
+              {p.role !== "admin" && " — do quản trị viên gán theo chức vụ."}
             </p>
+          </div>
+
+          <div className="card flex items-center gap-3 p-4">
+            <IdCard size={18} className="shrink-0 text-primary" />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-ink">Thẻ nhân viên</p>
+              <p className="text-xs text-ink/60">
+                Cập nhật chức danh và xuất thẻ PNG/PDF.
+              </p>
+            </div>
+            <Link
+              href="/admin/the-nhan-vien"
+              className="btn btn-ghost !py-2 text-xs"
+            >
+              Mở thẻ
+            </Link>
+          </div>
+
+          <div className="card flex items-center gap-3 p-4">
+            <UserRound size={18} className="shrink-0 text-primary" />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-ink">Trang cá nhân</p>
+              <p className="text-xs text-ink/60">
+                Giới thiệu bản thân, số điện thoại và mạng xã hội.
+              </p>
+            </div>
+            <Link href="/admin/trang-ca-nhan" className="btn btn-ghost !py-2 text-xs">
+              Mở trang
+            </Link>
           </div>
         </div>
       </div>

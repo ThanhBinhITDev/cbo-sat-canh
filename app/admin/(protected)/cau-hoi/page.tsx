@@ -1,10 +1,15 @@
 import Link from "next/link";
-import { Phone, MessageCircle, Mail, Trash2, Inbox } from "lucide-react";
+import { Phone, MessageCircle, Mail, Trash2, Inbox, RotateCcw } from "lucide-react";
 import { Flash, PageHeader, Panel, PanelHead, EmptyState } from "@/components/admin/ui";
 import { ErrorState } from "@/components/admin/States";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
-import { getContactsAdmin } from "@/lib/admin/data";
-import { deleteContactMessage, updateContactStatus } from "@/lib/admin/actions";
+import { getContactsAdmin, getDeletedContactsAdmin, TRASH_RETENTION_DAYS } from "@/lib/admin/data";
+import {
+  deleteContactMessage,
+  updateContactStatus,
+  restoreContactMessage,
+  purgeContactMessage,
+} from "@/lib/admin/actions";
 import { ToastForm } from "@/components/admin/ProfileForms";
 import { getSessionUser } from "@/lib/auth";
 import { SERVICE_OPTIONS, type ContactStatus } from "@/lib/types";
@@ -15,7 +20,15 @@ const FILTERS = [
   { value: "new", label: "Mới" },
   { value: "replied", label: "Đã trả lời" },
   { value: "archived", label: "Đã lưu trữ" },
+  { value: "trash", label: "Thùng rác" },
 ];
+
+/** Số ngày còn lại trước khi câu hỏi ở thùng rác bị xoá vĩnh viễn. */
+function daysLeft(deletedAt: string): number {
+  const deleted = new Date(deletedAt).getTime();
+  const cutoff = deleted + TRASH_RETENTION_DAYS * 86_400_000;
+  return Math.max(0, Math.ceil((cutoff - Date.now()) / 86_400_000));
+}
 
 const SERVICE_LABELS = Object.fromEntries(SERVICE_OPTIONS.map((o) => [o.value, o.label]));
 
@@ -29,17 +42,34 @@ export default async function ContactMessagesPage({
   searchParams,
 }: PageProps<"/admin/cau-hoi">) {
   const sp = await searchParams;
-  const [result, user] = await Promise.all([getContactsAdmin(), getSessionUser()]);
+  const status = typeof sp.trang_thai === "string" ? sp.trang_thai : "";
+  const isTrash = status === "trash";
+
+  const [activeResult, trashResult, user] = await Promise.all([
+    getContactsAdmin(),
+    isTrash ? getDeletedContactsAdmin() : Promise.resolve(null),
+    getSessionUser(),
+  ]);
+  const result = activeResult;
   const role = user?.profile?.role;
   const canEdit = role === "admin" || role === "editor";
   const canDelete = role === "admin";
-  const status = typeof sp.trang_thai === "string" ? sp.trang_thai : "";
   const selectedId = typeof sp.chon === "string" ? sp.chon : "";
 
-  const rows = result.ok
-    ? result.rows.filter((r) => (status ? r.status === status : true))
-    : [];
-  const selected = result.ok ? result.rows.find((r) => r.id === selectedId) : undefined;
+  // Tab thùng rác lấy dữ liệu từ trashResult, các tab còn lại từ result.
+  const rows = isTrash
+    ? (trashResult?.ok ? trashResult.rows : [])
+    : result.ok
+      ? result.rows.filter((r) => (status ? r.status === status : true))
+      : [];
+  const selected = isTrash
+    ? (trashResult?.ok ? trashResult.rows.find((r) => r.id === selectedId) : undefined)
+    : result.ok
+      ? result.rows.find((r) => r.id === selectedId)
+      : undefined;
+  const activeCount = result.ok ? result.rows.length : 0;
+  const trashCount = trashResult?.ok ? trashResult.rows.length : 0;
+
   const basePath = (s: string, id?: string) =>
     `/admin/cau-hoi?trang_thai=${encodeURIComponent(s)}${id ? `&chon=${id}` : ""}`;
 
@@ -50,7 +80,7 @@ export default async function ContactMessagesPage({
         description="Tin nhắn gửi từ biểu mẫu liên hệ ở trang khách."
         action={
           <span className="inline-flex items-center gap-1.5 rounded-xl bg-muted px-3 py-2 text-xs font-bold text-ink/60">
-            <Inbox size={15} /> {result.ok ? result.rows.length : 0} câu hỏi
+            <Inbox size={15} /> {activeCount} câu hỏi
           </span>
         }
       />
@@ -60,12 +90,15 @@ export default async function ContactMessagesPage({
         error={typeof sp.err === "string" ? sp.err : undefined}
       />
 
-      {!result.ok ? (
-        <ErrorState message={result.message} detail={result.detail} />
+      {(!result.ok || (isTrash && !trashResult?.ok)) ? (
+        <ErrorState
+          message={(!result.ok ? result.message : trashResult?.ok ? "" : (trashResult as { message: string }).message) || "Có lỗi xảy ra."}
+          detail={!result.ok ? result.detail : trashResult?.ok ? undefined : (trashResult as { detail?: string }).detail}
+        />
       ) : (
         <>
-          <div className="mb-4 flex flex-wrap gap-2">
-            {FILTERS.map((f) => (
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            {FILTERS.filter((f) => f.value !== "trash").map((f) => (
               <Link
                 key={f.value}
                 href={basePath(f.value)}
@@ -83,15 +116,46 @@ export default async function ContactMessagesPage({
                 </span>
               </Link>
             ))}
+
+            {canDelete && (
+              <Link
+                href={basePath("trash")}
+                className={`ml-auto rounded-xl px-4 py-2 text-sm font-bold transition ${
+                  isTrash
+                    ? "bg-amber-500 text-white"
+                    : "border border-line bg-white text-ink/65 hover:border-amber-500 hover:text-amber-600"
+                }`}
+              >
+                <Trash2 size={14} className="mr-1 inline" />
+                Thùng rác
+                <span className="ml-2 opacity-70">{trashCount}</span>
+              </Link>
+            )}
           </div>
+
+          {isTrash && (
+            <p className="mb-4 rounded-xl bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-700">
+              Câu hỏi bị xoá sẽ nằm ở thùng rác {TRASH_RETENTION_DAYS} ngày trước khi bị xoá
+              vĩnh viễn. Bạn có thể khôi phục trong thời gian này.
+            </p>
+          )}
 
           <div className="grid gap-5 xl:grid-cols-[1.5fr,1fr]">
             <Panel>
-              <PanelHead title="Danh sách" subtitle={`${rows.length} câu hỏi`} />
+              <PanelHead
+                title={isTrash ? "Thùng rác" : "Danh sách"}
+                subtitle={`${rows.length} câu hỏi`}
+              />
               {rows.length === 0 ? (
                 <EmptyState
-                  title="Chưa có câu hỏi nào"
-                  description="Câu hỏi từ trang Liên hệ sẽ tự động xuất hiện tại đây."
+                  title={isTrash ? "Thùng rác trống" : "Chưa có câu hỏi nào"}
+                  description={
+                    isTrash
+                      ? "Chưa có câu hỏi nào bị xoá. Câu hỏi bị xoá sẽ nằm ở đây trong " +
+                        TRASH_RETENTION_DAYS +
+                        " ngày."
+                      : "Câu hỏi từ trang Liên hệ sẽ tự động xuất hiện tại đây."
+                  }
                 />
               ) : (
                 <div className="overflow-x-auto">
@@ -102,7 +166,7 @@ export default async function ContactMessagesPage({
                         <th>Số điện thoại</th>
                         <th>Dịch vụ</th>
                         <th>Nội dung</th>
-                        <th>Trạng thái</th>
+                        {isTrash ? <th>Còn lại</th> : <th>Trạng thái</th>}
                         <th>Thời gian</th>
                       </tr>
                     </thead>
@@ -138,13 +202,30 @@ export default async function ContactMessagesPage({
                               {row.message}
                             </Link>
                           </td>
-                          <td>
-                            <span className={`badge ${STATUS_BADGE[row.status].cls}`}>
-                              {STATUS_BADGE[row.status].label}
-                            </span>
-                          </td>
+                          {isTrash ? (
+                            <td>
+                              {(() => {
+                                const left = daysLeft(row.deleted_at ?? "");
+                                return (
+                                  <span
+                                    className={`badge ${left <= 2 ? "badge-red" : "badge-gray"}`}
+                                  >
+                                    {left} ngày
+                                  </span>
+                                );
+                              })()}
+                            </td>
+                          ) : (
+                            <td>
+                              <span className={`badge ${STATUS_BADGE[row.status].cls}`}>
+                                {STATUS_BADGE[row.status].label}
+                              </span>
+                            </td>
+                          )}
                           <td className="whitespace-nowrap text-ink/60">
-                            {formatTime(row.created_at)}
+                            {isTrash
+                              ? formatTime(row.deleted_at)
+                              : formatTime(row.created_at)}
                           </td>
                         </tr>
                       ))}
@@ -165,8 +246,14 @@ export default async function ContactMessagesPage({
               ) : (
                 <Panel>
                   <PanelHead
-                    title="Chi tiết câu hỏi"
-                    subtitle={formatTime(selected.created_at)}
+                    title={isTrash ? "Câu hỏi trong thùng rác" : "Chi tiết câu hỏi"}
+                    subtitle={
+                      isTrash
+                        ? `Xoá lúc ${formatTime(selected.deleted_at)} · còn ${daysLeft(
+                            selected.deleted_at ?? "",
+                          )} ngày`
+                        : formatTime(selected.created_at)
+                    }
                   />
                   <div className="space-y-4 p-5">
                     <div className="rounded-2xl bg-muted p-4">
@@ -217,7 +304,32 @@ export default async function ContactMessagesPage({
                       )}
                     </div>
 
-                    {canEdit ? (
+                    {isTrash ? (
+                      canDelete && (
+                        <div className="space-y-2 border-t border-line pt-4">
+                          <p className="label">Thao tác</p>
+                          <ToastForm action={restoreContactMessage} loading="Đang khôi phục...">
+                            <input type="hidden" name="id" value={selected.id} />
+                            <button
+                              type="submit"
+                              className="btn btn-primary w-full px-4 py-2 text-xs"
+                            >
+                              <RotateCcw size={15} /> Khôi phục
+                            </button>
+                          </ToastForm>
+                          <ToastForm action={purgeContactMessage} loading="Đang xoá vĩnh viễn...">
+                            <input type="hidden" name="id" value={selected.id} />
+                            <ConfirmSubmit confirmText="Xoá vĩnh viễn? Hành động này không thể hoàn tác.">
+                              <Trash2 size={15} /> Xoá vĩnh viễn
+                            </ConfirmSubmit>
+                          </ToastForm>
+                          <p className="text-xs text-ink/50">
+                            Câu hỏi sẽ tự xoá vĩnh viễn sau {TRASH_RETENTION_DAYS} ngày. Khôi
+                            phục để đưa về danh sách chính.
+                          </p>
+                        </div>
+                      )
+                    ) : canEdit ? (
                       <div className="space-y-2 border-t border-line pt-4">
                         <p className="label">Cập nhật trạng thái</p>
                         <div className="grid gap-2 sm:grid-cols-3">
@@ -252,16 +364,17 @@ export default async function ContactMessagesPage({
                       </div>
                     )}
 
-                    {canDelete && (
+                    {!isTrash && canDelete && (
                       <div className="border-t border-line pt-4">
-                        <ToastForm action={deleteContactMessage} loading="Đang xoá câu hỏi...">
+                        <ToastForm action={deleteContactMessage} loading="Đang chuyển vào thùng rác...">
                           <input type="hidden" name="id" value={selected.id} />
-                          <ConfirmSubmit confirmText="Xoá vĩnh viễn câu hỏi này?">
+                          <ConfirmSubmit confirmText="Chuyển câu hỏi này vào thùng rác?">
                             <Trash2 size={15} /> Xoá câu hỏi
                           </ConfirmSubmit>
                         </ToastForm>
                         <p className="mt-2 text-xs text-ink/50">
-                          Chỉ quản trị viên mới xoá được câu hỏi.
+                          Chỉ quản trị viên mới xoá được. Câu hỏi được lưu {TRASH_RETENTION_DAYS}{" "}
+                          ngày trong thùng rác trước khi xoá vĩnh viễn.
                         </p>
                       </div>
                     )}

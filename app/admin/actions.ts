@@ -45,5 +45,5 @@ export async function signOut() {
   const supabase = await createClient();
   if (supabase) await supabase.auth.signOut();
   revalidatePath("/", "layout");
-  redirect("/admin/login");
+  redirect("/dang-nhap");
 }

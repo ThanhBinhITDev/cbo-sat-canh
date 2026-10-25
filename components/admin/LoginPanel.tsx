@@ -4,21 +4,41 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Loader2, ShieldAlert, ArrowLeft } from "lucide-react";
+import { Loader2, ShieldAlert, ArrowLeft, LogIn } from "lucide-react";
 import { signIn } from "@/app/admin/actions";
 import { submitWithToast } from "@/lib/admin/submit-with-toast";
 
-export default function LoginPanel({ logoSquareUrl }: { logoSquareUrl?: string | null }) {
+/** Chỉ cho phép quay lại đường dẫn nội bộ trong khu quản trị. */
+function safeRedirect(value?: string | null) {
+  if (!value) return "/admin";
+  const path = value.trim();
+  const internal = path === "/admin" || path.startsWith("/admin/");
+  if (!internal || path.startsWith("//") || path.includes("..") || /[\\\s]/.test(path)) {
+    return "/admin";
+  }
+  return path;
+}
+
+export default function LoginPanel({
+  logoSquareUrl,
+  redirectTo,
+}: {
+  logoSquareUrl?: string | null;
+  /** Trang sẽ mở sau khi đăng nhập (mặc định /admin). */
+  redirectTo?: string | null;
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [state, setState] = useState<{ error?: string } | null>(null);
+  const target = safeRedirect(redirectTo);
+
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setState(null);
     const formData = new FormData(e.currentTarget);
     startTransition(async () => {
       const result = await submitWithToast(formData, signIn, { loading: "Đang đăng nhập..." });
-      if (result.ok) router.replace("/admin");
+      if (result.ok) router.replace(target);
       else setState({ error: result.message });
     });
   };
@@ -51,14 +71,14 @@ export default function LoginPanel({ logoSquareUrl }: { logoSquareUrl?: string |
               <p className="text-lg font-extrabold leading-tight">
                 CBO Sát Cánh
               </p>
-              <p className="text-xs text-white/80">Trang quản trị nội dung</p>
+              <p className="text-xs text-white/80">Khu vực nội bộ</p>
             </div>
           </div>
 
           <div className="p-7">
             <h1 className="text-xl font-bold">Đăng nhập</h1>
             <p className="mb-6 mt-1 text-sm text-ink/65">
-              Dùng tài khoản được cấp để quản trị website.
+              Dùng chung cho quản trị viên, biên tập viên và cộng tác viên.
             </p>
 
             <form onSubmit={onSubmit} className="space-y-4">
@@ -103,7 +123,11 @@ export default function LoginPanel({ logoSquareUrl }: { logoSquareUrl?: string |
                 disabled={pending}
                 className="btn btn-primary w-full disabled:opacity-60"
               >
-                {pending && <Loader2 size={18} className="animate-spin" />}
+                {pending ? (
+                  <Loader2 size={18} className="animate-spin" />
+                ) : (
+                  <LogIn size={18} />
+                )}
                 {pending ? "Đang đăng nhập..." : "Đăng nhập"}
               </button>
             </form>
@@ -112,6 +136,13 @@ export default function LoginPanel({ logoSquareUrl }: { logoSquareUrl?: string |
 
         <p className="mt-5 text-center text-xs text-ink/50">
           Quên mật khẩu? Liên hệ quản trị viên để được đặt lại.
+        </p>
+
+        <p className="mt-2 text-center text-xs text-ink/60">
+          Chưa có tài khoản?{" "}
+          <Link href="/dang-ky" className="font-bold text-primary hover:underline">
+            Gửi đơn đăng ký tham gia
+          </Link>
         </p>
       </div>
     </main>

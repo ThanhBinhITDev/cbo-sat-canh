@@ -190,7 +190,7 @@ export type PostListItem = Pick<
 > & { author_name?: string | null; author_avatar_url?: string | null };
 
 const POST_SELECT =
-  "id, slug, title, excerpt, cover_url, category, published_at, is_featured, author_id";
+  "id, slug, title, excerpt, cover_url, category, visibility, published_at, is_featured, author_id";
 
 export async function getPosts(options?: {
   category?: string;
@@ -205,7 +205,8 @@ export async function getPosts(options?: {
   let query = supabase
     .from("posts")
     .select(POST_SELECT)
-    .eq("status", "published");
+    .eq("status", "published")
+    .eq("visibility", "public");
 
   if (options?.category) query = query.eq("category", options.category);
   if (options?.featured) query = query.eq("is_featured", true);
@@ -268,6 +269,7 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
     .select("*")
     .eq("slug", slug)
     .eq("status", "published")
+    .eq("visibility", "public")
     .maybeSingle();
 
   if (!data) return null;

@@ -32,7 +32,7 @@ export async function updateSession(request: NextRequest) {
       !request.nextUrl.pathname.startsWith("/admin/login")
     ) {
       const url = request.nextUrl.clone();
-      url.pathname = "/admin/login";
+      url.pathname = "/dang-nhap";
       url.search = "";
       return NextResponse.redirect(url);
     }
@@ -65,20 +65,37 @@ export async function updateSession(request: NextRequest) {
 
   const path = request.nextUrl.pathname;
 
-  if (path.startsWith("/admin/login")) {
+  // Trang đăng nhập dùng chung (ngoài khu /admin). Đã đăng nhập thì vào thẳng.
+  if (path === "/dang-nhap") {
     if (user) {
       const url = request.nextUrl.clone();
-      url.pathname = "/admin";
+      const den = request.nextUrl.searchParams.get("den") ?? "";
+      const ok =
+        (den === "/admin" || den.startsWith("/admin/")) &&
+        !den.startsWith("//") &&
+        !den.includes("..");
+      url.pathname = ok ? den : "/admin";
       url.search = "";
       return NextResponse.redirect(url);
     }
     return response;
   }
 
+  // Đường dẫn cũ /admin/login → trang đăng nhập chung.
+  if (path.startsWith("/admin/login")) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/dang-nhap";
+    if (user) {
+      url.pathname = "/admin";
+      url.search = "";
+    }
+    return NextResponse.redirect(url);
+  }
+
   // TODO(PROBE): bypass đăng nhập tạm — chỉ hoạt động ngoài production.
   if (path.startsWith("/admin") && !user && !probeEnabled) {
     const url = request.nextUrl.clone();
-    url.pathname = "/admin/login";
+    url.pathname = "/dang-nhap";
     url.search = path !== "/admin" ? `?den=${encodeURIComponent(path)}` : "";
     return NextResponse.redirect(url);
   }

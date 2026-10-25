@@ -20,7 +20,7 @@ async function getCroppedFile(
     img.src = src;
   });
 
-  const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, 1));
+  const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight, 1));
   const width = Math.round(area.width * scale);
   const height = Math.round(area.height * scale);
   const canvas = document.createElement("canvas");
@@ -30,10 +30,10 @@ async function getCroppedFile(
   if (!ctx) throw new Error("Không tạo được canvas.");
   ctx.drawImage(
     image,
-    area.x * scale,
-    area.y * scale,
-    area.width * scale,
-    area.height * scale,
+    area.x,
+    area.y,
+    area.width,
+    area.height,
     0,
     0,
     width,

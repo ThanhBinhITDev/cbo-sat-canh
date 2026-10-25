@@ -26,6 +26,11 @@ import {
   ClipboardList,
   Trophy,
   Award,
+  IdCard,
+  ShieldCheck,
+  UserRoundCheck,
+  Newspaper,
+  Contact,
 } from "lucide-react";
 import Image from "next/image";
 import { signOut } from "@/app/admin/actions";
@@ -39,6 +44,11 @@ import {
 
 const ICONS: Record<string, ReactNode> = {
   "/admin": <LayoutDashboard size={18} />,
+  "/admin/the-nhan-vien": <IdCard size={18} />,
+  "/admin/chuc-vu": <ShieldCheck size={18} />,
+  "/admin/dang-ky": <UserRoundCheck size={18} />,
+  "/admin/trang-ca-nhan": <Contact size={18} />,
+  "/admin/tin-noi-bo": <Newspaper size={18} />,
   "/admin/bai-viet": <FileText size={18} />,
   "/admin/noi-dung": <FileCode2 size={18} />,
   "/admin/anh": <Images size={18} />,

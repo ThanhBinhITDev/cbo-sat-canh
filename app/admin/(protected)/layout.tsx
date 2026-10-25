@@ -15,7 +15,7 @@ export default async function ProtectedLayout({
   const quota = await getQuotaStatus();
   const brand = normalizeBrand((await getSettings()).brand);
 
-  if (!user) redirect("/admin/login");
+  if (!user) redirect("/dang-nhap");
   if (!user.profile) {
     // Đã đăng nhập nhưng chưa có hồ sơ (chưa được cấp quyền)
     return (

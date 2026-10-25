@@ -35,6 +35,7 @@ import type {
   ContactStatus,
   PostCategory,
   PostStatus,
+  PostVisibility,
   Role,
 } from "@/lib/types";
 
@@ -337,6 +338,9 @@ export async function savePost(
   const contentHtml = cleanPostHtml(str(formData.get("content_html"), 200_000));
   const category = str(formData.get("category")) as PostCategory;
   const status = str(formData.get("status")) as PostStatus;
+  // Tin nội bộ: chỉ nhân sự đọc được, không lên trang công khai.
+  const visibility: PostVisibility =
+    str(formData.get("visibility")) === "internal" ? "internal" : "public";
 
   if (!title) return { ok: false, message: "Vui lòng nhập tiêu đề." };
   if (!htmlToText(contentHtml)) return { ok: false, message: "Vui lòng nhập nội dung bài viết." };
@@ -386,6 +390,7 @@ export async function savePost(
     cover_url: coverUrl,
     category,
     status,
+    visibility,
     is_featured: bool(formData.get("is_featured")),
     meta_title: str(formData.get("meta_title"), 180) || null,
     meta_description: str(formData.get("meta_description"), 320) || null,
@@ -1258,10 +1263,52 @@ export async function deleteContactMessage(_prev: ActionState | null, formData: 
     guard(e, path);
   }
   await assertWritable(path);
-  const err = await remove("contact_messages", str(formData.get("id")));
+  const err = await write(
+    "contact_messages",
+    { id: str(formData.get("id")), deleted_at: new Date().toISOString() },
+    { onConflict: "id" },
+  );
   if (err) fail(path, `Không xoá được: ${err}`);
   revalidatePath("/admin/cau-hoi");
-    flash(path, "Đã xoá câu hỏi.");
+    flash(path, "Đã chuyển câu hỏi vào thùng rác (lưu 7 ngày trước khi xoá vĩnh viễn).");
+  });
+}
+
+/** Khôi phục câu hỏi từ thùng rác. */
+export async function restoreContactMessage(_prev: ActionState | null, formData: FormData): Promise<ActionState> {
+  const path = "/admin/cau-hoi?trang_thai=trash";
+  return run(async () => {
+    try {
+      await requireRole(["admin"]);
+    } catch (e) {
+      guard(e, path);
+    }
+    await assertWritable(path);
+    const err = await write(
+      "contact_messages",
+      { id: str(formData.get("id")), deleted_at: null },
+      { onConflict: "id" },
+    );
+    if (err) fail(path, `Không khôi phục được: ${err}`);
+    revalidatePath("/admin/cau-hoi");
+    flash(path, "Đã khôi phục câu hỏi.", false, { trang_thai: "trash" });
+  });
+}
+
+/** Xoá vĩnh viễn một câu hỏi đang ở thùng rác. */
+export async function purgeContactMessage(_prev: ActionState | null, formData: FormData): Promise<ActionState> {
+  const path = "/admin/cau-hoi?trang_thai=trash";
+  return run(async () => {
+    try {
+      await requireRole(["admin"]);
+    } catch (e) {
+      guard(e, path);
+    }
+    await assertWritable(path);
+    const err = await remove("contact_messages", str(formData.get("id")));
+    if (err) fail(path, `Không xoá được: ${err}`);
+    revalidatePath("/admin/cau-hoi");
+    flash(path, "Đã xoá vĩnh viễn câu hỏi.", false, { trang_thai: "trash" });
   });
 }
 
