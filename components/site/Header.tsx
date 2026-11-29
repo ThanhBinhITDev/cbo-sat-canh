@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { Menu, X, Phone, MapPin, Search, Globe } from "lucide-react";
+import { Menu, X, Phone, MapPin, Search, Globe, IdCard } from "lucide-react";
 import SearchModal from "@/components/site/SearchModal";
 import ThemeSwitcher from "@/components/site/ThemeSwitcher";
 import type { HeaderContent } from "@/lib/types";
@@ -131,6 +131,12 @@ export default function Header({
                 {item.label}
               </Link>
             ))}
+            <Link
+              href="/tao-the"
+              className="nav-link inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2 text-[0.95rem] font-semibold text-primary xl:px-3.5 xl:text-[1rem]"
+            >
+              <IdCard size={15} aria-hidden /> Tạo thẻ
+            </Link>
           </nav>
 
           <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
@@ -227,6 +233,13 @@ export default function Header({
                   {item.label}
                 </Link>
               ))}
+              <Link
+                href="/tao-the"
+                onClick={() => setOpen(false)}
+                className="flex w-full items-center gap-2 rounded-xl px-4 py-3 text-base font-semibold text-primary transition hover:bg-muted"
+              >
+                <IdCard size={18} aria-hidden /> Tạo thẻ nhân viên
+              </Link>
             </nav>
 
             <div className="shrink-0 border-t border-line p-4">
