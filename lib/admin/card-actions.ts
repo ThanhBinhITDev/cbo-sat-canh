@@ -54,6 +54,11 @@ export async function saveMemberCard(
     const joinedOn = text(formData.get("joined_on"), 10);
     const rawSize = text(formData.get("card_size"), 20);
     const rawStyle = text(formData.get("card_style"), 20);
+    const logoField = formData.get("logo_url");
+    const logoUrl = isAdmin && typeof logoField === "string" ? logoField.trim() : undefined;
+    if (logoUrl && !/^https?:\/\//i.test(logoUrl)) {
+      return fail("Đường dẫn logo không hợp lệ.");
+    }
 
     if (joinedOn && !/^\d{4}-\d{2}-\d{2}$/.test(joinedOn)) {
       return fail("Ngày tham gia không hợp lệ.");
@@ -75,6 +80,7 @@ export async function saveMemberCard(
         joined_on: joinedOn || null,
         card_size: cardSize,
         card_style: cardStyle,
+        ...(logoUrl !== undefined ? { logo_url: logoUrl || null } : {}),
         updated_at: new Date().toISOString(),
       },
       { onConflict: "profile_id" },

@@ -242,11 +242,30 @@ export type PositionGroup = {
   permissions: string[];
   sort_order: number;
   is_active: boolean;
+  /** Nhóm thẻ quyết định màu + logo in trên thẻ của ban này. */
+  card_theme_id?: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+/** Nhóm thẻ: bộ màu + logo dùng chung cho một hoặc nhiều ban. */
+export type CardTheme = {
+  id: string;
+  key: string;
+  name: string;
+  primary_color: string;
+  dark_color: string;
+  accent_color: string;
+  logo_url: string | null;
+  sort_order: number;
+  is_active: boolean;
   created_at: string;
   updated_at: string;
 };
 
 export type CardStyle = "executive" | "member";
+
+export type CardPaletteKey = "cbo" | "green" | "brown" | "purple";
 
 export type Position = {
   id: string;
@@ -262,7 +281,10 @@ export type Position = {
 
 /** Chức vụ kèm nhóm quyền (join khi hiển thị). */
 export type PositionWithGroup = Position & {
-  position_groups: Pick<PositionGroup, "id" | "name" | "role" | "permissions"> | null;
+  position_groups: Pick<
+    PositionGroup,
+    "id" | "name" | "role" | "permissions" | "card_theme_id"
+  > | null;
 };
 
 /* ------------------------------------------------------------------ *
@@ -312,11 +334,41 @@ export type MemberCard = {
   /** 'auto' = theo chức vụ; ngược lại ghi đè kiểu thẻ. */
   card_style?: "auto" | CardStyle;
   card_size?: CardSize;
+  /** Logo riêng của thẻ này (admin đặt) — ưu tiên hơn logo nhóm thẻ. */
+  logo_url?: string | null;
   created_at?: string;
   updated_at?: string;
 };
 
 /** Hồ sơ rút gọn dùng để dựng thẻ nhân viên. */
+export type CardRequestStatus = "pending" | "approved" | "printed" | "rejected";
+
+export type CardRequest = {
+  id: string;
+  /** Khoá ổn định theo thiết bị gửi; null với yêu cầu cũ. */
+  client_key: string | null;
+  full_name: string;
+  position: string;
+  employee_code: string;
+  avatar_url: string | null;
+  logo_key: string;
+  card_style: CardStyle;
+  palette_key: CardPaletteKey;
+  status: CardRequestStatus;
+  review_note: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export const CARD_REQUEST_STATUS_LABELS: Record<CardRequestStatus, string> = {
+  pending: "Chờ duyệt",
+  approved: "Đã duyệt",
+  printed: "Đã in",
+  rejected: "Từ chối",
+};
+
 export type CardProfile = Pick<
   Profile,
   "id" | "full_name" | "email" | "role" | "avatar_url" | "is_active"

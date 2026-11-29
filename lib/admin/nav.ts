@@ -22,9 +22,6 @@ export const ADMIN_NAV: NavGroup[] = [
     label: "Tổng quan",
     items: [
       { href: "/admin", label: "Dashboard", roles: ["admin", "editor", "collaborator"], exact: true },
-      { href: "/admin/trang-ca-nhan", label: "Trang cá nhân", roles: ["admin", "editor", "collaborator"] },
-      { href: "/admin/the-nhan-vien", label: "Thẻ nhân viên", roles: ["admin", "editor", "collaborator"] },
-      { href: "/admin/tin-noi-bo", label: "Tin nội bộ", roles: ["admin", "editor", "collaborator"] },
     ],
   },
   {
@@ -32,6 +29,8 @@ export const ADMIN_NAV: NavGroup[] = [
     label: "Nhân sự",
     items: [
       { href: "/admin/chuc-vu", label: "Chức vụ & nhóm quyền", roles: ["admin"] },
+      { href: "/admin/the-nhan-vien", label: "Quản lý thẻ nhân viên", roles: ["admin"] },
+      { href: "/admin/the-nhan-vien/in", label: "In thẻ & duyệt đơn", roles: ["admin"] },
       { href: "/admin/dang-ky", label: "Duyệt đăng ký", roles: ["admin"] },
     ],
   },
@@ -65,45 +64,43 @@ export const ADMIN_NAV: NavGroup[] = [
     key: "collab",
     label: "Cộng tác",
     items: [
-      { href: "/admin/viec-cua-toi", label: "Việc của tôi", roles: ["admin", "editor", "collaborator"] },
-      { href: "/admin/nhiem-vu", label: "Nhiệm vụ", roles: ["admin", "editor", "collaborator"], manageOnly: true },
+      { href: "/admin/nhiem-vu", label: "Quản lý nhiệm vụ", roles: ["admin", "editor"], manageOnly: true },
     ],
   },
   {
     key: "achievements",
     label: "Thành tích",
     items: [
-      { href: "/admin/xep-hang", label: "Bảng xếp hạng", roles: ["admin", "editor", "collaborator"] },
       { href: "/admin/dong-gop", label: "Ghi nhận đóng góp", roles: ["admin", "editor", "collaborator"], manageOnly: true },
-      { href: "/admin/huy-chuong", label: "Huy chương", roles: ["admin"], manageOnly: true },
+      { href: "/admin/huy-chuong", label: "Quản lý huy chương", roles: ["admin"] },
     ],
   },
   {
     key: "projects",
     label: "Dự án",
     items: [
-      { href: "/admin/du-an", label: "Danh sách dự án", roles: ["admin", "editor", "collaborator"], manageOnly: true },
+      { href: "/admin/du-an", label: "Quản lý dự án", roles: ["admin", "editor"], manageOnly: true },
     ],
   },
   {
     key: "events",
     label: "Hoạt động",
     items: [
-      { href: "/admin/hoat-dong", label: "Danh sách hoạt động", roles: ["admin", "editor", "collaborator"], manageOnly: true },
+      { href: "/admin/hoat-dong", label: "Quản lý hoạt động", roles: ["admin", "editor"], manageOnly: true },
     ],
   },
   {
     key: "docs",
     label: "Tài liệu nội bộ",
     items: [
-      { href: "/admin/tai-lieu", label: "Tài liệu", roles: ["admin", "editor", "collaborator"], manageOnly: true },
+      { href: "/admin/tai-lieu", label: "Quản lý tài liệu", roles: ["admin", "editor"] },
     ],
   },
   {
     key: "notify",
     label: "Thông báo",
     items: [
-      { href: "/admin/thong-bao", label: "Thông báo nội bộ", roles: ["admin", "editor", "collaborator"], manageOnly: true },
+      { href: "/admin/thong-bao", label: "Quản lý thông báo", roles: ["admin", "editor"] },
     ],
   },
   {
@@ -133,32 +130,10 @@ export const ADMIN_NAV: NavGroup[] = [
 
 /** Các trang ngoài menu, dùng cho breadcrumb. */
 const EXTRA_LABELS: Record<string, string> = {
-  "/admin/ho-so": "Hồ sơ của tôi",
-  "/admin/trang-ca-nhan": "Trang cá nhân",
-  "/admin/tin-noi-bo/[slug]": "Đọc tin nội bộ",
   "/admin/dang-ky": "Duyệt đăng ký",
   "/admin/chuc-vu/[id]": "Sửa chức vụ",
   "/admin/chuc-vu/nhom/[id]": "Sửa nhóm quyền",
-  "/admin/nhiem-vu/moi": "Thêm nhiệm vụ",
-  "/admin/nhiem-vu/[id]": "Chi tiết nhiệm vụ",
-  "/admin/nhiem-vu/[id]/sua": "Sửa nhiệm vụ",
-  "/admin/xep-hang": "Bảng xếp hạng",
   "/admin/dong-gop": "Ghi nhận đóng góp",
-  "/admin/huy-chuong": "Huy chương",
-  "/admin/huy-chuong/moi": "Thêm huy chương",
-  "/admin/huy-chuong/[id]/sua": "Sửa huy chương",
-  "/admin/du-an": "Dự án",
-  "/admin/du-an/moi": "Thêm dự án",
-  "/admin/du-an/[id]": "Chi tiết dự án",
-  "/admin/du-an/[id]/sua": "Sửa dự án",
-  "/admin/hoat-dong": "Hoạt động",
-  "/admin/hoat-dong/moi": "Thêm hoạt động",
-  "/admin/hoat-dong/[id]": "Chi tiết hoạt động",
-  "/admin/hoat-dong/[id]/sua": "Sửa hoạt động",
-  "/admin/tai-lieu": "Tài liệu nội bộ",
-  "/admin/tai-lieu/moi": "Tải lên tài liệu",
-  "/admin/tai-lieu/[id]": "Chi tiết tài liệu",
-  "/admin/thong-bao": "Thông báo nội bộ",
   "/admin/bao-cao": "Báo cáo cộng tác",
 };
 

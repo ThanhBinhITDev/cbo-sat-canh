@@ -18,6 +18,27 @@ export const AppSwal = Swal.mixin({
   buttonsStyling: false,
 });
 
+export function notify({
+  title,
+  text,
+  icon = "info",
+  timer = 3800,
+}: {
+  title: string;
+  text?: string;
+  icon?: "success" | "error" | "info" | "warning";
+  timer?: number;
+}) {
+  return AppSwal.fire({
+    icon,
+    title,
+    text,
+    confirmButtonText: "Đóng",
+    timer,
+    timerProgressBar: true,
+  });
+}
+
 /**
  * Hộp thoại xác nhận thao tác (Xoá, Khoá, Thay đổi...)
  */

@@ -1,4 +1,6 @@
+import QRCode from "qrcode";
 import {
+  CARD_MM,
   CARD_ORG_BRAND,
   CARD_ORG_LABEL,
   CARD_SIZES,
@@ -201,11 +203,23 @@ type Palette = {
   headerBrand: string;
 };
 
+/** Làm tối/sáng một màu hex để dựng gradient cùng tông. */
+function shadeHex(hex: string, amount: number): string {
+  const m = /^#([0-9a-fA-F]{6})$/.exec(hex.trim());
+  if (!m) return hex;
+  const n = parseInt(m[1], 16);
+  const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => {
+    const next = amount < 0 ? c * (1 + amount) : c + (255 - c) * amount;
+    return Math.max(0, Math.min(255, Math.round(next)));
+  });
+  return `#${ch.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+}
+
 function paletteFor(view: CardView, theme: CardTheme): Palette {
   if (view.style === "executive") {
     return {
       bg: theme.dark,
-      bgAlt: "#0F2A5C",
+      bgAlt: shadeHex(theme.dark, -0.16),
       band: "rgba(255,255,255,0.10)",
       name: "#FFFFFF",
       position: theme.accent,
@@ -234,22 +248,56 @@ function paletteFor(view: CardView, theme: CardTheme): Palette {
   };
 }
 
+function drawGuide(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  const lw = 0.3;
+  const inset = lw * 1.6;
+  ctx.strokeStyle = "rgba(255,255,255,0.95)";
+  ctx.lineWidth = lw * 2;
+  ctx.strokeRect(inset, inset, w - inset * 2, h - inset * 2);
+  ctx.strokeStyle = "rgba(0,0,0,0.5)";
+  ctx.lineWidth = lw;
+  ctx.strokeRect(inset, inset, w - inset * 2, h - inset * 2);
+}
+
 /* ------------------------------------------------------------------ *
  * Vẽ thẻ
  * ------------------------------------------------------------------ */
+
+export type DrawOptions = {
+  /** Bo góc như trên web. Tắt khi in hàng loạt để không mất 4 góc. */
+  rounded?: boolean;
+  /** Vẽ đường cắt mảnh quanh thẻ (dùng cho bản in A4). */
+  guide?: boolean;
+};
+
+/** Trộn màu thương hiệu với màu của nhóm thẻ (nếu có). */
+function themeForView(view: CardView, base: CardTheme): CardTheme {
+  if (!view.theme) return base;
+  return {
+    ...base,
+    primary: view.theme.primary || base.primary,
+    dark: view.theme.dark || base.dark,
+    accent: view.theme.accent || base.accent,
+  };
+}
 
 export async function drawCard(
   canvas: HTMLCanvasElement,
   view: CardView,
   theme: CardTheme,
   logoUrl?: string | null,
+  options: DrawOptions = {},
 ): Promise<void> {
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Không tạo được canvas.");
 
+  const rounded = options.rounded !== false;
+  const guide = options.guide === true;
+
   const size = CARD_SIZES[view.size] ?? CARD_SIZES.standard;
   const W = size.width;
   const H = size.height;
+  theme = themeForView(view, theme);
   const P = paletteFor(view, theme);
   const family = theme.fontFamily;
 
@@ -258,13 +306,18 @@ export async function drawCard(
   ctx.setTransform(CARD_SCALE, 0, 0, CARD_SCALE, 0, 0);
   ctx.clearRect(0, 0, W, H);
 
-  const [avatar, logo] = await Promise.all([
+  const [logo, avatar] = await Promise.all([
+    loadImage(view.logoUrl || logoUrl || null),
     loadImage(view.avatarUrl),
-    loadImage(logoUrl ?? null),
   ]);
 
   ctx.save();
-  roundRect(ctx, 0, 0, W, H, Math.round(W * 0.085));
+  if (rounded) {
+    roundRect(ctx, 0, 0, W, H, Math.round(W * 0.085));
+  } else {
+    ctx.beginPath();
+    ctx.rect(0, 0, W, H);
+  }
   ctx.clip();
 
   // --- Nền ---
@@ -461,6 +514,183 @@ export async function drawCard(
   setLetterSpacing(ctx, "0px");
 
   ctx.restore();
+
+  if (guide) drawGuide(ctx, W, H);
+}
+
+export type CardBackInfo = {
+  qrUrl: string;
+  logoUrl?: string | null;
+  hotline?: string[];
+  email?: string;
+  fanpage?: string;
+  address?: string;
+};
+
+export async function drawCardBack(
+  canvas: HTMLCanvasElement,
+  view: CardView,
+  theme: CardTheme,
+  info: CardBackInfo,
+  options: DrawOptions = {},
+): Promise<void> {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Không tạo được canvas.");
+
+  const rounded = options.rounded !== false;
+  const size = CARD_SIZES[view.size] ?? CARD_SIZES.standard;
+  const W = size.width;
+  const H = size.height;
+  const t = themeForView(view, theme);
+  const family = t.fontFamily;
+  const P = paletteFor(view, t);
+  const dark = view.style === "executive";
+
+  canvas.width = W * CARD_SCALE;
+  canvas.height = H * CARD_SCALE;
+  ctx.setTransform(CARD_SCALE, 0, 0, CARD_SCALE, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  const logo = await loadImage(view.logoUrl || info.logoUrl || null);
+
+  ctx.save();
+  if (rounded) {
+    roundRect(ctx, 0, 0, W, H, Math.round(W * 0.085));
+  } else {
+    ctx.beginPath();
+    ctx.rect(0, 0, W, H);
+  }
+  ctx.clip();
+
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, dark ? shadeHex(P.bg, -0.12) : P.bgAlt);
+  bg.addColorStop(0.55, P.bg);
+  bg.addColorStop(1, dark ? shadeHex(P.bg, -0.06) : P.bg);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.globalAlpha = dark ? 0.1 : 0.06;
+  ctx.fillStyle = dark ? "#FFFFFF" : t.primary;
+  ctx.beginPath();
+  ctx.arc(W * 0.92, H * 0.86, W * 0.34, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  const pad = Math.round(W * 0.08);
+  const innerW = W - pad * 2;
+  let cursor = Math.round(H * 0.06);
+
+  if (logo) {
+    const iw = logo.naturalWidth || logo.width;
+    const ih = logo.naturalHeight || logo.height;
+    const maxH = Math.round(H * 0.09);
+    const scale = Math.min(innerW / iw, maxH / ih);
+    const dw = Math.round(iw * scale);
+    const dh = Math.round(ih * scale);
+    ctx.drawImage(logo, Math.round((W - dw) / 2), cursor, dw, dh);
+    cursor += dh;
+  }
+
+  const orgSize = Math.max(12, Math.round(W * 0.03));
+  const labelSize = Math.round(orgSize * 0.78);
+  const brandSize = Math.round(orgSize * 1.27);
+  cursor += Math.round(orgSize * 1.1);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  ctx.fillStyle = dark ? "rgba(255,255,255,0.7)" : P.headerLabel;
+  setLetterSpacing(ctx, "0.6px");
+  ctx.font = `500 ${labelSize}px ${family}`;
+  ctx.fillText(CARD_ORG_LABEL, W / 2, cursor);
+  cursor += Math.round(labelSize * 1.2);
+  ctx.fillStyle = dark ? "#FFFFFF" : P.headerBrand;
+  ctx.font = `800 ${brandSize}px ${family}`;
+  ctx.fillText(CARD_ORG_BRAND.toUpperCase(), W / 2, cursor);
+  cursor += Math.round(brandSize * 1.15);
+
+  const brandWidth = ctx.measureText(CARD_ORG_BRAND.toUpperCase()).width;
+  const ruleHeight = Math.max(2, Math.round(W * 0.003));
+  ctx.fillStyle = dark ? P.position : t.primary;
+  ctx.fillRect(W / 2 - brandWidth / 2, cursor, brandWidth, ruleHeight);
+  cursor += ruleHeight + Math.round(brandSize * 0.9);
+  setLetterSpacing(ctx, "0px");
+
+  const guideTitleSize = Math.round(W * 0.024);
+  ctx.fillStyle = dark ? P.position : t.primary;
+  ctx.font = `800 ${guideTitleSize}px ${family}`;
+  ctx.fillText("HƯỚNG DẪN SỬ DỤNG", W / 2, cursor);
+  cursor += Math.round(guideTitleSize * 1.25);
+
+  const tipSize = Math.round(W * 0.021);
+  ctx.fillStyle = dark ? "rgba(255,255,255,0.72)" : P.muted;
+  ctx.font = `500 ${tipSize}px ${family}`;
+  for (const tip of [
+    "Xuất trình thẻ khi được yêu cầu.",
+    "Quét mã để xem thông tin liên hệ.",
+    "Báo mất thẻ cho ban quản trị.",
+  ]) {
+    ctx.fillText(tip, W / 2, cursor);
+    cursor += Math.round(tipSize * 1.7);
+  }
+  cursor += Math.round(H * 0.018);
+
+  const qrSize = Math.round(Math.min(W * 0.52, H * 0.33));
+  const qrBox = qrSize + Math.round(W * 0.06);
+  const qrX = Math.round((W - qrBox) / 2);
+  roundRect(ctx, qrX, cursor, qrBox, qrBox, Math.round(W * 0.04));
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fill();
+
+  const qrCanvas = document.createElement("canvas");
+  await QRCode.toCanvas(qrCanvas, info.qrUrl, {
+    margin: 1,
+    width: Math.round(qrSize * CARD_SCALE),
+    color: { dark: dark ? t.dark : P.band, light: "#FFFFFF" },
+    errorCorrectionLevel: "M",
+  });
+  ctx.drawImage(
+    qrCanvas,
+    qrX + (qrBox - qrSize) / 2,
+    cursor + (qrBox - qrSize) / 2,
+    qrSize,
+    qrSize,
+  );
+  cursor += qrBox + Math.round(H * 0.028);
+
+  ctx.fillStyle = dark ? "rgba(255,255,255,0.72)" : P.muted;
+  ctx.font = `600 ${Math.round(W * 0.027)}px ${family}`;
+  ctx.fillText("Quét mã để kết nối", W / 2, cursor);
+  cursor += Math.round(H * 0.04);
+
+  const contactParts = [
+    ...(info.hotline?.length ? [info.hotline.join(" — ")] : []),
+    ...(info.email ? [info.email] : []),
+    ...(info.fanpage ? [info.fanpage] : []),
+  ];
+  const address = info.address ?? "";
+
+  const lineSize = fitFontSize(
+    ctx,
+    [...contactParts, address].filter(Boolean).join(" "),
+    innerW,
+    Math.round(W * 0.032),
+    Math.round(W * 0.022),
+    "600",
+    family,
+  );
+  ctx.font = `600 ${lineSize}px ${family}`;
+
+  const contactLines = [
+    ...contactParts,
+    ...(address ? wrapLines(ctx, address, innerW, 2) : []),
+  ].slice(0, 4);
+  ctx.fillStyle = dark ? "#FFFFFF" : P.name;
+  for (const line of contactLines) {
+    ctx.fillText(line, W / 2, cursor);
+    cursor += Math.round(lineSize * 1.45);
+  }
+
+  ctx.restore();
+  if (options.guide === true) drawGuide(ctx, W, H);
 }
 /* ------------------------------------------------------------------ *
  * Xuất ảnh / PDF / ZIP
@@ -473,9 +703,10 @@ export async function renderCardCanvas(
   view: CardView,
   theme: CardTheme,
   logoUrl?: string | null,
+  options: DrawOptions = {},
 ): Promise<HTMLCanvasElement> {
   const canvas = document.createElement("canvas");
-  await drawCard(canvas, view, theme, logoUrl);
+  await drawCard(canvas, view, theme, logoUrl, options);
   return canvas;
 }
 
@@ -498,12 +729,51 @@ export async function cardPngBlob(
   return canvasToBlob(canvas, "image/png");
 }
 
+export async function renderCardBackCanvas(
+  view: CardView,
+  theme: CardTheme,
+  info: CardBackInfo,
+  options: DrawOptions = {},
+): Promise<HTMLCanvasElement> {
+  const canvas = document.createElement("canvas");
+  await drawCardBack(canvas, view, theme, info, options);
+  return canvas;
+}
+
 async function cardJpeg(
   view: CardView,
   theme: CardTheme,
   logoUrl?: string | null,
+  options: DrawOptions = {},
 ): Promise<PdfImage> {
-  const canvas = await renderCardCanvas(view, theme, logoUrl);
+  const canvas = await renderCardCanvas(view, theme, logoUrl, options);
+  const blob = await canvasToBlob(canvas, "image/jpeg", 0.94);
+  const mm = CARD_MM_PT(view.size);
+  return {
+    data: new Uint8Array(await blob.arrayBuffer()) as ByteArray,
+    width: canvas.width,
+    height: canvas.height,
+    pageWidth: mm.width,
+    pageHeight: mm.height,
+  };
+}
+
+export async function cardBackPngBlob(
+  view: CardView,
+  theme: CardTheme,
+  info: CardBackInfo,
+): Promise<Blob> {
+  const canvas = await renderCardBackCanvas(view, theme, info);
+  return canvasToBlob(canvas, "image/png");
+}
+
+async function cardBackJpeg(
+  view: CardView,
+  theme: CardTheme,
+  info: CardBackInfo,
+  options: DrawOptions = {},
+): Promise<PdfImage> {
+  const canvas = await renderCardBackCanvas(view, theme, info, options);
   const blob = await canvasToBlob(canvas, "image/jpeg", 0.94);
   const mm = CARD_MM_PT(view.size);
   return {
@@ -547,8 +817,28 @@ export type PdfImage = {
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-export function buildCardsPdf(images: PdfImage[]): Blob {
-  if (images.length === 0) throw new Error("Không có thẻ nào để xuất.");
+export type PdfPlacement = {
+  data: ByteArray;
+  /** Kích thước pixel của ảnh JPEG. */
+  width: number;
+  height: number;
+  /** Vị trí + kích thước đặt trên trang (point, gốc toạ độ dưới-trái). */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+};
+
+export type PdfPageSpec = {
+  /** Kích thước trang (point). */
+  width: number;
+  height: number;
+  images: PdfPlacement[];
+};
+
+/** Dựng PDF nhiều trang, mỗi trang có thể chứa nhiều ảnh ở vị trí tuỳ ý. */
+export function buildPdf(pages: PdfPageSpec[]): Blob {
+  if (pages.length === 0) throw new Error("Không có trang nào để xuất.");
 
   const encoder = new TextEncoder();
   const chunks: BlobPart[] = [];
@@ -560,7 +850,14 @@ export function buildCardsPdf(images: PdfImage[]): Blob {
     length += bytes.byteLength;
   };
 
-  const objectCount = 2 + images.length * 3;
+  let nextId = 3;
+  const entries = pages.map((page) => {
+    const pageId = nextId++;
+    const contentId = nextId++;
+    const imageIds = page.images.map(() => nextId++);
+    return { page, pageId, contentId, imageIds };
+  });
+  const objectCount = nextId - 1;
   const offsets = new Array<number>(objectCount + 1).fill(0);
 
   const beginObject = (id: number) => {
@@ -573,35 +870,42 @@ export function buildCardsPdf(images: PdfImage[]): Blob {
   beginObject(1);
   push("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
 
-  const kids = images.map((_, i) => `${3 + i * 3} 0 R`).join(" ");
   beginObject(2);
-  push(`<< /Type /Pages /Kids [${kids}] /Count ${images.length} >>\nendobj\n`);
+  const kids = entries.map((e) => `${e.pageId} 0 R`).join(" ");
+  push(`<< /Type /Pages /Kids [${kids}] /Count ${entries.length} >>\nendobj\n`);
 
-  images.forEach((image, i) => {
-    const pageId = 3 + i * 3;
-    const contentId = pageId + 1;
-    const imageId = pageId + 2;
-    const pw = round2(image.pageWidth);
-    const ph = round2(image.pageHeight);
+  for (const entry of entries) {
+    const pw = round2(entry.page.width);
+    const ph = round2(entry.page.height);
+    const xobjects = entry.imageIds.map((id, i) => `/Im${i} ${id} 0 R`).join(" ");
 
-    beginObject(pageId);
+    beginObject(entry.pageId);
     push(
       `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] ` +
-        `/Resources << /XObject << /Im0 ${imageId} 0 R >> >> /Contents ${contentId} 0 R >>\nendobj\n`,
+        `/Resources << /XObject << ${xobjects} >> >> /Contents ${entry.contentId} 0 R >>\nendobj\n`,
     );
 
-    const content = `q\n${pw} 0 0 ${ph} 0 0 cm\n/Im0 Do\nQ\n`;
-    beginObject(contentId);
-    push(`<< /Length ${encoder.encode(content).byteLength} >>\nstream\n${content}endstream\nendobj\n`);
-
-    beginObject(imageId);
+    const ops = entry.page.images
+      .map(
+        (img, i) =>
+          `q\n${round2(img.w)} 0 0 ${round2(img.h)} ${round2(img.x)} ${round2(img.y)} cm\n/Im${i} Do\nQ\n`,
+      )
+      .join("");
+    beginObject(entry.contentId);
     push(
-      `<< /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} ` +
-        `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${image.data.byteLength} >>\nstream\n`,
+      `<< /Length ${encoder.encode(ops).byteLength} >>\nstream\n${ops}endstream\nendobj\n`,
     );
-    push(image.data);
-    push("\nendstream\nendobj\n");
-  });
+
+    entry.page.images.forEach((img, i) => {
+      beginObject(entry.imageIds[i]);
+      push(
+        `<< /Type /XObject /Subtype /Image /Width ${img.width} /Height ${img.height} ` +
+          `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.data.byteLength} >>\nstream\n`,
+      );
+      push(img.data);
+      push("\nendstream\nendobj\n");
+    });
+  }
 
   const xrefOffset = length;
   let xref = `xref\n0 ${objectCount + 1}\n0000000000 65535 f \n`;
@@ -612,6 +916,223 @@ export function buildCardsPdf(images: PdfImage[]): Blob {
   push(`trailer\n<< /Size ${objectCount + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`);
 
   return new Blob(chunks, { type: "application/pdf" });
+}
+
+/** Mỗi thẻ một trang đúng kích thước thẻ. */
+export function buildCardsPdf(images: PdfImage[]): Blob {
+  if (images.length === 0) throw new Error("Không có thẻ nào để xuất.");
+  return buildPdf(
+    images.map((image) => ({
+      width: image.pageWidth,
+      height: image.pageHeight,
+      images: [
+        {
+          data: image.data,
+          width: image.width,
+          height: image.height,
+          x: 0,
+          y: 0,
+          w: image.pageWidth,
+          h: image.pageHeight,
+        },
+      ],
+    })),
+  );
+}
+
+/* ------------------------------------------------------------------ *
+ * Dàn thẻ trên khổ A4 — giữ đúng kích thước thật, tự sang trang mới
+ * ------------------------------------------------------------------ */
+
+export const A4_MM = { width: 210, height: 297 } as const;
+const MM_TO_PT = 72 / 25.4;
+
+export type SheetOptions = {
+  /** Lề trang A4 (mm). */
+  marginMm?: number;
+  /** Khoảng cách giữa các thẻ (mm). */
+  gapMm?: number;
+};
+
+/** Số thẻ vừa một trang A4 theo từng cỡ. */
+export function sheetGrid(size: CardView["size"], options: SheetOptions = {}) {
+  const margin = options.marginMm ?? 10;
+  const gap = options.gapMm ?? 4;
+  const mm = CARD_MM[size] ?? CARD_MM.standard;
+  const cols = Math.max(
+    1,
+    Math.floor((A4_MM.width - margin * 2 + gap) / (mm.width + gap)),
+  );
+  const rows = Math.max(
+    1,
+    Math.floor((A4_MM.height - margin * 2 + gap) / (mm.height + gap)),
+  );
+  return { cols, rows, perPage: cols * rows, card: mm, margin, gap };
+}
+
+/** Xuất PDF khổ A4: thẻ giữ đúng mm, tự động sang trang khi hết chỗ. */
+export async function cardSheetPdfBlob(
+  views: CardView[],
+  theme: CardTheme,
+  logoUrl?: string | null,
+  options: SheetOptions = {},
+): Promise<Blob> {
+  if (views.length === 0) throw new Error("Không có thẻ nào để xuất.");
+
+  // Gộp theo cỡ để mỗi trang chỉ chứa một cỡ thẻ (tránh méo/lệch).
+  const groups = new Map<CardView["size"], CardView[]>();
+  for (const view of views) {
+    const list = groups.get(view.size) ?? [];
+    list.push(view);
+    groups.set(view.size, list);
+  }
+
+  const pages: PdfPageSpec[] = [];
+
+  for (const [size, list] of groups) {
+    const grid = sheetGrid(size, options);
+    const { cols, card, gap } = grid;
+    const perPage = grid.perPage;
+
+    const jpegs: PdfImage[] = [];
+    for (const view of list) jpegs.push(await cardJpeg(view, theme, logoUrl, { rounded: false, guide: true }));
+
+    const gridW = cols * card.width + (cols - 1) * gap;
+    const gridH = grid.rows * card.height + (grid.rows - 1) * gap;
+    const startX = (A4_MM.width - gridW) / 2;
+    const startY = (A4_MM.height - gridH) / 2;
+
+    for (let i = 0; i < jpegs.length; i += perPage) {
+      const chunk = jpegs.slice(i, i + perPage);
+      const placements: PdfPlacement[] = chunk.map((image, index) => {
+        const col = index % cols;
+        const row = Math.floor(index / cols);
+        const xMm = startX + col * (card.width + gap);
+        const topMm = startY + row * (card.height + gap);
+        const yMm = A4_MM.height - topMm - card.height;
+        return {
+          data: image.data,
+          width: image.width,
+          height: image.height,
+          x: round2(xMm * MM_TO_PT),
+          y: round2(yMm * MM_TO_PT),
+          w: round2(card.width * MM_TO_PT),
+          h: round2(card.height * MM_TO_PT),
+        };
+      });
+      pages.push({
+        width: A4_MM.width * MM_TO_PT,
+        height: A4_MM.height * MM_TO_PT,
+        images: placements,
+      });
+    }
+  }
+
+  return buildPdf(pages);
+}
+
+function gridPages(
+  jpegs: PdfImage[],
+  grid: ReturnType<typeof sheetGrid>,
+): PdfPageSpec[] {
+  const { cols, card, gap, perPage } = grid;
+  const gridW = cols * card.width + (cols - 1) * gap;
+  const gridH = grid.rows * card.height + (grid.rows - 1) * gap;
+  const startX = (A4_MM.width - gridW) / 2;
+  const startY = (A4_MM.height - gridH) / 2;
+  const pages: PdfPageSpec[] = [];
+
+  for (let i = 0; i < jpegs.length; i += perPage) {
+    const chunk = jpegs.slice(i, i + perPage);
+    const placements = chunk.map((image, index) => {
+      const col = index % cols;
+      const row = Math.floor(index / cols);
+      const xMm = startX + col * (card.width + gap);
+      const topMm = startY + row * (card.height + gap);
+      const yMm = A4_MM.height - topMm - card.height;
+      return {
+        data: image.data,
+        width: image.width,
+        height: image.height,
+        x: round2(xMm * MM_TO_PT),
+        y: round2(yMm * MM_TO_PT),
+        w: round2(card.width * MM_TO_PT),
+        h: round2(card.height * MM_TO_PT),
+      };
+    });
+    pages.push({
+      width: A4_MM.width * MM_TO_PT,
+      height: A4_MM.height * MM_TO_PT,
+      images: placements,
+    });
+  }
+  return pages;
+}
+
+export async function cardDuplexSheetPdfBlob(
+  frontViews: CardView[],
+  backViews: CardView[],
+  theme: CardTheme,
+  logoUrl: string | null,
+  backInfo: CardBackInfo,
+  options: SheetOptions = {},
+): Promise<Blob> {
+  if (frontViews.length === 0) throw new Error("Không có thẻ nào để xuất.");
+  if (frontViews.length !== backViews.length) {
+    throw new Error("Mặt trước và mặt sau không khớp nhau.");
+  }
+
+  const grid = sheetGrid(frontViews[0]!.size, options);
+  const frontJpegs: PdfImage[] = [];
+  const backJpegs: PdfImage[] = [];
+  for (let i = 0; i < frontViews.length; i += 1) {
+    frontJpegs.push(
+      await cardJpeg(frontViews[i]!, theme, logoUrl, { rounded: false, guide: true }),
+    );
+    backJpegs.push(
+      await cardBackJpeg(backViews[i]!, theme, backInfo, { rounded: false, guide: true }),
+    );
+  }
+
+  const frontPages = gridPages(frontJpegs, grid);
+  const backPages = gridPages(backJpegs, grid);
+  const pages: PdfPageSpec[] = [];
+  for (let i = 0; i < frontPages.length; i += 1) {
+    pages.push(frontPages[i]!, backPages[i]!);
+  }
+  return buildPdf(pages);
+}
+
+export async function cardPairPdfBlob(
+  views: CardView[],
+  theme: CardTheme,
+  logoUrl: string | null,
+  backInfo: CardBackInfo,
+): Promise<Blob> {
+  if (views.length === 0) throw new Error("Không có thẻ nào để xuất.");
+  const pages: PdfPageSpec[] = [];
+  for (const view of views) {
+    const front = await cardJpeg(view, theme, logoUrl);
+    const back = await cardBackJpeg(view, theme, backInfo);
+    for (const image of [front, back]) {
+      pages.push({
+        width: image.pageWidth,
+        height: image.pageHeight,
+        images: [
+          {
+            data: image.data,
+            width: image.width,
+            height: image.height,
+            x: 0,
+            y: 0,
+            w: image.pageWidth,
+            h: image.pageHeight,
+          },
+        ],
+      });
+    }
+  }
+  return buildPdf(pages);
 }
 
 export async function cardPdfBlob(

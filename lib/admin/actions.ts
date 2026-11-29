@@ -18,6 +18,11 @@ import {
   validateBrandImageFile,
   type Brand,
 } from "@/lib/brand";
+import { isCardSize } from "@/lib/card/model";
+import {
+  normalizeCardPrintSettings,
+  normalizeCardPublicEnabled,
+} from "@/lib/card/config";
 import {
   loaderImageUrl,
   loaderPath,
@@ -771,6 +776,42 @@ async function saveThemeInner(formData: FormData): Promise<ActionState> {
 
   const theme = normalizeTheme(draft);
   return saveSetting("theme", theme satisfies Theme);
+}
+
+export async function saveCardPrintSettings(
+  _prev: ActionState | null,
+  formData: FormData,
+): Promise<ActionState> {
+    return safeAction("lưu cài đặt in thẻ", async () => {
+      try {
+        await requireRole(["admin"]);
+      } catch (e) {
+        return { ok: false, message: authMessage(e) };
+      }
+      const size = str(formData.get("size"));
+      if (!isCardSize(size)) return { ok: false, message: "Kích thước thẻ không hợp lệ." };
+      const settings = normalizeCardPrintSettings({
+        size,
+        marginMm: formData.get("marginMm"),
+        gapMm: formData.get("gapMm"),
+      });
+      return saveSetting("card_print", settings);
+    });
+}
+
+export async function saveCardPublicSettings(
+  _prev: ActionState | null,
+  formData: FormData,
+): Promise<ActionState> {
+  return safeAction("lưu trạng thái trang tạo thẻ", async () => {
+    try {
+      await requireRole(["admin"]);
+    } catch (e) {
+      return { ok: false, message: authMessage(e) };
+    }
+    const enabled = normalizeCardPublicEnabled({ enabled: bool(formData.get("enabled")) });
+    return saveSetting("card_public_enabled", enabled);
+  });
 }
 
 export async function saveBrand(_prev: ActionState | null, formData: FormData): Promise<ActionState> {

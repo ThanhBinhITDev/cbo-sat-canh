@@ -231,6 +231,7 @@ export async function checkTables(): Promise<string | null> {
     "partner_groups",
     "team_members",
     "site_settings",
+    "card_requests",
   ];
   const missing: string[] = [];
 
@@ -243,7 +244,7 @@ export async function checkTables(): Promise<string | null> {
   }
 
   return missing.length
-    ? `Bảng chưa tồn tại (hãy chạy migration): ${missing.join(", ")}`
+    ? `Bảng chưa tồn tại hoặc chưa exposed qua Data API (chạy migration rồi NOTIFY pgrst, 'reload schema'): ${missing.join(", ")}`
     : null;
 }
 

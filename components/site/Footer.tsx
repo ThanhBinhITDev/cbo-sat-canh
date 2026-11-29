@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Phone, Mail, MapPin, Clock, HeartHandshake, LogIn } from "lucide-react";
+import { Phone, Mail, MapPin, Clock, HeartHandshake } from "lucide-react";
 import type { ContactInfo } from "@/lib/types";
 
 type Props = {
@@ -17,6 +17,7 @@ const QUICK_LINKS = [
   { href: "/#dich-vu", label: "Dịch vụ" },
   { href: "/tin-tuc", label: "Tin tức" },
   { href: "/tao-the", label: "Tạo thẻ nhân viên" },
+  { href: "/gui-the", label: "Gửi thẻ đi in" },
   { href: "/lien-he", label: "Liên hệ" },
 ];
 
@@ -121,15 +122,7 @@ export default function Footer({ contact, slogan, copyright, address, logoUrl }:
       <div className="border-t border-white/15">
         <div className="container-site flex flex-col items-center justify-between gap-2 py-5 text-xs text-white/60 sm:flex-row">
           <p>{copyright}</p>
-          <div className="flex items-center gap-3">
-            <p>Y tế cộng đồng · Phòng chống HIV/AIDS · Thiện nguyện xã hội</p>
-            <Link
-              href="/dang-nhap"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 px-2.5 py-1 font-semibold text-white/80 transition hover:border-white/60 hover:text-white"
-            >
-              <LogIn size={12} /> Đăng nhập nội bộ
-            </Link>
-          </div>
+          <p>Y tế cộng đồng · Phòng chống HIV/AIDS · Thiện nguyện xã hội</p>
         </div>
       </div>
       <div className="h-[68px] md:hidden" />

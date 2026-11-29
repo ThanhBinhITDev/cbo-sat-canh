@@ -1,6 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
 import { DEFAULT_HOTLINE, SITE_URL } from "@/lib/env";
 import { normalizeBrand } from "@/lib/brand";
+import {
+  normalizeCardPrintSettings,
+  normalizeCardPublicEnabled,
+} from "@/lib/card/config";
 import { normalizeHeader, DEFAULT_HEADER_ADDRESS } from "@/lib/header";
 import { normalizeLoader } from "@/lib/loader";
 import { normalizeToast } from "@/lib/toast";
@@ -162,6 +166,8 @@ export async function getContent() {
     footer: pick(DEFAULT_FOOTER, DEFAULT_FOOTER),
     seo: pick(s.seo, DEFAULT_SEO),
     brand: normalizeBrand(s.brand),
+    cardPrint: normalizeCardPrintSettings(s.card_print),
+    cardPublicEnabled: normalizeCardPublicEnabled(s.card_public_enabled),
     loader: normalizeLoader(s.loader),
     toast: normalizeToast(s.toast),
   };

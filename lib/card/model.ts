@@ -2,6 +2,7 @@ import type {
   CardProfile,
   CardSize,
   CardStyle,
+  CardTheme,
   MemberCard,
   PositionWithGroup,
   Role,
@@ -9,6 +10,13 @@ import type {
 import { ROLE_LABELS } from "@/lib/types";
 
 /** Dữ liệu đã ghép để vẽ thẻ: ưu tiên dữ liệu thẻ, thiếu thì lấy từ hồ sơ. */
+export type CardThemeConfig = {
+  primary: string;
+  dark: string;
+  accent: string;
+  logoUrl: string | null;
+};
+
 export type CardView = {
   profileId: string;
   fullName: string;
@@ -22,6 +30,10 @@ export type CardView = {
   /** Kiểu thẻ đã chốt (không còn 'auto'). */
   style: CardStyle;
   size: CardSize;
+  /** Bộ màu của nhóm thẻ (ban/khối); null = dùng màu thương hiệu. */
+  theme?: CardThemeConfig | null;
+  /** Logo riêng của thẻ; null = logo nhóm thẻ, rồi tới logo hệ thống. */
+  logoUrl?: string | null;
 };
 
 export const CARD_ORG_LABEL = "Tổ chức dựa vào cộng đồng,";
@@ -89,12 +101,22 @@ export function resolveCard(
   profile: CardProfile,
   card?: MemberCard | null,
   position?: PositionWithGroup | null,
+  theme?: CardTheme | null,
 ): CardView {
   const positionName =
     card?.position?.trim() ||
     position?.name?.trim() ||
     ROLE_LABELS[profile.role as Role] ||
     "Thành viên";
+
+  const themeConfig: CardThemeConfig | null = theme
+    ? {
+        primary: theme.primary_color,
+        dark: theme.dark_color,
+        accent: theme.accent_color,
+        logoUrl: theme.logo_url,
+      }
+    : null;
 
   return {
     profileId: profile.id,
@@ -107,7 +129,19 @@ export function resolveCard(
     avatarUrl: profile.avatar_url,
     style: resolveCardStyle(card?.card_style, position?.card_style),
     size: isCardSize(card?.card_size) ? card.card_size : "standard",
+    theme: themeConfig,
+    logoUrl: card?.logo_url?.trim() || themeConfig?.logoUrl || null,
   };
+}
+
+/** Nhóm thẻ của một chức vụ (đi qua nhóm quyền của chức vụ đó). */
+export function resolveCardTheme(
+  position: PositionWithGroup | null | undefined,
+  themes: Map<string, CardTheme>,
+): CardTheme | null {
+  const id = position?.position_groups?.card_theme_id;
+  if (!id) return null;
+  return themes.get(id) ?? null;
 }
 
 /** Tên tệp an toàn cho mọi hệ điều hành (bỏ dấu tiếng Việt). */

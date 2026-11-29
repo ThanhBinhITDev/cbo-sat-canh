@@ -21,8 +21,9 @@ export function ErrorState({
         </pre>
       )}
       <p className="mt-5 text-xs text-ink/80">
-        Tạo file <code className="font-bold">.env.local</code> rồi chạy lại migration
-        để màn hình quản trị có dữ liệu.
+        Kiểm tra <code className="font-bold">.env.local</code>, chạy lại migration rồi
+        reload schema (<code className="font-bold">NOTIFY pgrst, &apos;reload schema&apos;;</code>) để màn
+        hình quản trị có dữ liệu.
       </p>
     </div>
   );

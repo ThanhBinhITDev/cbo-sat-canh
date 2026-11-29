@@ -34,6 +34,8 @@ export default function CardCanvas({
     view.avatarUrl ?? "",
     view.style,
     view.size,
+    view.theme ? `${view.theme.primary}/${view.theme.dark}/${view.theme.accent}/${view.theme.logoUrl ?? ""}` : "",
+    view.logoUrl ?? "",
     logoUrl ?? "",
   ].join("|");
 

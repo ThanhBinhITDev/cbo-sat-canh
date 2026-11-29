@@ -2,11 +2,17 @@ import { Palette, MonitorSmartphone } from "lucide-react";
 import { Flash, PageHeader } from "@/components/admin/ui";
 import ThemeEditor from "@/components/admin/ThemeEditor";
 import BrandSettings from "@/components/admin/BrandSettings";
+import CardPrintSettings from "@/components/admin/CardPrintSettings";
+import CardPublicSettings from "@/components/admin/CardPublicSettings";
 import LoaderSettings from "@/components/admin/LoaderSettings";
 import ToastSettings from "@/components/admin/ToastSettings";
 import { getSettings } from "@/lib/settings";
 import { normalizeTheme } from "@/lib/theme";
 import { normalizeBrand } from "@/lib/brand";
+import {
+  normalizeCardPrintSettings,
+  normalizeCardPublicEnabled,
+} from "@/lib/card/config";
 import { normalizeLoader } from "@/lib/loader";
 import { normalizeToast } from "@/lib/toast";
 
@@ -19,6 +25,8 @@ export default async function ThemeAdminPage({
   const brand = normalizeBrand(settings.brand);
   const loader = normalizeLoader(settings.loader);
   const toastCfg = normalizeToast(settings.toast);
+  const cardPrint = normalizeCardPrintSettings(settings.card_print);
+  const cardPublicEnabled = normalizeCardPublicEnabled(settings.card_public_enabled);
 
   return (
     <>
@@ -46,6 +54,13 @@ export default async function ThemeAdminPage({
       </div>
 
       <BrandSettings key={JSON.stringify(brand)} initial={brand} />
+      <div className="mt-5" />
+      <CardPublicSettings key={String(cardPublicEnabled)} initial={cardPublicEnabled} />
+      <div className="mt-5" />
+      <CardPrintSettings
+        key={`${cardPrint.size}-${cardPrint.marginMm}-${cardPrint.gapMm}`}
+        initial={cardPrint}
+      />
       <div className="mt-5" />
       <LoaderSettings key={JSON.stringify(loader)} initial={loader} />
       <div className="mt-5" />

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { IdCard } from "lucide-react";
+import { ClipboardCheck, Info } from "lucide-react";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
 import FloatingContact from "@/components/site/FloatingContact";
 import PublicCardBuilder from "@/components/public/PublicCardBuilder";
-import { FALLBACK_LOGO_SQUARE } from "@/lib/brand";
-import { getContent, absoluteUrl } from "@/lib/settings";
+import PublicCardClosed from "@/components/public/PublicCardClosed";
+import { getPublicCardPageData } from "@/lib/card/public-page";
+import { absoluteUrl } from "@/lib/settings";
 import { ogImageUrl } from "@/lib/og";
 import { SITE_NAME } from "@/lib/env";
 
@@ -13,7 +14,7 @@ export const dynamic = "force-dynamic";
 
 const TITLE = "Tạo thẻ nhân viên";
 const DESCRIPTION =
-  "Tạo thẻ nhân viên miễn phí, xem trước trực tiếp và tải về PNG hoặc PDF. Không cần đăng nhập, không lưu dữ liệu trên máy chủ.";
+  "Tạo thẻ nhân viên miễn phí, xem trước 2 mặt và tải PNG hoặc PDF đúng kích thước in. Không cần đăng nhập.";
 const OG_IMAGE = ogImageUrl({ title: TITLE, description: DESCRIPTION });
 
 export const metadata: Metadata = {
@@ -37,7 +38,8 @@ export const metadata: Metadata = {
 };
 
 export default async function PublicCardPage() {
-  const content = await getContent();
+  const { content, logoOptions, size, backInfo } = await getPublicCardPageData();
+  if (!content.cardPublicEnabled) return <PublicCardClosed content={content} />;
 
   return (
     <>
@@ -48,23 +50,56 @@ export default async function PublicCardPage() {
             <span className="section-kicker">Công cụ miễn phí</span>
             <h1 className="section-title">Tạo thẻ nhân viên</h1>
             <p className="mx-auto mt-3 max-w-2xl text-ink/70">
-              Điền thông tin, chọn màu và kích thước, xem trước theo thời gian
-              thực rồi tải thẻ PNG hoặc PDF. Không cần đăng nhập — dữ liệu chỉ
-              xử lý trên trình duyệt của bạn.
+              Điền thông tin, chọn màu và xem trước hai mặt thẻ theo thời gian thực rồi tải ảnh
+              PNG hoặc PDF 2 mặt.
             </p>
-            <span
-              className="mt-5 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold"
-              style={{ background: "var(--brand-primary)", color: "#fff" }}
-            >
-              <IdCard size={15} aria-hidden /> Dùng ngay, không đăng ký
-            </span>
+
+            <div className="mx-auto mt-6 grid max-w-3xl gap-3 text-left sm:grid-cols-2">
+              <div
+                className="rounded-xl border border-line p-4"
+                style={{
+                  background: "color-mix(in srgb, var(--brand-primary) 9%, var(--brand-surface, #fff))",
+                }}
+              >
+                <p
+                  className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide"
+                  style={{ color: "var(--brand-primary)" }}
+                >
+                  <ClipboardCheck size={15} aria-hidden /> Hướng dẫn
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-ink/70">
+                  1. Điền họ tên, chức vụ, mã nhân viên và ảnh đại diện. 2. Chọn logo, kiểu thẻ,
+                  bảng màu. 3. Kiểm tra mặt trước/mặt sau. 4. Tải 2 ảnh PNG hoặc PDF 2 mặt.
+                </p>
+              </div>
+              <div
+                className="rounded-xl border border-line p-4"
+                style={{
+                  background: "color-mix(in srgb, var(--brand-accent) 12%, var(--brand-surface, #fff))",
+                }}
+              >
+                <p
+                  className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide"
+                  style={{ color: "var(--brand-dark)" }}
+                >
+                  <Info size={15} aria-hidden /> Lưu ý
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-ink/70">
+                  Logo chỉ chọn từ 3 phiên bản vuông đã lưu trong cấu hình giao diện. Ảnh đại
+                  diện chọn từ máy, tối đa 2MB. Kích thước và lề A4 do quản trị viên thiết lập.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
 
         <section className="section bg-surface">
           <div className="container-site">
             <PublicCardBuilder
-              logoUrl={content.brand.logoSquare || FALLBACK_LOGO_SQUARE}
+              logoOptions={logoOptions}
+              size={size}
+              backInfo={backInfo}
+              mode="export"
             />
           </div>
         </section>
