@@ -18,11 +18,12 @@ import {
 import { brandImageUrl } from "@/lib/brand";
 import {
   deleteCardRequest,
+  updateCardRequestSizes,
   updateCardRequestStatus,
 } from "@/lib/admin/card-request-actions";
 import { confirmDialog } from "@/lib/swal";
 import { type CardLogoOption, type CardPrintSettings } from "@/lib/card/config";
-import { cardFileBase } from "@/lib/card/model";
+import { CARD_SIZES, cardFileBase } from "@/lib/card/model";
 import { cardRequestToView } from "@/lib/card/request-view";
 import {
   buildZip,
@@ -50,7 +51,6 @@ const BADGE: Record<CardRequestStatus, string> = {
 type Props = {
   rows: CardRequest[];
   logoOptions: CardLogoOption[];
-  size: CardSize;
   print: CardPrintSettings;
   backInfo: CardBackInfo;
 };
@@ -58,7 +58,6 @@ type Props = {
 export default function CardPrintExports({
   rows,
   logoOptions,
-  size,
   print,
   backInfo,
 }: Props) {
@@ -67,11 +66,12 @@ export default function CardPrintExports({
     rows.filter((r) => r.status !== "rejected").map((r) => r.id),
   );
   const [busy, setBusy] = useState<string | null>(null);
+  const [bulkSize, setBulkSize] = useState<CardSize>("standard");
 
   const selectedRows = rows.filter((row) => selected.includes(row.id));
   const allChecked = rows.length > 0 && selected.length === rows.length;
 
-  const toView = (row: CardRequest) => cardRequestToView(row, logoOptions, size);
+  const toView = (row: CardRequest) => cardRequestToView(row, logoOptions);
 
   const run = async (label: string, fn: () => Promise<void>) => {
     if (busy) return;
@@ -131,6 +131,24 @@ export default function CardPrintExports({
     }
   };
 
+  const applyBulkSize = async () => {
+    if (busy || selectedRows.length === 0) return;
+    setBusy("Đang đổi kích thước");
+    try {
+      const formData = new FormData();
+      for (const row of selectedRows) formData.append("ids", row.id);
+      formData.set("size", bulkSize);
+      const result = await updateCardRequestSizes(formData);
+      if (!result.ok) throw new Error(result.message || "Không đổi được kích thước.");
+      toast.success(result.message || "Đã đổi kích thước thẻ.");
+      router.refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không đổi được kích thước.");
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const exportGroup = () =>
     void run("Đang gộp A4", async () => {
       const views = selectedRows.map(toView);
@@ -177,7 +195,38 @@ export default function CardPrintExports({
           Chọn tất cả ({rows.length})
         </label>
         <p className="text-xs text-ink/60">Đã chọn {selectedRows.length} thẻ</p>
-        <div data-tour="admin-card-export" className="flex flex-wrap gap-2">
+        <div
+          data-tour="admin-card-export"
+          className="ml-auto flex flex-wrap items-center gap-2"
+        >
+          <label className="flex items-center gap-2 text-xs font-semibold text-ink/70">
+            Kích thước
+            <select
+              value={bulkSize}
+              onChange={(e) => setBulkSize(e.target.value as CardSize)}
+              className="select !w-auto !py-2 !text-sm"
+              aria-label="Kích thước thẻ hàng loạt"
+            >
+              {(Object.keys(CARD_SIZES) as CardSize[]).map((value) => (
+                <option key={value} value={value}>
+                  {CARD_SIZES[value].label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            disabled={Boolean(busy) || selectedRows.length === 0}
+            onClick={() => void applyBulkSize()}
+            className="btn btn-ghost !py-2.5 text-sm disabled:opacity-60"
+          >
+            {busy === "Đang đổi kích thước" ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : (
+              <Check size={16} />
+            )}
+            Đổi kích thước
+          </button>
           <button
             type="button"
             disabled={Boolean(busy) || selectedRows.length === 0}
@@ -208,15 +257,16 @@ export default function CardPrintExports({
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-line">
-        <table className="data-table">
+        <table className="table-admin min-w-[1080px]">
           <thead>
             <tr>
               <th className="w-10" />
               <th>Nhân viên</th>
               <th>Chức vụ</th>
               <th>Mã</th>
+              <th>Kích thước</th>
               <th>Trạng thái</th>
-              <th className="text-right">Thao tác</th>
+              <th className="w-[420px] text-right">Thao tác</th>
             </tr>
           </thead>
           <tbody>
@@ -264,6 +314,9 @@ export default function CardPrintExports({
                   </td>
                   <td>{row.position || "—"}</td>
                   <td>{row.employee_code || "—"}</td>
+                  <td className="whitespace-nowrap text-xs text-ink/70">
+                    {CARD_SIZES[row.card_size]?.label ?? row.card_size}
+                  </td>
                   <td>
                     <span className={`badge ${BADGE[row.status]}`}>
                       {CARD_REQUEST_STATUS_LABELS[row.status]}
@@ -272,7 +325,7 @@ export default function CardPrintExports({
                   <td>
                     <div
                       data-tour={row.id === rows[0]?.id ? "admin-card-actions" : undefined}
-                      className="flex justify-end gap-1.5"
+                      className="flex flex-wrap justify-end gap-1.5"
                     >
                       <Link
                         href={`/admin/the-nhan-vien/in/${row.id}`}

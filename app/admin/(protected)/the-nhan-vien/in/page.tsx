@@ -79,7 +79,6 @@ export default async function CardPrintPage() {
             <CardPrintExports
               rows={rows}
               logoOptions={logoOptions}
-              size={content.cardPrint.size}
               print={content.cardPrint}
               backInfo={backInfo}
             />

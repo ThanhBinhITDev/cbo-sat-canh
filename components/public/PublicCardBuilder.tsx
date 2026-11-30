@@ -357,6 +357,7 @@ export default function PublicCardBuilder({
           clientKey,
           logoKey,
           cardStyle: style,
+          size,
           paletteKey,
           website,
         }),

@@ -81,7 +81,7 @@ export default function CardPrintGuide({ enabled }: { enabled: boolean }) {
           popover: {
             title: "6. Xuất bản in",
             description:
-              "Gộp A4 hai mặt tạo một PDF duy nhất. In riêng từng người tạo file PDF 2 mặt nén ZIP.",
+              "Chọn kích thước rồi bấm Đổi kích thước để áp dụng cho các thẻ đang chọn. Gộp A4 tạo một PDF, in riêng tạo ZIP từng người.",
             side: isMobile ? "top" : "left",
           },
         },

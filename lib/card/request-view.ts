@@ -1,12 +1,11 @@
 import { brandImageUrl } from "@/lib/brand";
 import { CARD_PALETTES, type CardLogoOption } from "@/lib/card/config";
 import type { CardView } from "@/lib/card/model";
-import type { CardPaletteKey, CardRequest, CardSize } from "@/lib/types";
+import type { CardPaletteKey, CardRequest } from "@/lib/types";
 
 export function cardRequestToView(
   row: CardRequest,
   logoOptions: CardLogoOption[],
-  size: CardSize,
 ): CardView {
   const palette = CARD_PALETTES[row.palette_key as CardPaletteKey] ?? CARD_PALETTES.cbo;
   const logoUrl =
@@ -24,7 +23,7 @@ export function cardRequestToView(
     roleLabel: "Thành viên",
     avatarUrl: brandImageUrl(row.avatar_url ?? "") ?? "",
     style: row.card_style,
-    size,
+    size: row.card_size,
     theme: {
       primary: palette.primary,
       dark: palette.dark,

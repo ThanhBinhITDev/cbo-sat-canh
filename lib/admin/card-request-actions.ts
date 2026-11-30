@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSettings } from "@/lib/settings";
 import { isCardLogoKey, isCardPaletteKey } from "@/lib/card/config";
-import { isCardStyle } from "@/lib/card/model";
+import { isCardSize, isCardStyle } from "@/lib/card/model";
 import {
   cleanCardText,
   removeCardAvatar,
@@ -72,11 +72,13 @@ export async function updateCardRequestDetails(formData: FormData): Promise<Acti
   const employeeCode = cleanCardText(formData.get("employeeCode"), 30);
   const logoKey = String(formData.get("logoKey") ?? "");
   const cardStyle = String(formData.get("cardStyle") ?? "");
+  const cardSize = String(formData.get("cardSize") ?? "");
   const paletteKey = String(formData.get("paletteKey") ?? "");
   const reviewNote = cleanCardText(formData.get("reviewNote"), 500) || null;
 
   if (fullName.length < 2) return { ok: false, message: "Vui lòng nhập họ và tên hợp lệ." };
   if (!isCardStyle(cardStyle)) return { ok: false, message: "Kiểu thẻ không hợp lệ." };
+  if (!isCardSize(cardSize)) return { ok: false, message: "Kích thước thẻ không hợp lệ." };
   if (!isCardPaletteKey(paletteKey)) return { ok: false, message: "Bảng màu không hợp lệ." };
 
   const settings = await getSettings();
@@ -118,6 +120,7 @@ export async function updateCardRequestDetails(formData: FormData): Promise<Acti
       avatar_url: avatarUrl,
       logo_key: logoKey,
       card_style: cardStyle,
+      card_size: cardSize,
       palette_key: paletteKey,
       review_note: reviewNote,
       updated_at: new Date().toISOString(),
@@ -133,6 +136,33 @@ export async function updateCardRequestDetails(formData: FormData): Promise<Acti
 
   revalidateCardRequest(id);
   return { ok: true, message: "Đã cập nhật thẻ." };
+}
+
+export async function updateCardRequestSizes(formData: FormData): Promise<ActionState> {
+  try {
+    await requireRole(["admin"]);
+  } catch {
+    return { ok: false, message: "Không có quyền thực hiện." };
+  }
+
+  const ids = formData.getAll("ids").filter(validId) as string[];
+  const size = String(formData.get("size") ?? "");
+  if (ids.length === 0) return { ok: false, message: "Chọn ít nhất một thẻ để đổi kích thước." };
+  if (!isCardSize(size)) return { ok: false, message: "Kích thước thẻ không hợp lệ." };
+
+  const supabase = await createClient();
+  if (!supabase) return { ok: false, message: "Supabase chưa được cấu hình." };
+
+  const { error } = await supabase
+    .from("card_requests")
+    .update({ card_size: size, updated_at: new Date().toISOString() })
+    .in("id", ids);
+
+  if (error) return { ok: false, message: `Không đổi được kích thước: ${error.message}` };
+
+  revalidatePath("/admin/the-nhan-vien/in");
+  for (const id of ids) revalidatePath(`/admin/the-nhan-vien/in/${id}`);
+  return { ok: true, message: `Đã đổi kích thước ${ids.length} thẻ.` };
 }
 
 export async function deleteCardRequest(formData: FormData): Promise<ActionState> {

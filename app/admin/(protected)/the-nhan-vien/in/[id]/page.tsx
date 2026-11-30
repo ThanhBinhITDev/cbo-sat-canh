@@ -85,7 +85,6 @@ export default async function CardRequestDetailPage({ params, searchParams }: Pr
       <CardRequestDetail
         row={row}
         logoOptions={logoOptions}
-        size={content.cardPrint.size}
         backInfo={backInfo}
         startEditing={edit === "1"}
       />

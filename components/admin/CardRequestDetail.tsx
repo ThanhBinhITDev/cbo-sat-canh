@@ -26,7 +26,7 @@ import {
   CARD_PALETTE_KEYS,
   type CardLogoOption,
 } from "@/lib/card/config";
-import { CARD_STYLE_LABELS, type CardView } from "@/lib/card/model";
+import { CARD_SIZE_LABELS, CARD_STYLE_LABELS, type CardView } from "@/lib/card/model";
 import { cardRequestToView } from "@/lib/card/request-view";
 import type { CardBackInfo } from "@/lib/card/render";
 import { confirmDialog } from "@/lib/swal";
@@ -44,7 +44,6 @@ const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 type Props = {
   row: CardRequest;
   logoOptions: CardLogoOption[];
-  size: CardSize;
   backInfo: CardBackInfo;
   startEditing?: boolean;
 };
@@ -52,7 +51,6 @@ type Props = {
 export default function CardRequestDetail({
   row,
   logoOptions,
-  size,
   backInfo,
   startEditing = false,
 }: Props) {
@@ -64,12 +62,13 @@ export default function CardRequestDetail({
   const [employeeCode, setEmployeeCode] = useState(row.employee_code ?? "");
   const [logoKey, setLogoKey] = useState(row.logo_key);
   const [cardStyle, setCardStyle] = useState<CardStyle>(row.card_style);
+  const [cardSize, setCardSize] = useState<CardSize>(row.card_size);
   const [paletteKey, setPaletteKey] = useState<CardPaletteKey>(row.palette_key);
   const [reviewNote, setReviewNote] = useState(row.review_note ?? "");
   const [avatarDataUrl, setAvatarDataUrl] = useState<string | null>(null);
 
   const view = useMemo<CardView>(() => {
-    const base = cardRequestToView(row, logoOptions, size);
+    const base = cardRequestToView(row, logoOptions);
     const palette = CARD_PALETTES[paletteKey] ?? CARD_PALETTES.cbo;
     return {
       ...base,
@@ -78,6 +77,7 @@ export default function CardRequestDetail({
       employeeCode: employeeCode || base.employeeCode,
       avatarUrl: avatarDataUrl ?? base.avatarUrl,
       style: cardStyle,
+      size: cardSize,
       logoUrl:
         logoOptions.find((option) => option.key === logoKey)?.url ?? base.logoUrl ?? null,
       theme: {
@@ -87,7 +87,18 @@ export default function CardRequestDetail({
         logoUrl: null,
       },
     };
-  }, [avatarDataUrl, cardStyle, employeeCode, fullName, logoKey, logoOptions, paletteKey, position, row, size]);
+  }, [
+    avatarDataUrl,
+    cardSize,
+    cardStyle,
+    employeeCode,
+    fullName,
+    logoKey,
+    logoOptions,
+    paletteKey,
+    position,
+    row,
+  ]);
 
   const back = useMemo<CardBackInfo>(
     () => ({ ...backInfo, logoUrl: view.logoUrl ?? null }),
@@ -121,6 +132,7 @@ export default function CardRequestDetail({
     formData.set("employeeCode", employeeCode);
     formData.set("logoKey", logoKey);
     formData.set("cardStyle", cardStyle);
+    formData.set("cardSize", cardSize);
     formData.set("paletteKey", paletteKey);
     formData.set("reviewNote", reviewNote);
     formData.set("avatarDataUrl", avatarDataUrl ?? "");
@@ -341,6 +353,19 @@ export default function CardRequestDetail({
                   {(Object.keys(CARD_STYLE_LABELS) as CardStyle[]).map((value) => (
                     <option key={value} value={value}>
                       {CARD_STYLE_LABELS[value]}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Kích thước in">
+                <select
+                  value={cardSize}
+                  onChange={(e) => setCardSize(e.target.value as CardSize)}
+                  className="select"
+                >
+                  {(Object.keys(CARD_SIZE_LABELS) as CardSize[]).map((value) => (
+                    <option key={value} value={value}>
+                      {CARD_SIZE_LABELS[value]}
                     </option>
                   ))}
                 </select>

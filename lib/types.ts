@@ -353,6 +353,7 @@ export type CardRequest = {
   avatar_url: string | null;
   logo_key: string;
   card_style: CardStyle;
+  card_size: CardSize;
   palette_key: CardPaletteKey;
   status: CardRequestStatus;
   review_note: string | null;

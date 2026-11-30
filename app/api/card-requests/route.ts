@@ -6,7 +6,7 @@ import {
   isCardPaletteKey,
   normalizeCardPublicEnabled,
 } from "@/lib/card/config";
-import { isCardStyle } from "@/lib/card/model";
+import { isCardSize, isCardStyle } from "@/lib/card/model";
 import {
   cleanCardText,
   isValidClientKey,
@@ -27,6 +27,7 @@ type Body = {
   clientKey?: unknown;
   logoKey?: unknown;
   cardStyle?: unknown;
+  size?: unknown;
   paletteKey?: unknown;
   website?: unknown;
 };
@@ -67,6 +68,7 @@ export async function POST(request: Request) {
   const employeeCode = cleanCardText(body.employeeCode, 30);
   if (fullName.length < 2) return bad("Vui lòng nhập họ và tên hợp lệ.");
   if (!isCardStyle(body.cardStyle)) return bad("Kiểu thẻ không hợp lệ.");
+  if (!isCardSize(body.size)) return bad("Kích thước thẻ không hợp lệ.");
   if (!isCardPaletteKey(body.paletteKey)) return bad("Bảng màu không hợp lệ.");
 
   const settings = await getSettings();
@@ -125,6 +127,7 @@ export async function POST(request: Request) {
     avatar_url: avatarUrl,
     logo_key: String(body.logoKey),
     card_style: body.cardStyle,
+    card_size: body.size,
     palette_key: body.paletteKey,
     status: "pending",
     review_note: null,
