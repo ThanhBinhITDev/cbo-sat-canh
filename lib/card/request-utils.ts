@@ -3,7 +3,7 @@ import type { createAdminClient } from "@/lib/supabase/admin";
 
 type AdminClient = NonNullable<ReturnType<typeof createAdminClient>>;
 
-export const MAX_CARD_AVATAR_BYTES = 2 * 1024 * 1024;
+export const MAX_CARD_AVATAR_BYTES = 5 * 1024 * 1024;
 const CLIENT_KEY_RE = /^[A-Za-z0-9_-]{8,120}$/;
 
 export function cleanCardText(value: unknown, max: number): string {
@@ -30,7 +30,7 @@ export async function uploadCardAvatar(
     char.charCodeAt(0),
   );
   if (bytes.byteLength > MAX_CARD_AVATAR_BYTES) {
-    return { url: null, error: "Ảnh đại diện không được lớn hơn 2MB." };
+    return { url: null, error: "Ảnh đại diện không được lớn hơn 5MB." };
   }
 
   const ext = match[1] === "image/jpeg" ? "jpg" : match[1]!.split("/")[1]!;

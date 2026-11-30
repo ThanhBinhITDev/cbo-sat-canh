@@ -10,6 +10,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
 } from "react";
+import ImageCropper from "@/components/admin/ImageCropper";
 import styles from "./u432.module.css";
 
 type CardAvatarDropzoneProps = {
@@ -46,6 +47,7 @@ export default function CardAvatarDropzone({
 }: CardAvatarDropzoneProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const cropUrlRef = useRef<string | null>(null);
   const rafRef = useRef(0);
   const timersRef = useRef<number[]>([]);
   const busyRef = useRef(false);
@@ -58,11 +60,13 @@ export default function CardAvatarDropzone({
   const [detail, setDetail] = useState("");
   const [live, setLive] = useState("");
   const [ext, setExt] = useState({ label: "FILE", color: "var(--ux-ink-3)" });
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
 
   useEffect(() => {
     return () => {
       cancelAnimationFrame(rafRef.current);
       timersRef.current.forEach((id) => window.clearTimeout(id));
+      if (cropUrlRef.current) URL.revokeObjectURL(cropUrlRef.current);
     };
   }, []);
 
@@ -82,6 +86,31 @@ export default function CardAvatarDropzone({
     setDetail("");
     setLive("");
     busyRef.current = false;
+  };
+
+  const closeCrop = () => {
+    if (cropUrlRef.current) URL.revokeObjectURL(cropUrlRef.current);
+    cropUrlRef.current = null;
+    setCropSrc(null);
+    busyRef.current = false;
+  };
+
+  const beginUpload = (file: File) => {
+    if (busyRef.current || disabled) return;
+    const tooBig = file.size > maxBytes;
+    const wrongType = !file.type.startsWith("image/");
+    if (tooBig || wrongType) {
+      upload(file);
+      return;
+    }
+    busyRef.current = true;
+    cropUrlRef.current = URL.createObjectURL(file);
+    setCropSrc(cropUrlRef.current);
+  };
+
+  const finishCrop = (file: File) => {
+    closeCrop();
+    upload(file);
   };
 
   const upload = (file: File) => {
@@ -128,7 +157,9 @@ export default function CardAvatarDropzone({
       }
 
       if (failed) {
-        const message = tooBig ? "Ảnh vượt quá 2MB" : "Chỉ nhận ảnh PNG, JPG, WEBP hoặc GIF";
+        const message = tooBig
+          ? `Ảnh vượt quá ${Math.round(maxBytes / 1048576)}MB`
+          : "Chỉ nhận ảnh PNG, JPG, WEBP hoặc GIF";
         setPhase("err");
         setDetail(message);
         setLive(message);
@@ -165,7 +196,7 @@ export default function CardAvatarDropzone({
   const onFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.currentTarget.files?.[0];
     event.currentTarget.value = "";
-    if (file) upload(file);
+    if (file) beginUpload(file);
   };
 
   const rootClasses = cx(
@@ -178,7 +209,8 @@ export default function CardAvatarDropzone({
   );
 
   return (
-    <div ref={rootRef} className={rootClasses}>
+    <>
+      <div ref={rootRef} className={rootClasses}>
       <div
         className={styles["u432-dz"]}
         role="button"
@@ -206,7 +238,7 @@ export default function CardAvatarDropzone({
           dragDepthRef.current = 0;
           setDragging(false);
           const file = event.dataTransfer?.files?.[0];
-          if (file) upload(file);
+          if (file) beginUpload(file);
         }}
       >
         <div className={styles["u432-idle"]}>
@@ -301,5 +333,19 @@ export default function CardAvatarDropzone({
         {live}
       </p>
     </div>
+    {cropSrc && (
+        <ImageCropper
+          src={cropSrc}
+          onCancel={closeCrop}
+          onCrop={finishCrop}
+          aspect={1}
+          cropShape="round"
+          title="Cắt ảnh đại diện"
+          hint="Kéo ảnh chọn vùng · khung tròn 1:1"
+          maxDimension={800}
+          fileNamePrefix="card-avatar"
+        />
+      )}
+    </>
   );
 }

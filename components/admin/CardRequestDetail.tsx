@@ -28,6 +28,7 @@ import {
 } from "@/lib/card/config";
 import { CARD_SIZE_LABELS, CARD_STYLE_LABELS, type CardView } from "@/lib/card/model";
 import { cardRequestToView } from "@/lib/card/request-view";
+import { MAX_CARD_AVATAR_BYTES } from "@/lib/card/request-utils";
 import type { CardBackInfo } from "@/lib/card/render";
 import { confirmDialog } from "@/lib/swal";
 import {
@@ -38,8 +39,6 @@ import {
   type CardSize,
   type CardStyle,
 } from "@/lib/types";
-
-const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 
 type Props = {
   row: CardRequest;
@@ -175,8 +174,8 @@ export default function CardRequestDetail({
   };
 
   const pickAvatar = (file: File) => {
-    if (file.size > MAX_AVATAR_BYTES) {
-      toast.error("Ảnh đại diện không được lớn hơn 2MB.");
+    if (file.size > MAX_CARD_AVATAR_BYTES) {
+      toast.error("Ảnh đại diện không được lớn hơn 5MB.");
       return;
     }
     const reader = new FileReader();
@@ -387,11 +386,11 @@ export default function CardRequestDetail({
                 <span className="field-label">Ảnh đại diện</span>
                 <CardAvatarDropzone
                   accept="image/png,image/jpeg,image/webp,image/gif"
-                  maxBytes={MAX_AVATAR_BYTES}
+                  maxBytes={MAX_CARD_AVATAR_BYTES}
                   value={avatarDataUrl ?? row.avatar_url}
                   onFile={pickAvatar}
                 />
-                <span className="hint">Để trống nếu muốn giữ ảnh cũ. Tối đa 2MB.</span>
+                <span className="hint">Để trống nếu muốn giữ ảnh cũ. Tối đa 5MB.</span>
               </div>
             </div>
             <div className="flex justify-end">

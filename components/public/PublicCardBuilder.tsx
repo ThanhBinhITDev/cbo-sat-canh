@@ -13,6 +13,7 @@ import {
   ImagePlus,
   Loader2,
   Lock,
+  RefreshCw,
   Send,
   Sparkles,
   X,
@@ -29,12 +30,13 @@ import {
   type CardLogoOption,
 } from "@/lib/card/config";
 import { CARD_SIZE_LABELS, type CardView } from "@/lib/card/model";
+import { MAX_CARD_AVATAR_BYTES } from "@/lib/card/request-utils";
 import type { CardBackInfo } from "@/lib/card/render";
 import type { CardPaletteKey, CardSize, CardStyle } from "@/lib/types";
 
-const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 const DRAFT_KEY = "cbo-card-request-draft-v1";
 const CLIENT_KEY_KEY = "cbo-card-request-client-key-v1";
+const SENT_ID_KEY = "cbo-card-request-sent-id-v1";
 const GUIDE_SNOOZE_KEY = "cbo-card-guide-snooze-until-v1";
 const GUIDE_SNOOZE_MS = 24 * 60 * 60 * 1000;
 const GUIDE_LAST_STEP_INDEX = 5;
@@ -200,6 +202,10 @@ export default function PublicCardBuilder({
         } catch {}
       }
       setClientKey(key);
+      try {
+        const sent = localStorage.getItem(SENT_ID_KEY);
+        if (sent) setSentId(sent);
+      } catch {}
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
@@ -261,11 +267,11 @@ export default function PublicCardBuilder({
       void notify({ icon: "error", title: "Sai định dạng", text: "Vui lòng chọn tệp hình ảnh." });
       return;
     }
-    if (file.size > MAX_AVATAR_BYTES) {
+    if (file.size > MAX_CARD_AVATAR_BYTES) {
       void notify({
         icon: "error",
         title: "Ảnh quá lớn",
-        text: "Ảnh đại diện không được lớn hơn 2MB.",
+        text: "Ảnh đại diện không được lớn hơn 5MB.",
       });
       return;
     }
@@ -344,7 +350,6 @@ export default function PublicCardBuilder({
     }
 
     setSending(true);
-    setSentId(null);
     try {
       const response = await fetch("/api/card-requests", {
         method: "POST",
@@ -371,7 +376,11 @@ export default function PublicCardBuilder({
       if (!response.ok || !data.ok) {
         throw new Error(data.message || "Không gửi được thẻ. Vui lòng thử lại.");
       }
-      setSentId(data.id ?? "ok");
+      const nextSentId = data.id ?? "ok";
+      setSentId(nextSentId);
+      try {
+        localStorage.setItem(SENT_ID_KEY, nextSentId);
+      } catch {}
       void notify({
         icon: "success",
         title: data.updated ? "Đã cập nhật thẻ" : "Đã gửi thẻ",
@@ -403,9 +412,10 @@ export default function PublicCardBuilder({
         ? {
             element: '[data-tour="submit"]',
             popover: {
-              title: "6. Gửi thẻ",
-              description:
-                "Nhấn Gửi thẻ cho ban quản trị. Thông tin nhập được lưu tự động trên trình duyệt để bạn gửi lại nếu cần.",
+              title: sentId ? "6. Cập nhật thẻ" : "6. Gửi thẻ",
+              description: sentId
+                ? "Nhấn Cập nhật thẻ trên máy này để gửi thay đổi. Máy này chỉ có một yêu cầu."
+                : "Nhấn Gửi thẻ cho ban quản trị. Sau đó nút đổi thành Cập nhật thẻ để gửi lại nếu cần.",
               side: "top" as const,
             },
           }
@@ -478,7 +488,7 @@ export default function PublicCardBuilder({
           popover: {
             title: "2. Ảnh đại diện",
             description:
-              "Thả ảnh vào khung hoặc nhấn để chọn. Ảnh đã chọn hiện ngay trong khung, tối đa 2MB.",
+              "Thả ảnh vào khung hoặc nhấn để chọn. Ảnh đã chọn hiện ngay trong khung, tối đa 5MB.",
             side: avatarSide,
             align: "start",
           },
@@ -514,7 +524,7 @@ export default function PublicCardBuilder({
         finalStep,
       ],
     }).drive();
-  }, [mode]);
+  }, [mode, sentId]);
 
   useEffect(() => {
     if (guideAutoStartedRef.current) return;
@@ -587,7 +597,7 @@ export default function PublicCardBuilder({
           <div className="grid justify-items-center gap-3">
             <CardAvatarDropzone
               accept="image/png,image/jpeg,image/webp,image/gif"
-              maxBytes={MAX_AVATAR_BYTES}
+              maxBytes={MAX_CARD_AVATAR_BYTES}
               value={avatarDataUrl}
               disabled={readingFile}
               onFile={(file) => void onAvatarFile(file)}
@@ -601,7 +611,7 @@ export default function PublicCardBuilder({
                 <X size={14} aria-hidden /> Bỏ ảnh đã chọn
               </button>
             )}
-            <span className="text-xs text-ink/55">PNG, JPG, WEBP hoặc GIF, tối đa 2MB.</span>
+            <span className="text-xs text-ink/55">PNG, JPG, WEBP hoặc GIF, tối đa 5MB.</span>
           </div>
         </div>
 
@@ -692,18 +702,20 @@ export default function PublicCardBuilder({
           disabled={sending}
           className="btn btn-primary !py-3 w-full justify-self-start disabled:opacity-60 sm:w-auto"
         >
-          {mode === "submit" ? (
-            <>
-              {sending ? (
-                <Loader2 size={16} className="animate-spin" />
-              ) : (
-                <Send size={16} />
-              )}
-              Gửi thẻ cho ban quản trị
-            </>
-          ) : (
-            "Xem trước & xuất thẻ"
-          )}
+            {mode === "submit" ? (
+              <>
+                {sending ? (
+                  <Loader2 size={16} className="animate-spin" />
+                ) : sentId ? (
+                  <RefreshCw size={16} />
+                ) : (
+                  <Send size={16} />
+                )}
+                {sentId ? "Cập nhật thẻ trên máy này" : "Gửi thẻ cho ban quản trị"}
+              </>
+            ) : (
+              "Xem trước & xuất thẻ"
+            )}
         </button>
 
         {draftHydrated && (
@@ -714,26 +726,12 @@ export default function PublicCardBuilder({
         )}
 
         {mode === "submit" && sentId && (
-          <div className="grid gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-900">
-            <div className="flex items-start gap-2">
-              <CheckCircle2 size={18} className="mt-0.5 shrink-0" aria-hidden />
-              <p>
-                Đã lưu thành công. Máy này chỉ có một yêu cầu; gửi lại sẽ cập nhật thẻ cũ.
-                Mã yêu cầu: <b>{sentId.slice(0, 8)}</b>.
-              </p>
-            </div>
-            <button
-              type="submit"
-              disabled={sending}
-                className="btn btn-ghost w-full justify-self-start !py-2 !text-sm disabled:opacity-60 sm:w-auto"
-            >
-              {sending ? (
-                <Loader2 size={15} className="animate-spin" />
-              ) : (
-                <Send size={15} />
-              )}
-              Cập nhật thẻ trên máy này
-            </button>
+          <div className="flex items-start gap-2 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-900">
+            <CheckCircle2 size={18} className="mt-0.5 shrink-0" aria-hidden />
+            <p>
+              Đã lưu thành công. Máy này chỉ có một yêu cầu; bấm nút bên trên sẽ cập nhật thẻ
+              cũ. Mã yêu cầu: <b>{sentId.slice(0, 8)}</b>.
+            </p>
           </div>
         )}
       </form>

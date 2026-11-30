@@ -86,7 +86,7 @@ export default async function PublicCardPage() {
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-ink/70">
                   Logo chỉ chọn từ 3 phiên bản vuông đã lưu trong cấu hình giao diện. Ảnh đại
-                  diện chọn từ máy, tối đa 2MB. Kích thước và lề A4 do quản trị viên thiết lập.
+                  diện chọn từ máy, tối đa 5MB. Kích thước và lề A4 do quản trị viên thiết lập.
                 </p>
               </div>
             </div>
