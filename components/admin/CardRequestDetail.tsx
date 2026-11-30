@@ -46,11 +46,18 @@ type Props = {
   logoOptions: CardLogoOption[];
   size: CardSize;
   backInfo: CardBackInfo;
+  startEditing?: boolean;
 };
 
-export default function CardRequestDetail({ row, logoOptions, size, backInfo }: Props) {
+export default function CardRequestDetail({
+  row,
+  logoOptions,
+  size,
+  backInfo,
+  startEditing = false,
+}: Props) {
   const router = useRouter();
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(startEditing);
   const [busy, setBusy] = useState<string | null>(null);
   const [fullName, setFullName] = useState(row.full_name);
   const [position, setPosition] = useState(row.position ?? "");

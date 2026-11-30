@@ -1,18 +1,26 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import {
   Check,
+  Eye,
   FileArchive,
   Loader2,
+  Pencil,
   Printer,
   RotateCcw,
+  Trash2,
   X,
 } from "lucide-react";
 import { brandImageUrl } from "@/lib/brand";
-import { updateCardRequestStatus } from "@/lib/admin/card-request-actions";
+import {
+  deleteCardRequest,
+  updateCardRequestStatus,
+} from "@/lib/admin/card-request-actions";
+import { confirmDialog } from "@/lib/swal";
 import { type CardLogoOption, type CardPrintSettings } from "@/lib/card/config";
 import { cardFileBase } from "@/lib/card/model";
 import { cardRequestToView } from "@/lib/card/request-view";
@@ -54,6 +62,7 @@ export default function CardPrintExports({
   print,
   backInfo,
 }: Props) {
+  const router = useRouter();
   const [selected, setSelected] = useState<string[]>(() =>
     rows.filter((r) => r.status !== "rejected").map((r) => r.id),
   );
@@ -92,6 +101,31 @@ export default function CardPrintExports({
       toast.success(`Đã đánh dấu ${row.full_name}: ${CARD_REQUEST_STATUS_LABELS[status]}.`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Không cập nhật được.");
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const remove = async (row: CardRequest) => {
+    if (busy) return;
+    const ok = await confirmDialog({
+      title: "Xoá yêu cầu thẻ",
+      text: `Xoá thẻ của ${row.full_name}? Có thể xoá ở mọi trạng thái.`,
+      confirmButtonText: "Xoá thẻ",
+    });
+    if (!ok) return;
+
+    setBusy(`Xoá ${row.full_name}`);
+    try {
+      const formData = new FormData();
+      formData.set("id", row.id);
+      const result = await deleteCardRequest(formData);
+      if (!result.ok) throw new Error(result.message || "Không xoá được thẻ.");
+      toast.success(result.message || "Đã xoá thẻ.");
+      setSelected((prev) => prev.filter((id) => id !== row.id));
+      router.refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không xoá được thẻ.");
     } finally {
       setBusy(null);
     }
@@ -240,6 +274,29 @@ export default function CardPrintExports({
                       data-tour={row.id === rows[0]?.id ? "admin-card-actions" : undefined}
                       className="flex justify-end gap-1.5"
                     >
+                      <Link
+                        href={`/admin/the-nhan-vien/in/${row.id}`}
+                        className="btn btn-ghost !px-2.5 !py-1.5 !text-xs"
+                        title="Xem trước hai mặt thẻ"
+                      >
+                        <Eye size={14} /> Xem thẻ
+                      </Link>
+                      <Link
+                        href={`/admin/the-nhan-vien/in/${row.id}?edit=1`}
+                        className="btn btn-ghost !px-2.5 !py-1.5 !text-xs"
+                        title="Sửa thẻ"
+                      >
+                        <Pencil size={14} /> Sửa
+                      </Link>
+                      <button
+                        type="button"
+                        disabled={Boolean(busy)}
+                        onClick={() => void remove(row)}
+                        className="btn btn-ghost !px-2.5 !py-1.5 !text-xs text-red-600 disabled:opacity-60"
+                        title="Xoá thẻ"
+                      >
+                        <Trash2 size={14} /> Xoá
+                      </button>
                       {row.status !== "approved" && row.status !== "printed" && (
                         <button
                           type="button"

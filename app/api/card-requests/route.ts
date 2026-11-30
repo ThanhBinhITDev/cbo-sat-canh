@@ -80,11 +80,34 @@ export async function POST(request: Request) {
   const admin = createAdminClient();
   if (!admin) return bad("Hệ thống chưa sẵn sàng nhận thẻ. Vui lòng thử lại sau.", 503);
 
-  const { data: existing } = await admin
+  const byKey = await admin
     .from("card_requests")
     .select("id, avatar_url")
     .eq("client_key", body.clientKey)
     .maybeSingle();
+
+  let existing = byKey.data;
+  if (!existing && employeeCode) {
+    const byCode = await admin
+      .from("card_requests")
+      .select("id, avatar_url")
+      .eq("employee_code", employeeCode)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    existing = byCode.data ?? null;
+  }
+  if (!existing) {
+    const byName = await admin
+      .from("card_requests")
+      .select("id, avatar_url")
+      .eq("full_name", fullName)
+      .is("client_key", null)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    existing = byName.data ?? null;
+  }
 
   const uploaded = await uploadCardAvatar(admin, body.avatarDataUrl);
   if (uploaded.error) return bad(uploaded.error, 500);
@@ -94,28 +117,57 @@ export async function POST(request: Request) {
     uploaded.url ??
     (/^https?:\/\/\S+$/i.test(remoteUrl) ? remoteUrl : (existing?.avatar_url ?? null));
 
-  const { data, error } = await admin
-    .from("card_requests")
-    .upsert({
-      client_key: body.clientKey,
-      full_name: fullName,
-      position,
-      employee_code: employeeCode,
-      avatar_url: avatarUrl,
-      logo_key: String(body.logoKey),
-      card_style: body.cardStyle,
-      palette_key: body.paletteKey,
-      status: "pending",
-      review_note: null,
-      reviewed_by: null,
-      reviewed_at: null,
-      updated_at: new Date().toISOString(),
-    }, { onConflict: "client_key" })
-    .select("id")
-    .single();
+  const record = {
+    client_key: body.clientKey,
+    full_name: fullName,
+    position,
+    employee_code: employeeCode,
+    avatar_url: avatarUrl,
+    logo_key: String(body.logoKey),
+    card_style: body.cardStyle,
+    palette_key: body.paletteKey,
+    status: "pending",
+    review_note: null,
+    reviewed_by: null,
+    reviewed_at: null,
+    updated_at: new Date().toISOString(),
+  };
 
-  if (error || !data) {
-    console.error("[card-request] upsert failed:", error?.message ?? "unknown");
+  let savedId: string | null = null;
+  let saveError: string | null = null;
+
+  if (existing) {
+    const saved = await admin
+      .from("card_requests")
+      .update(record)
+      .eq("id", existing.id)
+      .select("id")
+      .single();
+    savedId = saved.data?.id ?? null;
+    saveError = saved.error?.message ?? null;
+  } else {
+    const inserted = await admin
+      .from("card_requests")
+      .insert(record)
+      .select("id")
+      .single();
+    if (inserted.error?.code === "23505") {
+      const retried = await admin
+        .from("card_requests")
+        .update(record)
+        .eq("client_key", body.clientKey)
+        .select("id")
+        .maybeSingle();
+      savedId = retried.data?.id ?? null;
+      saveError = retried.error?.message ?? null;
+    } else {
+      savedId = inserted.data?.id ?? null;
+      saveError = inserted.error?.message ?? null;
+    }
+  }
+
+  if (!savedId) {
+    console.error("[card-request] save failed:", saveError ?? "unknown");
     return bad("Không gửi được thẻ. Vui lòng thử lại sau.", 500);
   }
 
@@ -126,7 +178,7 @@ export async function POST(request: Request) {
   revalidatePath("/admin/the-nhan-vien/in");
   return NextResponse.json({
     ok: true,
-    id: data.id,
+    id: savedId,
     updated: Boolean(existing),
   });
 }
