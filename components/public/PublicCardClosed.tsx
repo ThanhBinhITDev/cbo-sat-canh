@@ -14,11 +14,11 @@ export default function PublicCardClosed({ content }: { content: Content }) {
       <main className="flex-1">
         <div className="border-b border-line" style={{ background: "var(--brand-muted)" }}>
           <div className="container-site py-16 text-center">
-            <span className="section-kicker">Tính năng tạm ngưng</span>
-            <h1 className="section-title mt-2">Trang tạo thẻ đang tạm ngưng</h1>
+            <span className="section-kicker">Đang bảo trì</span>
+            <h1 className="section-title mt-2">Trang tạo và gửi thẻ đang bảo trì</h1>
             <p className="mx-auto mt-3 max-w-xl text-ink/70">
-              Quản trị viên đã tắt tính năng tạo thẻ công khai. Các thẻ đã gửi trước đó vẫn được
-              xử lý bình thường trong trang quản trị.
+              Chúng tôi đang khắc phục một lỗi liên quan đến tạo và gửi thẻ. Các yêu cầu đã gửi
+              trước đó vẫn được xử lý bình thường trong trang quản trị.
             </p>
           </div>
         </div>
