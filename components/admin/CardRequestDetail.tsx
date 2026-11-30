@@ -175,7 +175,7 @@ export default function CardRequestDetail({
 
   const pickAvatar = (file: File) => {
     if (file.size > MAX_CARD_AVATAR_BYTES) {
-      toast.error("Ảnh đại diện không được lớn hơn 5MB.");
+      toast.error("Ảnh đại diện không được lớn hơn 10MB.");
       return;
     }
     const reader = new FileReader();
@@ -390,7 +390,7 @@ export default function CardRequestDetail({
                   value={avatarDataUrl ?? row.avatar_url}
                   onFile={pickAvatar}
                 />
-                <span className="hint">Để trống nếu muốn giữ ảnh cũ. Tối đa 5MB.</span>
+                <span className="hint">Để trống nếu muốn giữ ảnh cũ. Tối đa 10MB.</span>
               </div>
             </div>
             <div className="flex justify-end">

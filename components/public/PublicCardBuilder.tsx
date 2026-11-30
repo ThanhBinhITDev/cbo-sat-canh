@@ -271,7 +271,7 @@ export default function PublicCardBuilder({
       void notify({
         icon: "error",
         title: "Ảnh quá lớn",
-        text: "Ảnh đại diện không được lớn hơn 5MB.",
+        text: "Ảnh đại diện không được lớn hơn 10MB.",
       });
       return;
     }
@@ -488,7 +488,7 @@ export default function PublicCardBuilder({
           popover: {
             title: "2. Ảnh đại diện",
             description:
-              "Thả ảnh vào khung hoặc nhấn để chọn. Ảnh đã chọn hiện ngay trong khung, tối đa 5MB.",
+              "Thả ảnh vào khung hoặc nhấn để chọn. Ảnh đã chọn hiện ngay trong khung, tối đa 10MB.",
             side: avatarSide,
             align: "start",
           },
@@ -611,7 +611,7 @@ export default function PublicCardBuilder({
                 <X size={14} aria-hidden /> Bỏ ảnh đã chọn
               </button>
             )}
-            <span className="text-xs text-ink/55">PNG, JPG, WEBP hoặc GIF, tối đa 5MB.</span>
+            <span className="text-xs text-ink/55">PNG, JPG, WEBP hoặc GIF, tối đa 10MB.</span>
           </div>
         </div>
 

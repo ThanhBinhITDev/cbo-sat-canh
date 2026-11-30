@@ -87,7 +87,7 @@ export default async function SubmitCardPage() {
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-ink/70">
                   Logo chỉ chọn từ 3 phiên bản vuông đã lưu trong cấu hình giao diện. Ảnh đại
-                  diện chọn từ máy, tối đa 5MB. Mỗi địa chỉ IP gửi tối đa 4 yêu cầu trong 10 phút.
+                  diện chọn từ máy, tối đa 10MB. Mỗi địa chỉ IP gửi tối đa 4 yêu cầu trong 10 phút.
                 </p>
               </div>
             </div>
