@@ -16,8 +16,7 @@ const QUICK_LINKS = [
   { href: "/#gioi-thieu", label: "Giới thiệu" },
   { href: "/#dich-vu", label: "Dịch vụ" },
   { href: "/tin-tuc", label: "Tin tức" },
-  { href: "/tao-the", label: "Tạo thẻ nhân viên" },
-  { href: "/gui-the", label: "Gửi thẻ đi in" },
+  { href: "/tao-the", label: "Tạo & gửi thẻ nhân viên" },
   { href: "/lien-he", label: "Liên hệ" },
 ];
 

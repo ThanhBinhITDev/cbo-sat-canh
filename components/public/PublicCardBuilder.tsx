@@ -1,12 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { driver } from "driver.js";
 import "driver.js/dist/driver.css";
 import { notify } from "@/lib/swal";
 import {
-  ArrowRight,
   CheckCircle2,
   ChevronDown,
   CircleHelp,
@@ -330,15 +328,6 @@ export default function PublicCardBuilder({
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (mode !== "submit") {
-      exportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      void notify({
-        icon: "success",
-        title: "Thẻ đã sẵn sàng",
-        text: "Bạn có thể xuất PNG hoặc PDF ở khung bên cạnh.",
-      });
-      return;
-    }
     if (sending) return;
     if (!clientKey) {
       void notify({
@@ -407,27 +396,26 @@ export default function PublicCardBuilder({
     const previewSide: "top" | "left" = isMobile ? "top" : "left";
     const exportSide: "top" | "left" = isMobile ? "top" : "left";
 
-    const finalStep =
-      mode === "submit"
-        ? {
-            element: '[data-tour="submit"]',
-            popover: {
-              title: sentId ? "6. Cập nhật thẻ" : "6. Gửi thẻ",
-              description: sentId
-                ? "Nhấn Cập nhật thẻ trên máy này để gửi thay đổi. Máy này chỉ có một yêu cầu."
-                : "Nhấn Gửi thẻ cho ban quản trị. Sau đó nút đổi thành Cập nhật thẻ để gửi lại nếu cần.",
-              side: "top" as const,
-            },
-          }
-        : {
-            element: '[data-tour="export"]',
-            popover: {
-              title: "6. Xuất thẻ",
-              description:
-                "Tải 2 ảnh PNG hoặc PDF 2 mặt để gửi file hoặc in theo kích thước chung của hệ thống.",
-              side: exportSide,
-            },
-          };
+    const submitStep = {
+      element: '[data-tour="submit"]',
+      popover: {
+        title: sentId ? "6. Cập nhật thẻ" : "6. Gửi thẻ",
+        description: sentId
+          ? "Nhấn Cập nhật thẻ trên máy này để gửi thay đổi. Máy này chỉ có một yêu cầu."
+          : "Nhấn Gửi thẻ cho ban quản trị. Sau đó nút đổi thành Cập nhật thẻ để gửi lại nếu cần.",
+        side: "top" as const,
+      },
+    };
+
+    const exportStep = {
+      element: '[data-tour="export"]',
+      popover: {
+        title: mode === "submit" ? "7. Xuất thẻ" : "6. Xuất thẻ",
+        description:
+          "Tải 2 ảnh PNG hoặc PDF 2 mặt để gửi file hoặc in theo kích thước chung của hệ thống.",
+        side: exportSide,
+      },
+    };
 
     driver({
       showProgress: true,
@@ -521,7 +509,8 @@ export default function PublicCardBuilder({
             side: previewSide,
           },
         },
-        finalStep,
+        submitStep,
+        exportStep,
       ],
     }).drive();
   }, [mode, sentId]);
@@ -702,20 +691,14 @@ export default function PublicCardBuilder({
           disabled={sending}
           className="btn btn-primary !py-3 w-full justify-self-start disabled:opacity-60 sm:w-auto"
         >
-            {mode === "submit" ? (
-              <>
-                {sending ? (
-                  <Loader2 size={16} className="animate-spin" />
-                ) : sentId ? (
-                  <RefreshCw size={16} />
-                ) : (
-                  <Send size={16} />
-                )}
-                {sentId ? "Cập nhật thẻ trên máy này" : "Gửi thẻ cho ban quản trị"}
-              </>
+            {sending ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : sentId ? (
+              <RefreshCw size={16} />
             ) : (
-              "Xem trước & xuất thẻ"
+              <Send size={16} />
             )}
+            {sentId ? "Cập nhật thẻ trên máy này" : "Gửi thẻ cho ban quản trị"}
         </button>
 
         {draftHydrated && (
@@ -725,12 +708,12 @@ export default function PublicCardBuilder({
           </p>
         )}
 
-        {mode === "submit" && sentId && (
+        {sentId && (
           <div className="flex items-start gap-2 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-900">
             <CheckCircle2 size={18} className="mt-0.5 shrink-0" aria-hidden />
             <p>
-              Đã lưu thành công. Máy này chỉ có một yêu cầu; bấm nút bên trên sẽ cập nhật thẻ
-              cũ. Mã yêu cầu: <b>{sentId.slice(0, 8)}</b>.
+              Đã lưu thành công. Máy này chỉ có một yêu cầu; bấm nút bên trên sẽ cập nhật thẻ cũ.
+              Mã yêu cầu: <b>{sentId.slice(0, 8)}</b>.
             </p>
           </div>
         )}
@@ -752,33 +735,13 @@ export default function PublicCardBuilder({
               <CardBackCanvas view={preview} info={back} maxWidth={260} />
             </div>
           </div>
-          {mode === "export" && (
-            <div data-tour="export" className="border-t border-line px-4 py-4">
-              <CardPairExports view={preview} logoUrl={selectedLogo?.url ?? null} backInfo={back} />
-            </div>
-          )}
+          <div data-tour="export" className="border-t border-line px-4 py-4">
+            <CardPairExports view={preview} logoUrl={selectedLogo?.url ?? null} backInfo={back} />
+          </div>
         </div>
-        {mode === "export" && (
-          <Link
-            href="/gui-the"
-            className="group flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-4 text-center text-base font-extrabold text-white shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl"
-            style={{
-              background: "linear-gradient(120deg, var(--brand-dark), var(--brand-primary))",
-            }}
-          >
-            <Send size={18} aria-hidden />
-            Gửi thẻ cho ban quản trị để in chung
-            <ArrowRight
-              size={18}
-              aria-hidden
-              className="transition group-hover:translate-x-1"
-            />
-          </Link>
-        )}
         <p className="rounded-xl bg-muted px-4 py-3 text-xs leading-relaxed text-ink/70">
-          {mode === "submit"
-            ? "Thẻ được gửi về ban quản trị để gộp thành từng cặp trang A4 mặt trước/mặt sau đúng kích thước để đi in."
-            : "Thẻ in đúng tỉ lệ thật theo kích thước chung của hệ thống. Ảnh PNG và PDF 2 mặt chỉ xử lý trên trình duyệt."}
+          Thẻ in đúng tỉ lệ thật theo kích thước chung của hệ thống. Ảnh PNG và PDF 2 mặt chỉ xử
+          lý trên trình duyệt; nút gửi sẽ lưu thẻ cho ban quản trị gộp in A4.
         </p>
       </div>
     </div>

@@ -24,7 +24,7 @@ export default function CardPublicSettings({ initial }: { initial: boolean }) {
         checked={enabled}
         onChange={setEnabled}
         label="Cho phép tạo thẻ công khai"
-        hint="Bật để khách truy cập /tao-the và /gui-the. Tắt để cả hai trang và API gửi thẻ ngưng nhận yêu cầu."
+        hint="Bật để khách truy cập /tao-the (gửi thẻ) và /gui-the chuyển hướng về đó. Tắt để ngưng nhận yêu cầu."
         icon={<Sparkles size={16} aria-hidden />}
       />
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">

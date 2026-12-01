@@ -23,7 +23,7 @@ export default function CardPrintGuide({ enabled }: { enabled: boolean }) {
         popover: {
           title: "Hướng dẫn duyệt và in thẻ",
           description:
-            "Các thẻ gửi từ /gui-the hiện ở đây. Bạn có thể duyệt, gộp bản in A4 hai mặt hoặc in riêng từng người.",
+              "Các thẻ gửi từ trang /tao-the hiện ở đây. Bạn có thể duyệt, gộp bản in A4 hai mặt hoặc in riêng từng người.",
         },
       },
       {

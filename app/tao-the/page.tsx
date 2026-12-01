@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 
 const TITLE = "Tạo thẻ nhân viên";
 const DESCRIPTION =
-  "Tạo thẻ nhân viên miễn phí, xem trước 2 mặt và tải PNG hoặc PDF đúng kích thước in. Không cần đăng nhập.";
+  "Tạo thẻ nhân viên miễn phí, xem trước 2 mặt, xuất PNG/PDF và gửi thẻ cho ban quản trị để gộp in A4.";
 const OG_IMAGE = ogImageUrl({ title: TITLE, description: DESCRIPTION });
 
 export const metadata: Metadata = {
@@ -50,8 +50,8 @@ export default async function PublicCardPage() {
             <span className="section-kicker">Công cụ miễn phí</span>
             <h1 className="section-title">Tạo thẻ nhân viên</h1>
             <p className="mx-auto mt-3 max-w-2xl text-ink/70">
-              Điền thông tin, chọn màu và xem trước hai mặt thẻ theo thời gian thực rồi tải ảnh
-              PNG hoặc PDF 2 mặt.
+              Điền thông tin, chọn màu, xem trước hai mặt thẻ, xuất PNG/PDF hoặc gửi thẻ cho ban quản
+              trị để gộp in A4.
             </p>
 
             <div className="mx-auto mt-6 grid max-w-3xl gap-3 text-left sm:grid-cols-2">
@@ -69,7 +69,7 @@ export default async function PublicCardPage() {
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-ink/70">
                   1. Điền họ tên, chức vụ, mã nhân viên và ảnh đại diện. 2. Chọn logo, kiểu thẻ,
-                  bảng màu. 3. Kiểm tra mặt trước/mặt sau. 4. Tải 2 ảnh PNG hoặc PDF 2 mặt.
+                  bảng màu. 3. Kiểm tra mặt trước/mặt sau. 4. Gửi thẻ hoặc tải PNG/PDF.
                 </p>
               </div>
               <div
@@ -86,7 +86,7 @@ export default async function PublicCardPage() {
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-ink/70">
                   Logo chỉ chọn từ 3 phiên bản vuông đã lưu trong cấu hình giao diện. Ảnh đại
-                  diện chọn từ máy, tối đa 10MB. Kích thước và lề A4 do quản trị viên thiết lập.
+                  diện chọn từ máy, tối đa 10MB. Gửi thẻ sẽ cập nhật yêu cầu cũ trên cùng máy này.
                 </p>
               </div>
             </div>
@@ -99,7 +99,7 @@ export default async function PublicCardPage() {
               logoOptions={logoOptions}
               size={size}
               backInfo={backInfo}
-              mode="export"
+              mode="submit"
             />
           </div>
         </section>

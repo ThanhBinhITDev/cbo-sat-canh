@@ -44,7 +44,7 @@ export default async function CardPrintPage() {
     <div className="grid gap-5">
       <PageHeader
         title="In thẻ & duyệt đơn"
-        description="Thẻ gửi từ /gui-the. Chọn người rồi gộp trang A4 mặt trước/mặt sau hoặc in riêng từng người."
+        description="Thẻ gửi từ /tao-the. Chọn người rồi gộp trang A4 mặt trước/mặt sau hoặc in riêng từng người."
         action={
           <>
             <CardPrintGuide enabled={rows.length > 0} />
@@ -73,7 +73,7 @@ export default async function CardPrintPage() {
           ) : rows.length === 0 ? (
             <EmptyState
               title="Chưa có thẻ nào"
-              description="Khi có người gửi thẻ tại /gui-the, thẻ sẽ xuất hiện ở đây để bạn gộp bản in."
+              description="Khi có người gửi thẻ tại /tao-the, thẻ sẽ xuất hiện ở đây để bạn gộp bản in."
             />
           ) : (
             <CardPrintExports
