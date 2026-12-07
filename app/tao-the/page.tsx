@@ -40,6 +40,7 @@ export const metadata: Metadata = {
 export default async function PublicCardPage() {
   const { content, logoOptions, size, backInfo } = await getPublicCardPageData();
   if (!content.cardPublicEnabled) return <PublicCardClosed content={content} />;
+  const captchaSiteKey = process.env.TURNSTILE_SITE_KEY?.trim() ?? "";
 
   return (
     <>
@@ -100,6 +101,7 @@ export default async function PublicCardPage() {
               size={size}
               backInfo={backInfo}
               mode="submit"
+              captchaSiteKey={captchaSiteKey}
             />
           </div>
         </section>

@@ -21,6 +21,7 @@ import CardCanvas from "@/components/admin/CardCanvas";
 import CardAvatarDropzone from "@/components/public/CardAvatarDropzone";
 import CardBackCanvas from "@/components/public/CardBackCanvas";
 import CardPairExports from "@/components/public/CardPairExports";
+import TurnstileWidget from "@/components/public/TurnstileWidget";
 import guideStyles from "./cardGuide.module.css";
 import {
   CARD_PALETTES,
@@ -37,7 +38,7 @@ const CLIENT_KEY_KEY = "cbo-card-request-client-key-v1";
 const SENT_ID_KEY = "cbo-card-request-sent-id-v1";
 const GUIDE_SNOOZE_KEY = "cbo-card-guide-snooze-until-v1";
 const GUIDE_SNOOZE_MS = 24 * 60 * 60 * 1000;
-const GUIDE_LAST_STEP_INDEX = 5;
+const GUIDE_LAST_STEP_INDEX = 7;
 
 function createClientKey(): string {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
@@ -161,6 +162,7 @@ export type PublicCardBuilderProps = {
   size: CardSize;
   backInfo: CardBackInfo;
   mode?: "export" | "submit";
+  captchaSiteKey?: string;
 };
 
 export default function PublicCardBuilder({
@@ -168,6 +170,7 @@ export default function PublicCardBuilder({
   size,
   backInfo,
   mode = "export",
+  captchaSiteKey = "",
 }: PublicCardBuilderProps) {
   const [draft, setDraft] = useState<Draft>({
     fullName: "",
@@ -181,6 +184,8 @@ export default function PublicCardBuilder({
   const [readingFile, setReadingFile] = useState(false);
   const [sending, setSending] = useState(false);
   const [sentId, setSentId] = useState<string | null>(null);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
   const [clientKey, setClientKey] = useState<string | null>(null);
   const [website, setWebsite] = useState("");
   const [draftHydrated, setDraftHydrated] = useState(false);
@@ -337,6 +342,14 @@ export default function PublicCardBuilder({
       });
       return;
     }
+    if (captchaSiteKey && !captchaToken) {
+      void notify({
+        icon: "error",
+        title: "Chưa xác nhận captcha",
+        text: "Vui lòng hoàn tất bước xác nhận chống spam rồi gửi lại.",
+      });
+      return;
+    }
 
     setSending(true);
     try {
@@ -354,6 +367,7 @@ export default function PublicCardBuilder({
           size,
           paletteKey,
           website,
+          captchaToken,
         }),
       });
       const data = (await response.json()) as {
@@ -387,6 +401,10 @@ export default function PublicCardBuilder({
       });
     } finally {
       setSending(false);
+      if (captchaSiteKey) {
+        setCaptchaToken(null);
+        setCaptchaResetKey((key) => key + 1);
+      }
     }
   };
 
@@ -684,6 +702,19 @@ export default function PublicCardBuilder({
           autoComplete="off"
           aria-hidden
         />
+
+        {captchaSiteKey && (
+          <div className="grid gap-2">
+            <TurnstileWidget
+              siteKey={captchaSiteKey}
+              onToken={setCaptchaToken}
+              resetKey={captchaResetKey}
+            />
+            <p className="text-xs text-ink/55">
+              Xác nhận bảo vệ chống spam trước khi gửi thẻ.
+            </p>
+          </div>
+        )}
 
         <button
           data-tour="submit"

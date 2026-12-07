@@ -15,6 +15,7 @@ import {
 } from "@/lib/card/request-utils";
 import { getSettings } from "@/lib/settings";
 import { cleanupRateLimits, getClientIp, rateLimit } from "@/lib/rate-limit";
+import { verifyTurnstile } from "@/lib/turnstile";
 
 export const runtime = "nodejs";
 
@@ -30,6 +31,7 @@ type Body = {
   size?: unknown;
   paletteKey?: unknown;
   website?: unknown;
+  captchaToken?: unknown;
 };
 
 function bad(message: string, status = 400) {
@@ -77,6 +79,24 @@ export async function POST(request: Request) {
   }
   if (!isCardLogoKey(settings.brand, body.logoKey)) {
     return bad("Logo phải chọn từ cấu hình giao diện của hệ thống.");
+  }
+
+  const captchaSiteKey = process.env.TURNSTILE_SITE_KEY?.trim();
+  const captchaSecretKey = process.env.TURNSTILE_SECRET_KEY?.trim();
+  if (captchaSiteKey || captchaSecretKey) {
+    if (!captchaSiteKey || !captchaSecretKey) {
+      return bad("Hệ thống bảo vệ spam chưa sẵn sàng. Vui lòng thử lại sau.", 503);
+    }
+    const captchaToken =
+      typeof body.captchaToken === "string" ? body.captchaToken.trim() : "";
+    if (!captchaToken) {
+      return bad("Vui lòng xác nhận bạn không phải robot.", 400);
+    }
+    const verification = await verifyTurnstile(captchaToken, ip);
+    if (!verification.success) {
+      console.warn("[card-request] captcha failed:", verification.errorCodes.join(","));
+      return bad("Xác thực captcha không hợp lệ. Vui lòng thử lại.", 400);
+    }
   }
 
   const admin = createAdminClient();
