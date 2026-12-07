@@ -163,6 +163,7 @@ export type PublicCardBuilderProps = {
   backInfo: CardBackInfo;
   mode?: "export" | "submit";
   captchaSiteKey?: string;
+  positionOptions?: string[];
 };
 
 export default function PublicCardBuilder({
@@ -171,6 +172,7 @@ export default function PublicCardBuilder({
   backInfo,
   mode = "export",
   captchaSiteKey = "",
+  positionOptions = [],
 }: PublicCardBuilderProps) {
   const [draft, setDraft] = useState<Draft>({
     fullName: "",
@@ -578,13 +580,31 @@ export default function PublicCardBuilder({
             />
           </Field>
           <Field label="Chức vụ">
-            <input
-              value={draft.position}
-              onChange={update("position")}
-              className="input"
-              placeholder="Nhân viên cộng đồng"
-              maxLength={150}
-            />
+            {positionOptions.length > 0 ? (
+              <select
+                value={draft.position}
+                onChange={(e) => setDraft((prev) => ({ ...prev, position: e.target.value }))}
+                className="input"
+              >
+                <option value="">Chọn chức vụ</option>
+                {positionOptions.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+                {draft.position && !positionOptions.includes(draft.position) && (
+                  <option value={draft.position}>{draft.position}</option>
+                )}
+              </select>
+            ) : (
+              <input
+                value={draft.position}
+                onChange={update("position")}
+                className="input"
+                placeholder="Nhân viên cộng đồng"
+                maxLength={150}
+              />
+            )}
           </Field>
           <Field label="Mã nhân viên">
             <input
