@@ -381,19 +381,48 @@ export async function drawCard(
 
   /* ---------------- 2. Tên tổ chức (2 dòng) ---------------- */
   ctx.textAlign = "center";
-  ctx.textBaseline = "top";
   const orgSize = Math.max(12, Math.round(W * 0.034));
   cursor += Math.round(H * 0.02);
-  ctx.fillStyle = P.headerLabel;
   setLetterSpacing(ctx, "0.3px");
-  ctx.font = `600 ${orgSize}px ${family}`;
-  ctx.fillText(CARD_ORG_LABEL, W / 2, cursor);
-  cursor += Math.round(orgSize * 1.4);
+  const labelSize = fitFontSize(
+    ctx,
+    CARD_ORG_LABEL,
+    innerW,
+    orgSize,
+    Math.round(orgSize * 0.7),
+    "600",
+    family,
+  );
+  const brandText = CARD_ORG_BRAND.toUpperCase();
+  const brandSize = fitFontSize(
+    ctx,
+    brandText,
+    innerW,
+    Math.round(orgSize * 1.14),
+    Math.round(orgSize * 0.78),
+    "800",
+    family,
+  );
+  // Đặt theo baseline thật để dấu tiếng Việt không đè nhau.
+  ctx.textBaseline = "alphabetic";
+  ctx.font = `600 ${labelSize}px ${family}`;
+  const lf = ctx.measureText(CARD_ORG_LABEL);
+  const lfAsc = lf.actualBoundingBoxAscent || labelSize * 0.8;
+  const lfDesc = lf.actualBoundingBoxDescent || labelSize * 0.2;
+  const labelBaseline = cursor + lfAsc;
+  ctx.fillStyle = P.headerLabel;
+  ctx.fillText(CARD_ORG_LABEL, W / 2, labelBaseline);
+  ctx.font = `800 ${brandSize}px ${family}`;
+  const bf = ctx.measureText(brandText);
+  const bfAsc = bf.actualBoundingBoxAscent || brandSize * 0.8;
+  const bfDesc = bf.actualBoundingBoxDescent || brandSize * 0.2;
+  const brandGap = Math.round(orgSize * 0.4);
+  const brandBaseline = labelBaseline + lfDesc + brandGap + bfAsc;
   ctx.fillStyle = P.headerBrand;
-  ctx.font = `800 ${Math.round(orgSize * 1.14)}px ${family}`;
-  ctx.fillText(CARD_ORG_BRAND.toUpperCase(), W / 2, cursor);
-  cursor += Math.round(orgSize * 1.5);
+  ctx.fillText(brandText, W / 2, brandBaseline);
+  cursor = brandBaseline + bfDesc + Math.round(orgSize * 0.45);
   setLetterSpacing(ctx, "0px");
+  ctx.textBaseline = "top";
 
   /* ---------------- 3. Ảnh đại diện ---------------- */
   const remaining = H - cursor;
@@ -594,7 +623,6 @@ export async function drawCardBack(
   const orgSize = Math.max(12, Math.round(W * 0.03));
   cursor += Math.round(orgSize * 1.1);
   ctx.textAlign = "center";
-  ctx.textBaseline = "top";
   setLetterSpacing(ctx, "0.6px");
   const labelSize = fitFontSize(
     ctx,
@@ -605,10 +633,6 @@ export async function drawCardBack(
     "500",
     family,
   );
-  ctx.fillStyle = dark ? "rgba(255,255,255,0.7)" : P.headerLabel;
-  ctx.font = `500 ${labelSize}px ${family}`;
-  ctx.fillText(CARD_ORG_LABEL, W / 2, cursor);
-  cursor += Math.round(labelSize * 1.2);
   const brandText = CARD_ORG_BRAND.toUpperCase();
   const brandSize = fitFontSize(
     ctx,
@@ -619,17 +643,32 @@ export async function drawCardBack(
     "800",
     family,
   );
-  ctx.fillStyle = dark ? "#FFFFFF" : P.headerBrand;
+  // Đặt theo baseline thật để dấu tiếng Việt không đè nhau.
+  ctx.textBaseline = "alphabetic";
+  ctx.font = `500 ${labelSize}px ${family}`;
+  const lf = ctx.measureText(CARD_ORG_LABEL);
+  const lfAsc = lf.actualBoundingBoxAscent || labelSize * 0.8;
+  const lfDesc = lf.actualBoundingBoxDescent || labelSize * 0.2;
+  const labelBaseline = cursor + lfAsc;
+  ctx.fillStyle = dark ? "rgba(255,255,255,0.7)" : P.headerLabel;
+  ctx.fillText(CARD_ORG_LABEL, W / 2, labelBaseline);
   ctx.font = `800 ${brandSize}px ${family}`;
-  ctx.fillText(brandText, W / 2, cursor);
-  cursor += Math.round(brandSize * 1.15);
+  const bf = ctx.measureText(brandText);
+  const bfAsc = bf.actualBoundingBoxAscent || brandSize * 0.8;
+  const bfDesc = bf.actualBoundingBoxDescent || brandSize * 0.2;
+  const brandGap = Math.round(orgSize * 0.42);
+  const brandBaseline = labelBaseline + lfDesc + brandGap + bfAsc;
+  ctx.fillStyle = dark ? "#FFFFFF" : P.headerBrand;
+  ctx.fillText(brandText, W / 2, brandBaseline);
+  cursor = brandBaseline + bfDesc + Math.round(orgSize * 0.28);
 
-  const brandWidth = Math.min(ctx.measureText(brandText).width, innerW);
+  const brandWidth = Math.min(bf.width, innerW);
   const ruleHeight = Math.max(2, Math.round(W * 0.003));
   ctx.fillStyle = dark ? P.position : t.primary;
   ctx.fillRect(W / 2 - brandWidth / 2, cursor, brandWidth, ruleHeight);
   cursor += ruleHeight + Math.round(brandSize * 0.9);
   setLetterSpacing(ctx, "0px");
+  ctx.textBaseline = "top";
 
   const guideTitleSize = Math.round(W * 0.024);
   ctx.fillStyle = dark ? P.position : t.primary;
