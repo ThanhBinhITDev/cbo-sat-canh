@@ -592,22 +592,39 @@ export async function drawCardBack(
   }
 
   const orgSize = Math.max(12, Math.round(W * 0.03));
-  const labelSize = Math.round(orgSize * 0.78);
-  const brandSize = Math.round(orgSize * 1.27);
   cursor += Math.round(orgSize * 1.1);
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
-  ctx.fillStyle = dark ? "rgba(255,255,255,0.7)" : P.headerLabel;
   setLetterSpacing(ctx, "0.6px");
+  const labelSize = fitFontSize(
+    ctx,
+    CARD_ORG_LABEL,
+    innerW,
+    Math.round(orgSize * 0.78),
+    Math.round(orgSize * 0.5),
+    "500",
+    family,
+  );
+  ctx.fillStyle = dark ? "rgba(255,255,255,0.7)" : P.headerLabel;
   ctx.font = `500 ${labelSize}px ${family}`;
   ctx.fillText(CARD_ORG_LABEL, W / 2, cursor);
   cursor += Math.round(labelSize * 1.2);
+  const brandText = CARD_ORG_BRAND.toUpperCase();
+  const brandSize = fitFontSize(
+    ctx,
+    brandText,
+    innerW,
+    Math.round(orgSize * 1.27),
+    Math.round(orgSize * 0.72),
+    "800",
+    family,
+  );
   ctx.fillStyle = dark ? "#FFFFFF" : P.headerBrand;
   ctx.font = `800 ${brandSize}px ${family}`;
-  ctx.fillText(CARD_ORG_BRAND.toUpperCase(), W / 2, cursor);
+  ctx.fillText(brandText, W / 2, cursor);
   cursor += Math.round(brandSize * 1.15);
 
-  const brandWidth = ctx.measureText(CARD_ORG_BRAND.toUpperCase()).width;
+  const brandWidth = Math.min(ctx.measureText(brandText).width, innerW);
   const ruleHeight = Math.max(2, Math.round(W * 0.003));
   ctx.fillStyle = dark ? P.position : t.primary;
   ctx.fillRect(W / 2 - brandWidth / 2, cursor, brandWidth, ruleHeight);
