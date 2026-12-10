@@ -158,7 +158,7 @@ export default function ThemeEditor({ initial }: Props) {
           <div style={previewStyle} className="bg-[var(--brand-surface)] p-5">
             <div className="rounded-[var(--brand-radius)] bg-[var(--brand-muted)] p-4">
               <p className="text-sm font-bold text-[var(--brand-dark)]">
-                CLB Thanh Niên Sát Cánh
+                Sát Cánh Club
               </p>
               <p className="mt-1 text-sm text-[var(--brand-ink)]">
                 Mỗi hành động yêu thương đều có thể tạo nên thay đổi ý nghĩa.

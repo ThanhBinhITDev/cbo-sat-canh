@@ -71,7 +71,7 @@ export default function LoginPanel({
             />
             <div>
               <p className="text-lg font-extrabold leading-tight">
-                CLB Thanh Niên Sát Cánh
+                Sát Cánh Club
               </p>
               <p className="text-xs text-white/80">Khu vực nội bộ</p>
             </div>

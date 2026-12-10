@@ -121,7 +121,7 @@ export default function AdminShell({
         />
         <div className="min-w-0">
           <p className="truncate text-sm font-extrabold leading-tight text-primary-dark">
-            CLB Thanh Niên Sát Cánh
+            Sát Cánh Club
           </p>
           <p className="truncate text-xs text-ink/80">Quản trị nội dung</p>
         </div>
