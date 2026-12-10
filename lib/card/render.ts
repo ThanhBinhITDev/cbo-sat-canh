@@ -488,11 +488,8 @@ export async function drawCard(
   const nameLH = Math.round(nameSize * 1.22);
   const posLH = Math.round(posSize * 1.3);
   const gapNP = Math.round(H * 0.018);
-  const barH = Math.round(H * 0.005);
-  const gapBar = Math.round(H * 0.022);
 
-  const blockH =
-    nameLines.length * nameLH + gapNP + posLines.length * posLH + gapBar + barH;
+  const blockH = nameLines.length * nameLH + gapNP + posLines.length * posLH;
 
   // Chip ID ở chân thẻ (vẽ sau) — tính trước để khối chữ không đè lên.
   const chipH = Math.round(H * 0.058);
@@ -520,11 +517,6 @@ export async function drawCard(
     ctx.fillText(line, W / 2, y);
     y += posLH;
   }
-
-  // Gạch nhấn dưới chức vụ
-  const barW = Math.round(W * 0.14);
-  ctx.fillStyle = P.accentBar;
-  ctx.fillRect(Math.round((W - barW) / 2), y + gapBar - barH, barW, barH);
 
   /* ---------------- 6. Mã nhân viên (ID) ---------------- */
   roundRect(ctx, chipX, chipY, chipW, chipH, chipH / 2);
