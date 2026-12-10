@@ -662,11 +662,7 @@ export async function drawCardBack(
   ctx.fillText(brandText, W / 2, brandBaseline);
   cursor = brandBaseline + bfDesc + Math.round(orgSize * 0.28);
 
-  const brandWidth = Math.min(bf.width, innerW);
-  const ruleHeight = Math.max(2, Math.round(W * 0.003));
-  ctx.fillStyle = dark ? P.position : t.primary;
-  ctx.fillRect(W / 2 - brandWidth / 2, cursor, brandWidth, ruleHeight);
-  cursor += ruleHeight + Math.round(brandSize * 0.9);
+  cursor += Math.round(brandSize * 0.9);
   setLetterSpacing(ctx, "0px");
   ctx.textBaseline = "top";
 
