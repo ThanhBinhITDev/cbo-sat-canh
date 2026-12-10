@@ -1,6 +1,6 @@
 # Contributors
 
-Website **CBO SÁT CÁNH** là thành quả của con người cùng các trợ lý AI đã đồng hành
+Website **CLB THANH NIÊN SÁT CÁNH** là thành quả của con người cùng các trợ lý AI đã đồng hành
 trong suốt quá trình thiết kế và phát triển.
 
 ## Tác giả

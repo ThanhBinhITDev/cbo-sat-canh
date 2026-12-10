@@ -36,8 +36,8 @@ export type CardView = {
   logoUrl?: string | null;
 };
 
-export const CARD_ORG_LABEL = "Tổ chức dựa vào cộng đồng,";
-export const CARD_ORG_BRAND = "CBO Sát Cánh";
+export const CARD_ORG_LABEL = "Câu lạc bộ Thanh Niên Trẻ";
+export const CARD_ORG_BRAND = "Sát Cánh Cộng Đồng";
 
 export const CARD_STYLE_LABELS: Record<CardStyle, string> = {
   executive: "Ban điều hành — nền đậm",

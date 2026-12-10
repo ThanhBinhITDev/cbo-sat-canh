@@ -28,12 +28,13 @@ export async function updateSession(request: NextRequest) {
       );
     }
     if (
-      request.nextUrl.pathname.startsWith("/admin") &&
-      !request.nextUrl.pathname.startsWith("/admin/login")
+      (request.nextUrl.pathname.startsWith("/admin") && !request.nextUrl.pathname.startsWith("/admin/login")) ||
+      request.nextUrl.pathname.startsWith("/feed")
     ) {
       const url = request.nextUrl.clone();
       url.pathname = "/dang-nhap";
       url.search = "";
+      url.searchParams.set("den", request.nextUrl.pathname + request.nextUrl.search);
       return NextResponse.redirect(url);
     }
     return response;
@@ -71,11 +72,12 @@ export async function updateSession(request: NextRequest) {
       const url = request.nextUrl.clone();
       const den = request.nextUrl.searchParams.get("den") ?? "";
       const ok =
-        (den === "/admin" || den.startsWith("/admin/")) &&
+        ((den === "/admin" || den.startsWith("/admin/")) || (den === "/feed" || den.startsWith("/feed/"))) &&
         !den.startsWith("//") &&
         !den.includes("..");
-      url.pathname = ok ? den : "/admin";
+      if (ok) { url.pathname = den; url.search = ""; return NextResponse.redirect(url); }
       url.search = "";
+      url.pathname = "/feed";
       return NextResponse.redirect(url);
     }
     return response;
@@ -93,10 +95,12 @@ export async function updateSession(request: NextRequest) {
   }
 
   // TODO(PROBE): bypass đăng nhập tạm — chỉ hoạt động ngoài production.
-  if (path.startsWith("/admin") && !user && !probeEnabled) {
+  if ((path.startsWith("/admin") || path.startsWith("/feed")) && !user && !probeEnabled) {
     const url = request.nextUrl.clone();
     url.pathname = "/dang-nhap";
-    url.search = path !== "/admin" ? `?den=${encodeURIComponent(path)}` : "";
+    const den = path === "/admin" || path === "/feed" ? path : path;
+    url.search = den ? `?den=${encodeURIComponent(den + request.nextUrl.search)}` : (path.startsWith("/admin") && path !== "/admin" ? `?den=${encodeURIComponent(path + request.nextUrl.search)}` : (path.startsWith("/feed") ? `?den=${encodeURIComponent(path + request.nextUrl.search)}` : ""));
+    if (path === "/admin" || path === "/feed") url.search = `?den=${encodeURIComponent(path)}`;
     return NextResponse.redirect(url);
   }
 

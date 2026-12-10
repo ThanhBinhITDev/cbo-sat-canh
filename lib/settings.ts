@@ -26,7 +26,7 @@ export const DEFAULT_HERO: HeroContent = {
   badge: "Thành lập 04/12/2022",
   title: "Cùng Sát Cánh nâng cao sức khỏe cộng đồng",
   subtitle:
-    "Tổ chức Dựa vào Cộng đồng CBO Sát Cánh đồng hành cùng mọi người trong chăm sóc sức khỏe, phòng chống HIV/AIDS và thiện nguyện xã hội — không kỳ thị, không ai bị bỏ lại phía sau.",
+    "Câu lạc bộ Thanh Niên Trẻ Sát Cánh Cộng Đồng đồng hành cùng mọi người trong chăm sóc sức khỏe, phòng chống HIV/AIDS và thiện nguyện xã hội — không kỳ thị, không ai bị bỏ lại phía sau.",
   image: null,
   cta_label: "Nhận tư vấn miễn phí",
   cta_href: "/lien-he",
@@ -34,8 +34,8 @@ export const DEFAULT_HERO: HeroContent = {
 
 export const DEFAULT_ABOUT: AboutContent = {
   paragraphs: [
-    "Tổ chức Dựa vào Cộng đồng CBO Sát Cánh được thành lập ngày 04/12/2022, hoạt động trong lĩnh vực y tế cộng đồng và thiện nguyện xã hội. Với tinh thần sẻ chia, trách nhiệm và nhân ái, CBO Sát Cánh luôn nỗ lực kết nối nguồn lực, đồng hành cùng cộng đồng trong công tác chăm sóc sức khỏe, phòng chống HIV/AIDS, hỗ trợ những người có hoàn cảnh khó khăn và lan tỏa những giá trị tích cực đến xã hội.",
-    "CBO Sát Cánh tin rằng mỗi hành động yêu thương, dù nhỏ bé, đều có thể tạo nên những thay đổi ý nghĩa cho cộng đồng.",
+    "Câu lạc bộ Thanh Niên Trẻ Sát Cánh Cộng Đồng được thành lập ngày 04/12/2022, hoạt động trong lĩnh vực y tế cộng đồng và thiện nguyện xã hội. Với tinh thần sẻ chia, trách nhiệm và nhân ái, CLB Thanh Niên Sát Cánh luôn nỗ lực kết nối nguồn lực, đồng hành cùng cộng đồng trong công tác chăm sóc sức khỏe, phòng chống HIV/AIDS, hỗ trợ những người có hoàn cảnh khó khăn và lan tỏa những giá trị tích cực đến xã hội.",
+    "CLB Thanh Niên Sát Cánh tin rằng mỗi hành động yêu thương, dù nhỏ bé, đều có thể tạo nên những thay đổi ý nghĩa cho cộng đồng.",
   ],
   stats: [
     { value: "04/12/2022", label: "Ngày thành lập" },
@@ -71,7 +71,7 @@ export const DEFAULT_VALUES: ValueItem[] = [
 export const DEFAULT_CONTACT: ContactInfo = {
   hotline: ["0967.206.095", "0396.433.095"],
   email: "satcanhkg68@gmail.com",
-  fanpage: "CBO SÁT CÁNH",
+  fanpage: "CLB THANH NIÊN SÁT CÁNH",
   fanpage_url: "https://www.facebook.com/",
   zalo: "0967206095",
   address: "",
@@ -86,13 +86,13 @@ export const DEFAULT_MAP: MapContent = {
 export const DEFAULT_FOOTER = {
   slogan:
     "Mỗi hành động yêu thương, dù nhỏ bé, đều có thể tạo nên những thay đổi ý nghĩa cho cộng đồng.",
-  copyright: "© 2026 Tổ chức Dựa vào Cộng đồng CBO Sát Cánh.",
+  copyright: "© 2026 Câu lạc bộ Thanh Niên Trẻ Sát Cánh Cộng Đồng.",
 };
 
 export const DEFAULT_SEO = {
-  title: "CBO Sát Cánh — Y tế cộng đồng & thiện nguyện xã hội",
+  title: "CLB Thanh Niên Sát Cánh — Y tế cộng đồng & thiện nguyện xã hội",
   description:
-    "CBO Sát Cánh: xét nghiệm nhanh HIV/STIs, PrEP, PEP, chuyển gửi điều trị ARV. Đồng hành cùng cộng đồng khỏe mạnh, bình đẳng, nhân ái.",
+    "Sát Cánh Community Youth Club: xét nghiệm nhanh HIV/STIs, PrEP, PEP, chuyển gửi điều trị ARV. Đồng hành cùng cộng đồng khỏe mạnh, bình đẳng, nhân ái.",
 };
 
 /* ------------------------------------------------------------------ */

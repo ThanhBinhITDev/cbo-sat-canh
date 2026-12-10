@@ -66,7 +66,7 @@ export default function MapContactSection({
       <div className="container-site">
         <SectionHeading
           kicker="Bản đồ & Liên hệ"
-          title="Kết nối với CBO Sát Cánh"
+          title="Kết nối với CLB Thanh Niên Sát Cánh"
           description="Ghé thăm, gọi điện hoặc nhắn tin — chúng tôi luôn sẵn sàng lắng nghe."
         />
 

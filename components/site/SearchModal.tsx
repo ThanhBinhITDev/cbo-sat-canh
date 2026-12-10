@@ -205,7 +205,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
               </p>
               <p className="max-w-sm text-sm text-ink/55">
                 Nhập từ khóa hoặc chọn gợi ý bên trên để tìm tin tức, hoạt động và
-                dịch vụ của CBO Sát Cánh.
+                dịch vụ của CLB Thanh Niên Sát Cánh.
               </p>
             </div>
           ) : pending ? (

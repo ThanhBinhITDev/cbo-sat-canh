@@ -3,9 +3,10 @@
 import { useMemo, useState } from "react";
 import { IdCard, Loader2, Save } from "lucide-react";
 import { Field } from "@/components/admin/ui";
-import AvatarPicker from "@/components/admin/AvatarPicker";
 import CardCanvas from "@/components/admin/CardCanvas";
+import AvatarPicker from "@/components/admin/AvatarPicker";
 import CardExports from "@/components/admin/CardExports";
+import CardLogoPicker from "@/components/admin/CardLogoPicker";
 import { saveMemberCard } from "@/lib/admin/card-actions";
 import { submitWithToast } from "@/lib/admin/submit-with-toast";
 import {
@@ -24,15 +25,15 @@ export default function MemberCardForm({
   position,
   positions,
   logoUrl,
+  canEditLogo = false,
 }: {
   profile: Pick<Profile, "id" | "full_name" | "email" | "role" | "avatar_url">;
   card: MemberCard | null;
   view: CardView;
-  /** Chức vụ hiện tại của tài khoản (nếu đã gán). */
   position?: PositionWithGroup | null;
-  /** Danh sách chức vụ để admin chọn thay chức vụ ghi trên thẻ. */
   positions?: PositionWithGroup[];
   logoUrl?: string | null;
+  canEditLogo?: boolean;
 }) {
   const [draft, setDraft] = useState({
     display_name: card?.display_name ?? "",
@@ -48,6 +49,8 @@ export default function MemberCardForm({
       ? card.card_style
       : "auto",
   );
+  const cardLogoInit = card?.logo_url?.trim() || null;
+  const [cardLogoUrl, setCardLogoUrl] = useState<string | null>(cardLogoInit);
   const [pending, setPending] = useState(false);
 
   const preview: CardView = useMemo(
@@ -59,8 +62,11 @@ export default function MemberCardForm({
       joinedOn: draft.joined_on || null,
       style: style === "auto" ? view.style : style,
       size,
+      logoUrl: canEditLogo
+        ? cardLogoUrl ?? view.logoUrl ?? null
+        : view.logoUrl ?? cardLogoUrl ?? null,
     }),
-    [draft, profile.email, profile.full_name, style, size, view],
+    [canEditLogo, cardLogoUrl, draft.display_name, draft.position, draft.employee_code, draft.joined_on, profile.email, profile.full_name, size, style, view],
   );
 
   const update =
@@ -77,14 +83,24 @@ export default function MemberCardForm({
       for (const [key, value] of Object.entries(draft)) formData.set(key, value);
       formData.set("card_size", size);
       formData.set("card_style", style);
+      if (canEditLogo) {
+        if (cardLogoUrl) formData.set("logo_url", cardLogoUrl);
+        else formData.set("logo_url", "");
+      }
       await submitWithToast(formData, saveMemberCard, { loading: "Đang lưu thẻ nhân viên..." });
     } finally {
       setPending(false);
     }
   };
 
+  const styleOptions: { value: "auto" | CardStyle; label: string }[] = [
+    { value: "auto", label: "Tự động theo chức vụ" },
+    { value: "executive", label: "Điều hành" },
+    { value: "member", label: "Thành viên" },
+  ];
+
   return (
-    <div className="grid gap-5 xl:grid-cols-[1.05fr,1fr]">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="card overflow-hidden">
         <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
           <div>
@@ -95,46 +111,28 @@ export default function MemberCardForm({
           </div>
           <IdCard size={18} className="shrink-0 text-primary" />
         </div>
-
-        <div className="space-y-5 p-5">
+        <div className="p-5">
           <AvatarPicker
             profileId={profile.id}
             value={profile.avatar_url}
             fullName={profile.full_name || profile.email}
           />
+        </div>
+      </div>
 
-          <form onSubmit={onSubmit} className="space-y-4">
-            <input type="hidden" name="profile_id" value={profile.id} />
-
-            <Field label="Tên hiển thị trên thẻ" hint="Để trống sẽ dùng họ tên trong hồ sơ.">
-              <input
-                name="display_name"
-                value={draft.display_name}
-                onChange={update("display_name")}
-                maxLength={150}
-                className="input"
-                placeholder={profile.full_name || "Nguyễn Văn A"}
-              />
-            </Field>
-
-            <Field
-              label="Chức vụ ghi trên thẻ"
-              hint={
-                position
-                  ? `Mặc định theo tài khoản: ${position.name}. Để trống nếu muốn giữ mặc định đó.`
-                  : "Tài khoản chưa được gán chức vụ — nhập tay hoặc gán ở trang Tài khoản."
-              }
-            >
-              <input
-                name="position"
-                value={draft.position}
-                onChange={update("position")}
-                maxLength={150}
-                className="input"
-                list={positions?.length ? "card-position-options" : undefined}
-                placeholder={position?.name ?? "Chức vụ / vị trí công tác"}
-              />
-            </Field>
+      <form onSubmit={onSubmit} className="grid gap-5">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Tên in trên thẻ">
+            <input value={draft.display_name} onChange={update("display_name")} className="input" placeholder={profile.full_name || profile.email} />
+          </Field>
+          <Field label="Chức vụ in trên thẻ">
+            <input
+              value={draft.position}
+              onChange={update("position")}
+              className="input"
+              list={positions?.length ? "card-position-options" : undefined}
+              placeholder={position?.name || "Thành viên"}
+            />
             {positions && positions.length > 0 && (
               <datalist id="card-position-options">
                 {positions.map((p) => (
@@ -142,110 +140,62 @@ export default function MemberCardForm({
                 ))}
               </datalist>
             )}
-
-            <Field label="Mã nhân viên" hint="Để trống sẽ tự sinh từ mã tài khoản.">
-              <input
-                name="employee_code"
-                value={draft.employee_code}
-                onChange={update("employee_code")}
-                maxLength={30}
-                className="input"
-                placeholder="CBO-001"
-              />
-            </Field>
-
-            <Field label="Ngày tham gia">
-              <input
-                name="joined_on"
-                type="date"
-                value={draft.joined_on}
-                onChange={update("joined_on")}
-                className="input"
-              />
-            </Field>
-
-            <fieldset>
-              <legend className="field-label mb-2">Kích thước thẻ</legend>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {(Object.keys(CARD_SIZE_LABELS) as CardSize[]).map((s) => (
-                  <label
-                    key={s}
-                    className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2.5 text-sm transition ${
-                      size === s
-                        ? "border-primary bg-primary/5 font-semibold text-primary-dark"
-                        : "border-line"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="card_size"
-                      value={s}
-                      checked={size === s}
-                      onChange={() => setSize(s)}
-                      className="h-4 w-4 accent-[var(--brand-primary)]"
-                    />
-                    <span>
-                      {CARD_SIZE_LABELS[s]}
-                      <span className="block text-[11px] font-normal text-ink/50">
-                        {CARD_SIZES[s].width} × {CARD_SIZES[s].height} px
-                      </span>
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <fieldset>
-              <legend className="field-label mb-2">Kiểu thẻ</legend>
-              <select
-                name="card_style"
-                value={style}
-                onChange={(e) => setStyle(e.target.value as "auto" | CardStyle)}
-                className="select"
-              >
-                <option value="auto">
-                  Tự động theo chức vụ — hiện là{" "}
-                  {view.style === "executive" ? "Ban điều hành" : "Thành viên"}
-                </option>
-                <option value="member">Thành viên — nền sáng</option>
-                <option value="executive">
-                  Ban điều hành / Trưởng ban — nền đậm, viền vàng
-                </option>
-              </select>
-              <span className="hint">
-                {position
-                  ? `Tự động lấy theo chức vụ "${position.name}". Chọn 2 mục dưới chỉ khi cần ghi đè cho riêng thẻ này.`
-                  : "Tài khoản chưa gán chức vụ nên tự động = Thành viên. Gán chức vụ ở trang Tài khoản để tự đổi kiểu."}
-              </span>
-            </fieldset>
-
-            <div className="rounded-xl bg-muted px-4 py-3 text-xs text-ink/70">
-              Email tài khoản: <b className="text-ink">{profile.email}</b>
-              <br />
-              Vai trò hiển thị: <b className="text-ink">{view.roleLabel}</b>
-            </div>
-
-            <button
-              type="submit"
-              disabled={pending}
-              className="btn btn-primary w-full !py-2.5 text-sm disabled:opacity-60"
-            >
-              {pending ? <Loader2 size={17} className="animate-spin" /> : <Save size={17} />}
-              {pending ? "Đang lưu..." : "Lưu thẻ nhân viên"}
-            </button>
-          </form>
+          </Field>
+          <Field label="Mã nhân viên">
+            <input value={draft.employee_code} onChange={update("employee_code")} className="input" placeholder="CBXXXX" />
+          </Field>
+          <Field label="Ngày vào">
+            <input type="date" value={draft.joined_on} onChange={update("joined_on")} className="input" />
+          </Field>
         </div>
-      </div>
 
-      <div className="grid content-start gap-4">
-        <div className="card overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
-            <div>
-              <h2 className="text-base font-bold">Xem trước</h2>
-              <p className="text-xs text-ink/80">
-                {CARD_SIZE_LABELS[size]} — cập nhật ngay khi bạn sửa thông tin.
-              </p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Kiểu thẻ">
+            <select value={style} onChange={(e) => setStyle(e.target.value as "auto" | CardStyle)} className="select">
+              {styleOptions.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Kích thước">
+            <select value={size} onChange={(e) => setSize(e.target.value as CardSize)} className="select">
+              {(Object.keys(CARD_SIZES) as CardSize[]).map((s) => (
+                <option key={s} value={s}>
+                  {CARD_SIZE_LABELS[s]}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
+
+        {canEditLogo && (
+          <div className="rounded-xl border border-line p-4">
+            <CardLogoPicker name="logo_url_picker" value={cardLogoUrl} onChange={(v) => setCardLogoUrl(v)} label="Logo riêng cho thẻ này (ưu tiên hơn logo nhóm thẻ)" />
+            <p className="mt-2 text-xs text-secondary">Để trống sẽ dùng logo của nhóm thẻ hoặc logo hệ thống.</p>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="submit" disabled={pending} className="btn-primary flex items-center gap-2">
+            {pending ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+            Lưu thông tin thẻ
+          </button>
+          <span className="text-xs text-secondary">Ảnh đại diện sửa trong Hồ sơ / Hệ thống.</span>
+        </div>
+      </form>
+
+      <div className="grid gap-4 self-start">
+        <div className="overflow-hidden rounded-2xl border border-line shadow-sm">
+          <div className="flex items-center justify-between border-b border-line px-4 py-3">
+            <div className="flex items-center gap-2">
+              <IdCard size={18} className="text-primary" />
+              <p className="text-sm font-semibold text-primary">Xem trước</p>
             </div>
+            <p className="text-xs text-secondary">
+              {CARD_SIZE_LABELS[size]} — cập nhật ngay khi bạn sửa thông tin.
+            </p>
           </div>
           <div className="bg-muted/40 p-5">
             <CardCanvas view={preview} logoUrl={logoUrl} maxWidth={size === "large" ? 300 : 250} />
@@ -256,8 +206,7 @@ export default function MemberCardForm({
         </div>
 
         <p className="rounded-xl bg-muted px-4 py-3 text-xs leading-relaxed text-ink/70">
-          Thẻ in đúng tỉ lệ thật: 54 × 86 mm (chuẩn) hoặc 72 × 102 mm (lớn). Tệp
-          PNG để chia sẻ nội bộ, PDF để in — mỗi thẻ một trang đúng khổ.
+          Thẻ in đúng tỉ lệ thật: 54 × 86 mm (chuẩn) hoặc 72 × 102 mm (lớn). Tệp PNG để chia sẻ nội bộ, PDF để in — mỗi thẻ một trang đúng khổ.
         </p>
       </div>
     </div>

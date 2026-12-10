@@ -138,7 +138,7 @@ Cấu trúc `value` của một số key:
 // key = 'contact'
 { "hotline": ["0967.206.095", "0396.433.095"],
   "email": "satcanhkg68@gmail.com",
-  "fanpage": "CBO SÁT CÁNH",
+  "fanpage": "CLB THANH NIÊN SÁT CÁNH",
   "fanpage_url": "https://facebook.com/...",
   "zalo": "0967206095",
   "address": "...", "maps_embed": "<iframe src=...>" }

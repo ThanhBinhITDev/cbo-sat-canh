@@ -12,7 +12,7 @@ export default function TeamSection({ members }: { members: TeamMember[] }) {
         <SectionHeading
           kicker="Đội ngũ"
           title="Những người đồng hành"
-          description="Cán bộ, nhân viên và cộng tác viên tận tâm của CBO Sát Cánh."
+          description="Cán bộ, nhân viên và cộng tác viên tận tâm của CLB Thanh Niên Sát Cánh."
         />
 
         <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">

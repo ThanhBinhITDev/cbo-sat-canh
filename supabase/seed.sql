@@ -1,5 +1,5 @@
 -- ============================================================
--- CBO Sát Cánh — dữ liệu mẫu (seed)
+-- CLB Thanh Niên Sát Cánh — dữ liệu mẫu (seed)
 -- Chạy SAU khi đã chạy migrations. Có thể chạy lại được (upsert).
 -- ============================================================
 
@@ -37,7 +37,7 @@ on conflict (id) do update set
 -- ------------------------------------------------------------
 insert into public.partner_groups (key, label, title, subtitle, sort_order) values
   ('strategic', 'Đối tác chiến lược', 'Đối tác chiến lược chính',
-   'Nền tảng thành công của CBO SÁT CÁNH', 1),
+   'Nền tảng thành công của CLB THANH NIÊN SÁT CÁNH', 1),
   ('clinic', 'Phòng khám', 'Phòng khám Nhà Mình', null, 2),
   ('network', 'Mạng lưới CBO', 'Mạng lưới CBO Đồng bằng Sông Cửu Long', null, 3)
 on conflict (key) do update set
@@ -78,7 +78,7 @@ insert into public.site_settings (key, value) values
 ('hero', '{
   "badge": "Thành lập 04/12/2022",
   "title": "Cùng Sát Cánh nâng cao sức khỏe cộng đồng",
-  "subtitle": "Tổ chức Dựa vào Cộng đồng CBO Sát Cánh đồng hành cùng mọi người trong chăm sóc sức khỏe, phòng chống HIV/AIDS và thiện nguyện xã hội — không kỳ thị, không ai bị bỏ lại phía sau.",
+  "subtitle": "Câu lạc bộ Thanh Niên Trẻ Sát Cánh Cộng Đồng đồng hành cùng mọi người trong chăm sóc sức khỏe, phòng chống HIV/AIDS và thiện nguyện xã hội — không kỳ thị, không ai bị bỏ lại phía sau.",
   "image": null,
   "cta_label": "Nhận tư vấn miễn phí",
   "cta_href": "/lien-he"
@@ -86,8 +86,8 @@ insert into public.site_settings (key, value) values
 
 ('about', '{
   "paragraphs": [
-    "Tổ chức Dựa vào Cộng đồng CBO Sát Cánh được thành lập ngày 04/12/2022, hoạt động trong lĩnh vực y tế cộng đồng và thiện nguyện xã hội. Với tinh thần sẻ chia, trách nhiệm và nhân ái, CBO Sát Cánh luôn nỗ lực kết nối nguồn lực, đồng hành cùng cộng đồng trong công tác chăm sóc sức khỏe, phòng chống HIV/AIDS, hỗ trợ những người có hoàn cảnh khó khăn và lan tỏa những giá trị tích cực đến xã hội.",
-    "CBO Sát Cánh tin rằng mỗi hành động yêu thương, dù nhỏ bé, đều có thể tạo nên những thay đổi ý nghĩa cho cộng đồng."
+    "Câu lạc bộ Thanh Niên Trẻ Sát Cánh Cộng Đồng được thành lập ngày 04/12/2022, hoạt động trong lĩnh vực y tế cộng đồng và thiện nguyện xã hội. Với tinh thần sẻ chia, trách nhiệm và nhân ái, CLB Thanh Niên Sát Cánh luôn nỗ lực kết nối nguồn lực, đồng hành cùng cộng đồng trong công tác chăm sóc sức khỏe, phòng chống HIV/AIDS, hỗ trợ những người có hoàn cảnh khó khăn và lan tỏa những giá trị tích cực đến xã hội.",
+    "CLB Thanh Niên Sát Cánh tin rằng mỗi hành động yêu thương, dù nhỏ bé, đều có thể tạo nên những thay đổi ý nghĩa cho cộng đồng."
   ],
   "stats": [
     { "value": "04/12/2022", "label": "Ngày thành lập" },
@@ -125,7 +125,7 @@ insert into public.site_settings (key, value) values
 ('contact', '{
   "hotline": ["0967.206.095", "0396.433.095"],
   "email": "satcanhkg68@gmail.com",
-  "fanpage": "CBO SÁT CÁNH",
+  "fanpage": "CLB THANH NIÊN SÁT CÁNH",
   "fanpage_url": "https://www.facebook.com/",
   "zalo": "0967206095",
   "address": "",
@@ -136,12 +136,12 @@ insert into public.site_settings (key, value) values
 
 ('footer', '{
   "slogan": "Mỗi hành động yêu thương, dù nhỏ bé, đều có thể tạo nên những thay đổi ý nghĩa cho cộng đồng.",
-  "copyright": "© 2026 Tổ chức Dựa vào Cộng đồng CBO Sát Cánh."
+  "copyright": "© 2026 Câu lạc bộ Thanh Niên Trẻ Sát Cánh Cộng Đồng."
 }'::jsonb),
 
 ('seo', '{
-  "title": "CBO Sát Cánh — Y tế cộng đồng & thiện nguyện xã hội",
-  "description": "CBO Sát Cánh: xét nghiệm nhanh HIV/STIs, PrEP, PEP, chuyển gửi điều trị ARV. Đồng hành cùng cộng đồng khỏe mạnh, bình đẳng, nhân ái."
+  "title": "CLB Thanh Niên Sát Cánh — Y tế cộng đồng & thiện nguyện xã hội",
+  "description": "Sát Cánh Community Youth Club: xét nghiệm nhanh HIV/STIs, PrEP, PEP, chuyển gửi điều trị ARV. Đồng hành cùng cộng đồng khỏe mạnh, bình đẳng, nhân ái."
 }'::jsonb),
 
 ('theme', '{
@@ -167,11 +167,11 @@ values
 (
   'xet-nghiem-nhanh-mien-phi-tai-cong-dong',
   'Xét nghiệm nhanh HIV/STIs miễn phí tại cộng đồng',
-  'CBO Sát Cánh tổ chức buổi xét nghiệm nhanh, bảo mật và miễn phí tại cộng đồng.',
-  E'## Miễn phí — bảo mật — không kỳ thị\n\nCBO Sát Cánh phối hợp cùng các đối tác tổ chức **xét nghiệm nhanh HIV/STIs** ngay tại cộng đồng.\n\n### Bạn được gì\n\n- Cho kết quả trong vài phút\n- Được tư vấn bảo mật 1-1\n- Không mất phí, không cần giấy tờ\n\n> Nếu kết quả dương tính, chúng tôi đồng hành cùng bạn chuyển gửi điều trị ARV.\n\n## Thời gian & địa điểm\n\nLiên hệ hotline **0967.206.095** để biết buổi xét nghiệm gần nhất.',
+  'CLB Thanh Niên Sát Cánh tổ chức buổi xét nghiệm nhanh, bảo mật và miễn phí tại cộng đồng.',
+  E'## Miễn phí — bảo mật — không kỳ thị\n\nCLB Thanh Niên Sát Cánh phối hợp cùng các đối tác tổ chức **xét nghiệm nhanh HIV/STIs** ngay tại cộng đồng.\n\n### Bạn được gì\n\n- Cho kết quả trong vài phút\n- Được tư vấn bảo mật 1-1\n- Không mất phí, không cần giấy tờ\n\n> Nếu kết quả dương tính, chúng tôi đồng hành cùng bạn chuyển gửi điều trị ARV.\n\n## Thời gian & địa điểm\n\nLiên hệ hotline **0967.206.095** để biết buổi xét nghiệm gần nhất.',
   'hoat-dong', 'published', true, now(),
-  'Xét nghiệm nhanh HIV/STIs miễn phí tại cộng đồng | CBO Sát Cánh',
-  'Xét nghiệm nhanh HIV/STIs miễn phí, bảo mật tại cộng đồng do CBO Sát Cánh tổ chức.'
+  'Xét nghiệm nhanh HIV/STIs miễn phí tại cộng đồng | CLB Thanh Niên Sát Cánh',
+  'Xét nghiệm nhanh HIV/STIs miễn phí, bảo mật tại cộng đồng do CLB Thanh Niên Sát Cánh tổ chức.'
 ),
 (
   'dong-hanh-cung-nguoi-phoi-nhiem-hiv',
@@ -179,14 +179,14 @@ values
   'Lộ trình tư vấn, xét nghiệm, chuyển gửi điều trị và chăm sóc suốt hành trình.',
   E'## Không ai bị bỏ lại phía sau\n\nChúng tôi đồng hành cùng bạn qua từng bước:\n\n1. Tư vấn và xét nghiệm xác định\n2. Chuyển gửi cơ sở điều trị uy tín\n3. Theo dõi và hỗ trợ tuân thủ điều trị\n\n### PrEP và PEP\n\n- **PrEP**: dùng hằng ngày để phòng trước phơi nhiễm\n- **PEP**: dùng trong vòng 72 giờ sau phơi nhiễm — gọi ngay hotline\n\n## Liên hệ\n\nHotline: **0967.206.095 – 0396.433.095**',
   'tin-tuc', 'published', true, now(),
-  'Đồng hành cùng người phơi nhiễm HIV | CBO Sát Cánh',
+  'Đồng hành cùng người phơi nhiễm HIV | CLB Thanh Niên Sát Cánh',
   'Tư vấn PrEP, PEP và chuyển gửi điều trị ARV — đồng hành cùng người phơi nhiễm HIV.'
 ),
 (
   'thanh-nien-cbo-tuyen-tung-tinh-nguyen',
-  'Thanh niên CBO tuyên truyền tình nguyện tại địa phương',
-  'Hoạt động tuyên truyền phòng chống HIV/AIDS do đội thanh niên CBO Sát Cánh thực hiện.',
-  E'## Hoạt động tại địa phương\n\nĐội thanh niên CBO Sát Cánh phối hợp tổ chức buổi **tuyên truyền phòng chống HIV/AIDS**.\n\n- Truyền tải kiến thức đúng, dễ hiểu\n- Phá bỏ kỳ thị với người nhiễm HIV\n- Kết nối dịch vụ xét nghiệm và tư vấn\n\nMỗi hành động yêu thương đều có thể tạo nên thay đổi ý nghĩa cho cộng đồng.',
+  'Thanh niên Sát Cánh tuyên truyền tình nguyện tại địa phương',
+  'Hoạt động tuyên truyền phòng chống HIV/AIDS do CLB Thanh Niên Sát Cánh thực hiện.',
+  E'## Hoạt động tại địa phương\n\nĐội thanh niên CLB Thanh Niên Sát Cánh phối hợp tổ chức buổi **tuyên truyền phòng chống HIV/AIDS**.\n\n- Truyền tải kiến thức đúng, dễ hiểu\n- Phá bỏ kỳ thị với người nhiễm HIV\n- Kết nối dịch vụ xét nghiệm và tư vấn\n\nMỗi hành động yêu thương đều có thể tạo nên thay đổi ý nghĩa cho cộng đồng.',
   'tin-tuc', 'published', false, now(),
   null, null
 )

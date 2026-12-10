@@ -30,7 +30,7 @@ create policy "partner_groups write admin" on public.partner_groups
 -- Seed 3 nhóm mặc định (giữ nguyên nhãn cũ trong code)
 insert into public.partner_groups (key, label, title, subtitle, sort_order) values
   ('strategic', 'Đối tác chiến lược', 'Đối tác chiến lược chính',
-   'Nền tảng thành công của CBO SÁT CÁNH', 1),
+   'Nền tảng thành công của CLB THANH NIÊN SÁT CÁNH', 1),
   ('clinic', 'Phòng khám', 'Phòng khám Nhà Mình', null, 2),
   ('network', 'Mạng lưới CBO', 'Mạng lưới CBO Đồng bằng Sông Cửu Long', null, 3)
 on conflict (key) do nothing;

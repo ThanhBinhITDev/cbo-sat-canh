@@ -7,7 +7,7 @@ nên còn thiếu 2 logo — xem mục 3.
 
 ## 1. ĐỐI TÁC CHIẾN LƯỢC CHÍNH
 
-Phụ đề: **"Nền tảng thành công của CBO SÁT CÁNH"** — 6 logo.
+Phụ đề: **"Nền tảng thành công của CLB THANH NIÊN SÁT CÁNH"** — 6 logo.
 
 | # | Trong file Word | Ảnh có trong folder |
 |---|---|---|

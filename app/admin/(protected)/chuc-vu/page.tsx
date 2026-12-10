@@ -8,6 +8,7 @@ import PositionGroupForm from "@/components/admin/positions/PositionGroupForm";
 import PositionForm from "@/components/admin/positions/PositionForm";
 import { getSessionUser } from "@/lib/auth";
 import { getPositionGroups, getPositionUsage, getPositions } from "@/lib/admin/positions";
+import { getCardThemes } from "@/lib/admin/card-themes";
 import { deletePosition, deletePositionGroup } from "@/lib/admin/position-actions";
 import { ROLE_LABELS, PERMISSION_LABELS, type Permission } from "@/lib/types";
 
@@ -22,14 +23,16 @@ export default async function PositionsPage() {
     );
   }
 
-  const [groupsRes, positionsRes, usage] = await Promise.all([
+  const [groupsRes, positionsRes, usage, themesRes] = await Promise.all([
     getPositionGroups(),
     getPositions(),
     getPositionUsage(),
+    getCardThemes(true),
   ]);
 
   const groups = groupsRes.ok ? groupsRes.rows : [];
   const positions = positionsRes.ok ? positionsRes.rows : [];
+  const themes = themesRes.ok ? themesRes.rows : [];
 
   return (
     <div className="grid gap-5">
@@ -223,7 +226,7 @@ export default async function PositionsPage() {
                 subtitle="Gom nhiều chức vụ dùng chung một bộ quyền"
                 action={<Users size={18} className="text-primary" />}
               />
-              <PositionGroupForm />
+              <PositionGroupForm themes={themes} />
             </Panel>
 
             <div className="rounded-xl bg-muted px-4 py-3 text-xs leading-relaxed text-ink/70">

@@ -177,7 +177,7 @@ insert into public.positions (key, name, group_id, card_style, sort_order)
 select v.key, v.name, g.id, v.card_style, v.sort_order
 from (
   values
-    ('truong-ban-dieu-hanh',  'Trưởng Ban Điều hành - Phó Ban', 'dieu-hanh',            'executive', 10),
+    ('pho-ban-dieu-hanh',     'Phó Ban Điều hành',             'dieu-hanh',            'executive', 10),
     ('truong-ban-truyen-thong','Trưởng Ban Truyền thông',       'truyen-thong-ky-thuat','executive', 20),
     ('ho-tro-ky-thuat',       'Hỗ trợ kĩ thuật',                'truyen-thong-ky-thuat','member',    30),
     ('ban-truyen-thong',      'Ban truyền thông',               'truyen-thong-ky-thuat','member',    40),

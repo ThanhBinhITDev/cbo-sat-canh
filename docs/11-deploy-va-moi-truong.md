@@ -42,7 +42,7 @@ NEWSLETTER_SHEETS_WEBHOOK=                      # nếu tách sheet riêng
 
 # ---- Ứng dụng ----
 NEXT_PUBLIC_SITE_URL=https://<site>.vercel.app
-NEXT_PUBLIC_SITE_NAME=CBO Sát Cánh
+NEXT_PUBLIC_SITE_NAME=CLB Thanh Niên Sát Cánh
 NEXT_PUBLIC_DEFAULT_HOTLINE=0967206095
 
 # ---- Chống spam (tuỳ chọn) ----

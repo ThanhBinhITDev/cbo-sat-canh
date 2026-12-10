@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 const TITLE = "Tin tức & Hoạt động";
 const DESCRIPTION =
-  "Tin tức, sự kiện và các hoạt động cộng đồng của Tổ chức Dựa vào Cộng đồng CBO Sát Cánh.";
+  "Tin tức, sự kiện và các hoạt động cộng đồng của Câu lạc bộ Thanh Niên Trẻ Sát Cánh Cộng Đồng.";
 const OG_IMAGE = ogImageUrl({ title: TITLE, description: DESCRIPTION });
 
 export const metadata: Metadata = {
@@ -82,8 +82,8 @@ export default async function NewsPage({
             <span className="section-kicker">Cập nhật</span>
             <h1 className="section-title">Tin tức &amp; Hoạt động</h1>
             <p className="mx-auto mt-3 max-w-2xl text-ink/70">
-              Những chia sẻ, sự kiện và hoạt động vì sức khỏe cộng đồng từ CBO
-              Sát Cánh.
+              Những chia sẻ, sự kiện và hoạt động vì sức khỏe cộng đồng từ CLB
+              Thanh Niên Sát Cánh.
             </p>
 
             <nav className="mt-7 flex flex-wrap justify-center gap-2" aria-label="Lọc danh mục">

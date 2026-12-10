@@ -1,10 +1,16 @@
 import { Field, Toggle } from "@/components/admin/ui";
 import { ToastForm } from "@/components/admin/ProfileForms";
 import { savePositionGroup } from "@/lib/admin/position-actions";
-import { PERMISSION_OPTIONS, ROLE_LABELS, type PositionGroup, type Role } from "@/lib/types";
+import { PERMISSION_OPTIONS, ROLE_LABELS, type CardTheme, type PositionGroup, type Role } from "@/lib/types";
 
 /** Biểu mẫu thêm/sửa nhóm quyền (chỉ admin). */
-export default function PositionGroupForm({ group }: { group?: PositionGroup | null }) {
+export default function PositionGroupForm({
+  group,
+  themes = [],
+}: {
+  group?: PositionGroup | null;
+  themes?: CardTheme[];
+}) {
   const selected = new Set(group?.permissions ?? []);
 
   return (
@@ -58,6 +64,26 @@ export default function PositionGroupForm({ group }: { group?: PositionGroup | n
           ))}
         </select>
       </Field>
+
+      {themes.length > 0 && (
+        <Field
+          label="Nhóm thẻ"
+          hint="Màu + logo in trên thẻ của ban này. Quản lý tại Thẻ nhân viên → Nhóm thẻ."
+        >
+          <select
+            name="card_theme_id"
+            defaultValue={group?.card_theme_id ?? ""}
+            className="select"
+          >
+            <option value="">— Dùng màu thương hiệu —</option>
+            {themes.map((theme) => (
+              <option key={theme.id} value={theme.id}>
+                {theme.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+      )}
 
       <fieldset>
         <legend className="field-label mb-2">Quyền trong hệ thống</legend>

@@ -4,6 +4,7 @@ import { BackLink, PageHeader, Panel, PanelHead } from "@/components/admin/ui";
 import PositionGroupForm from "@/components/admin/positions/PositionGroupForm";
 import { getSessionUser } from "@/lib/auth";
 import { getPositionGroups } from "@/lib/admin/positions";
+import { getCardThemes } from "@/lib/admin/card-themes";
 
 export default async function EditPositionGroupPage({
   params,
@@ -13,8 +14,9 @@ export default async function EditPositionGroupPage({
   if (me.profile.role !== "admin") redirect("/admin/chuc-vu");
 
   const { id } = await params;
-  const groupsRes = await getPositionGroups();
+  const [groupsRes, themesRes] = await Promise.all([getPositionGroups(), getCardThemes(true)]);
   const group = groupsRes.ok ? groupsRes.rows.find((g) => g.id === id) : null;
+  const themes = themesRes.ok ? themesRes.rows : [];
   if (!group) notFound();
 
   return (
@@ -31,7 +33,7 @@ export default async function EditPositionGroupPage({
             subtitle={group.key}
             action={<ShieldCheck size={18} className="text-primary" />}
           />
-          <PositionGroupForm group={group} />
+          <PositionGroupForm group={group} themes={themes} />
         </Panel>
       </div>
     </div>

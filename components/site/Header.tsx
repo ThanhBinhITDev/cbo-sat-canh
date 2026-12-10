@@ -110,10 +110,10 @@ export default function Header({
         }`}
       >
         <div className="container-bar flex h-[76px] flex-nowrap items-center gap-4">
-          <Link href="/" aria-label="CBO Sát Cánh — Trang chủ" className="shrink-0">
+          <Link href="/" aria-label="CLB Thanh Niên Sát Cánh — Trang chủ" className="shrink-0">
             <Image
               src={logo}
-              alt="Logo CBO Sát Cánh"
+                alt="Logo CLB Thanh Niên Sát Cánh"
               width={190}
               height={48}
               priority
@@ -201,7 +201,7 @@ export default function Header({
             <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-line px-5">
               <Image
                 src={logo}
-                alt="Logo CBO Sát Cánh"
+              alt="Logo CLB Thanh Niên Sát Cánh"
                 width={150}
                 height={40}
                 className="h-9 w-auto"

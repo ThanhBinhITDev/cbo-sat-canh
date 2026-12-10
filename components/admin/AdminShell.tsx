@@ -121,7 +121,7 @@ export default function AdminShell({
         />
         <div className="min-w-0">
           <p className="truncate text-sm font-extrabold leading-tight text-primary-dark">
-            CBO Sát Cánh
+            CLB Thanh Niên Sát Cánh
           </p>
           <p className="truncate text-xs text-ink/80">Quản trị nội dung</p>
         </div>
@@ -166,6 +166,13 @@ export default function AdminShell({
         ))}
 
         <div className="my-3 border-t border-line" />
+
+        <Link
+          href="/feed"
+          className="mb-1 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-normal text-ink/80 transition hover:bg-muted hover:text-primary-dark"
+        >
+          <Users size={18} /> Nền tảng thành viên
+        </Link>
 
         <Link
           href="/"

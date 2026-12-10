@@ -7,13 +7,13 @@ Bản gốc trích xuất tại [appendix/noi-dung-tu-docx.txt](./appendix/noi-d
 
 ### Giới thiệu tổ chức
 
-> Tổ chức Dựa vào Cộng đồng CBO Sát Cánh được thành lập ngày 04/12/2022, hoạt động trong
+> Câu lạc bộ Thanh Niên Trẻ Sát Cánh Cộng Đồng được thành lập ngày 04/12/2022, hoạt động trong
 > lĩnh vực y tế cộng đồng và thiện nguyện xã hội. Với tinh thần sẻ chia, trách nhiệm và nhân ái,
-> CBO Sát Cánh luôn nỗ lực kết nối nguồn lực, đồng hành cùng cộng đồng trong công tác chăm sóc
+> CLB Thanh Niên Sát Cánh luôn nỗ lực kết nối nguồn lực, đồng hành cùng cộng đồng trong công tác chăm sóc
 > sức khỏe, phòng chống HIV/AIDS, hỗ trợ những người có hoàn cảnh khó khăn và lan tỏa những giá
 > trị tích cực đến xã hội.
 >
-> CBO Sát Cánh tin rằng mỗi hành động yêu thương, dù nhỏ bé, đều có thể tạo nên những thay đổi
+> CLB Thanh Niên Sát Cánh tin rằng mỗi hành động yêu thương, dù nhỏ bé, đều có thể tạo nên những thay đổi
 > ý nghĩa cho cộng đồng.
 
 ### Tầm nhìn
@@ -45,13 +45,13 @@ Bản gốc trích xuất tại [appendix/noi-dung-tu-docx.txt](./appendix/noi-d
 
 | Loại | Giá trị |
 |---|---|
-| Fanpage | CBO SÁT CÁNH |
+| Fanpage | CLB THANH NIÊN SÁT CÁNH |
 | Hotline | 0967.206.095 – 0396.433.095 |
 | Email | satcanhkg68@gmail.com |
 
 ### Đối tác (3 nhóm, xem [appendix/nhom-doi-tac.md](./appendix/nhom-doi-tac.md))
 
-1. **ĐỐI TÁC CHIẾN LƯỢC CHÍNH** — phụ đề "Nền tảng thành công của CBO SÁT CÁNH" — 6 logo
+1. **ĐỐI TÁC CHIẾN LƯỢC CHÍNH** — phụ đề "Nền tảng thành công của CLB THANH NIÊN SÁT CÁNH" — 6 logo
 2. **PHÒNG KHÁM NHÀ MÌNH** — 3 logo
 3. **MẠNG LƯỚI CBO ĐỒNG BẰNG SÔNG CỬU LONG** — 1 logo
 

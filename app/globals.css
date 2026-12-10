@@ -2,7 +2,7 @@
 @import "sweetalert2/dist/sweetalert2.min.css";
 
 /* ------------------------------------------------------------------ *
- * Hệ màu nhận diện CBO Sát Cánh
+ * Hệ màu nhận diện CLB Thanh Niên Sát Cánh
  * --brand-*  : biến runtime, server ghi đè khi admin đổi màu,
  *              client ghi đè khi khách tự chỉnh (localStorage)
  * --color-*  : alias cho Tailwind (qua @theme inline) — luôn đọc --brand-*
@@ -740,7 +740,7 @@ select.select option {
 }
 
 /* ------------------------------------------------------------------ *
- * SweetAlert2 - Đồng bộ phong cách CBO Sát Cánh
+ * SweetAlert2 - Đồng bộ phong cách CLB Thanh Niên Sát Cánh
  * ------------------------------------------------------------------ */
 div:where(.swal2-container) {
   z-index: 99999 !important;

@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 
 const TITLE = "Liên hệ & Tư vấn";
 const DESCRIPTION =
-  "Liên hệ CBO Sát Cánh để được tư vấn miễn phí về xét nghiệm HIV/STIs, PrEP, PEP và chuyển gửi điều trị ARV.";
+  "Liên hệ CLB Thanh Niên Sát Cánh để được tư vấn miễn phí về xét nghiệm HIV/STIs, PrEP, PEP và chuyển gửi điều trị ARV.";
 const OG_IMAGE = ogImageUrl({ title: TITLE, description: DESCRIPTION });
 
 export const metadata: Metadata = {
@@ -80,7 +80,7 @@ export default async function ContactPage({
         >
           <div className="container-site py-12 text-center">
             <span className="section-kicker">Liên hệ</span>
-            <h1 className="section-title">Kết nối với CBO Sát Cánh</h1>
+            <h1 className="section-title">Kết nối với CLB Thanh Niên Sát Cánh</h1>
             <p className="mx-auto mt-3 max-w-2xl text-ink/70">
               Tư vấn miễn phí, bảo mật tuyệt đối, không kỳ thị. Đặt câu hỏi hoặc
               gọi trực tiếp cho chúng tôi.

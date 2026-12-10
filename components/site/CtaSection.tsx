@@ -44,7 +44,7 @@ export default function CtaSection({ contact }: { contact: ContactInfo }) {
           <h3 className="text-lg font-bold text-primary-dark">Đăng ký nhận tin</h3>
           <p className="mb-4 mt-1 text-sm text-ink/80">
             Nhận thông tin về hoạt động, sự kiện và chương trình chăm sóc sức
-            khỏe cộng đồng từ CBO Sát Cánh.
+            khỏe cộng đồng từ CLB Thanh Niên Sát Cánh.
           </p>
           <div>
             <NewsletterForm source="cta" />

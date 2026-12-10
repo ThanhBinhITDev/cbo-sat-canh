@@ -16,7 +16,7 @@ export function AboutSection({
           <div>
             <SectionHeading
               kicker="Giới thiệu"
-              title="Tổ chức Dựa vào Cộng đồng CBO Sát Cánh"
+              title="Câu lạc bộ Thanh Niên Trẻ Sát Cánh Cộng Đồng"
               align="left"
             />
             <div className="space-y-4 text-[1.03rem] leading-relaxed text-ink/80">
@@ -72,7 +72,7 @@ export function VisionMissionValues({
         <SectionHeading
           kicker="Định hướng"
           title="Tầm nhìn · Sứ mệnh · Giá trị cốt lõi"
-          description="Kim chỉ nam cho mọi hoạt động của CBO Sát Cánh."
+          description="Kim chỉ nam cho mọi hoạt động của CLB Thanh Niên Sát Cánh."
         />
 
         <div className="grid gap-6 md:grid-cols-2">

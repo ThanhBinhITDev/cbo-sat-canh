@@ -1,4 +1,4 @@
-# TÀI LIỆU DỰ ÁN — WEBSITE CBO SÁT CÁNH
+# TÀI LIỆU DỰ ÁN — WEBSITE CLB THANH NIÊN SÁT CÁNH
 
 Thư mục này chứa toàn bộ mô tả, yêu cầu và quyết định thiết kế của dự án.
 Đọc theo thứ tự số đầu tên file.

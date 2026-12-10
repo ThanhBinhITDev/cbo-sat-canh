@@ -8,13 +8,13 @@ import { Loader2, ShieldAlert, ArrowLeft, LogIn } from "lucide-react";
 import { signIn } from "@/app/admin/actions";
 import { submitWithToast } from "@/lib/admin/submit-with-toast";
 
-/** Chỉ cho phép quay lại đường dẫn nội bộ trong khu quản trị. */
+/** Chỉ cho phép quay lại đường dẫn nội bộ. */
 function safeRedirect(value?: string | null) {
-  if (!value) return "/admin";
+  if (!value) return "/feed";
   const path = value.trim();
-  const internal = path === "/admin" || path.startsWith("/admin/");
-  if (!internal || path.startsWith("//") || path.includes("..") || /[\\\s]/.test(path)) {
-    return "/admin";
+  const internal = path === "/admin" || path.startsWith("/admin/") || path === "/feed" || path.startsWith("/feed/");
+  if (!internal || path.startsWith("//") || path.includes("..") || /[\s]/.test(path)) {
+    return "/feed";
   }
   return path;
 }
@@ -38,8 +38,10 @@ export default function LoginPanel({
     const formData = new FormData(e.currentTarget);
     startTransition(async () => {
       const result = await submitWithToast(formData, signIn, { loading: "Đang đăng nhập..." });
-      if (result.ok) router.replace(target);
-      else setState({ error: result.message });
+      if (result.ok) {
+        const redirectTo = result.redirectTo || target;
+        router.replace(redirectTo);
+      } else setState({ error: result.message });
     });
   };
 
@@ -69,7 +71,7 @@ export default function LoginPanel({
             />
             <div>
               <p className="text-lg font-extrabold leading-tight">
-                CBO Sát Cánh
+                CLB Thanh Niên Sát Cánh
               </p>
               <p className="text-xs text-white/80">Khu vực nội bộ</p>
             </div>

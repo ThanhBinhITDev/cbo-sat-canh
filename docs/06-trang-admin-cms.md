@@ -13,7 +13,7 @@
 
 ```
 ┌─────────────┬──────────────────────────────────────────────┐
-│ CBO SÁT CÁNH│  Thanh tìm kiếm    [Thông báo] [👤 Tên · role]│
+│CLB THANH NIÊN SÁT CÁNH│  Thanh tìm kiếm    [Thông báo] [👤 Tên · role]│
 ├─────────────┼──────────────────────────────────────────────┤
 │ 📊 Dashboard│                                              │
 │ 📝 Bài viết │            Nội dung màn hình                │

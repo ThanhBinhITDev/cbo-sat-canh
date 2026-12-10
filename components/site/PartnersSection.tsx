@@ -15,7 +15,7 @@ export default function PartnersSection({
         <SectionHeading
           kicker="Hợp tác"
           title="Đối tác của chúng tôi"
-          description="Sự đồng hành của các tổ chức, cơ sở y tế và mạng lưới cộng đồng là nền tảng cho mọi hoạt động của CBO Sát Cánh."
+          description="Sự đồng hành của các tổ chức, cơ sở y tế và mạng lưới cộng đồng là nền tảng cho mọi hoạt động của CLB Thanh Niên Sát Cánh."
         />
 
         <div className="space-y-8">

@@ -2,13 +2,13 @@
 
 ## 1.1. Chủ đầu tư
 
-**Tổ chức Dựa vào Cộng đồng CBO SÁT CÁNH**
+**Câu lạc bộ Thanh Niên Trẻ Sát Cánh Cộng Đồng** (CLB Thanh Niên Sát Cánh)
 
 - Thành lập: 04/12/2022
 - Lĩnh vực: y tế cộng đồng và thiện nguyện xã hội
 - Trọng tâm: chăm sóc sức khỏe, phòng chống HIV/AIDS, hỗ trợ người có hoàn cảnh khó khăn
 - Liên hệ:
-  - Fanpage: CBO SÁT CÁNH
+  - Fanpage: CLB THANH NIÊN SÁT CÁNH
   - Hotline: 0967.206.095 – 0396.433.095
   - Email: satcanhkg68@gmail.com
 
@@ -42,7 +42,7 @@
 
 | Vai trò | Người / Nhóm |
 |---|---|
-| Người ra yêu cầu | Đại diện CBO SÁT CÁNH |
+| Người ra yêu cầu | Đại diện CLB THANH NIÊN SÁT CÁNH |
 | Người duyệt nội dung | Ban điều hành CBO |
 | Người quản trị website | `admin` trong CMS |
 | Người đăng bài | `editor` trong CMS |

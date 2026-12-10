@@ -1,11 +1,12 @@
-# Website CBO SÁT CÁNH
+# Website CLB THANH NIÊN SÁT CÁNH
 
-Website chính thức của **Tổ chức Dựa vào Cộng đồng CBO SÁT CÁNH** — giới thiệu tổ chức,
+Website chính thức của **Câu lạc bộ Thanh Niên Trẻ Sát Cánh Cộng Đồng** — giới thiệu tổ chức,
 dịch vụ, hoạt động và tiếp nhận thông tin từ cộng đồng.
 
+- Tên viết tắt: **CLB Thanh Niên Sát Cánh** · Tên giao dịch: **Sát Cánh Community Youth Club**
 - Thành lập: 04/12/2022
 - Lĩnh vực: y tế cộng đồng & thiện nguyện xã hội (chăm sóc sức khỏe, phòng chống HIV/AIDS)
-- Fanpage: **CBO SÁT CÁNH** · Hotline: **0967.206.095 – 0396.433.095**
+- Fanpage: **CLB THANH NIÊN SÁT CÁNH** · Hotline: **0967.206.095 – 0396.433.095**
 - Email: **satcanhkg68@gmail.com**
 
 > Toàn bộ giao diện và nội dung bằng **tiếng Việt**.
@@ -453,7 +454,7 @@ cp .env.example .env.local
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅ | `anon` public key (an toàn nhờ RLS) |
 | `SUPABASE_SECRET_KEY` | ✅ | Secret/`service_role` key — **chỉ dùng phía server** |
 | `NEXT_PUBLIC_SITE_URL` | ✅ | URL site (dev: `http://localhost:3000`) |
-| `NEXT_PUBLIC_SITE_NAME` | ❌ | Mặc định `CBO Sát Cánh` |
+| `NEXT_PUBLIC_SITE_NAME` | ❌ | Mặc định `CLB Thanh Niên Sát Cánh` |
 | `NEXT_PUBLIC_DEFAULT_HOTLINE` | ❌ | Hotline mặc định |
 | `GOOGLE_SHEETS_WEBHOOK` | ❌ | URL Apps Script (bản sao form) |
 | `GOOGLE_SHEETS_SECRET` | ❌ | Chuỗi bí mật xác thực webhook |
@@ -568,4 +569,4 @@ Xem chi tiết tại [CONTRIBUTORS.md](./CONTRIBUTORS.md).
 
 ---
 
-<p align="center">Made with ❤️ vì cộng đồng — <strong>CBO SÁT CÁNH</strong></p>
+<p align="center">Made with ❤️ vì cộng đồng — <strong>CLB THANH NIÊN SÁT CÁNH</strong></p>

@@ -6,7 +6,7 @@ export const CARD_PALETTES: Record<
   CardPaletteKey,
   { label: string; primary: string; dark: string; accent: string }
 > = {
-  cbo: { label: "Xanh CBO", primary: "#279CD7", dark: "#1C4592", accent: "#FFB020" },
+  cbo: { label: "Xanh Sát Cánh", primary: "#279CD7", dark: "#1C4592", accent: "#FFB020" },
   green: { label: "Xanh lá", primary: "#2F9E6E", dark: "#155E45", accent: "#F2B84B" },
   brown: { label: "Đỏ nâu", primary: "#C05746", dark: "#7A2E2E", accent: "#F0C36D" },
   purple: { label: "Tím than", primary: "#7C6BD6", dark: "#352A73", accent: "#F4B860" },

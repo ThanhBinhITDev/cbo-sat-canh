@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 const TITLE = "Đăng ký tham gia";
 const DESCRIPTION =
-  "Gửi đơn đăng ký tham gia tổ chức CBO Sát Cánh. Quản trị viên sẽ kiểm tra thông tin và phản hồi qua email.";
+  "Gửi đơn đăng ký tham gia CLB Thanh Niên Sát Cánh. Quản trị viên sẽ kiểm tra thông tin và phản hồi qua email.";
 const OG_IMAGE = ogImageUrl({ title: TITLE, description: DESCRIPTION });
 
 export const metadata: Metadata = {
@@ -44,7 +44,7 @@ export default async function SignupPage() {
         <div className="border-b border-line" style={{ background: "var(--brand-muted)" }}>
           <div className="container-site py-12 text-center">
             <span className="section-kicker">Thành viên</span>
-            <h1 className="section-title">Đăng ký tham gia CBO Sát Cánh</h1>
+            <h1 className="section-title">Đăng ký tham gia CLB Thanh Niên Sát Cánh</h1>
             <p className="mx-auto mt-3 max-w-2xl text-ink/70">
               Điền thông tin bên dưới. Quản trị viên sẽ kiểm tra và tạo tài khoản
               nội bộ cho bạn — sau khi được duyệt, bạn có thể tạo thẻ nhân viên và

@@ -37,7 +37,7 @@ export default function PostCard({
             className="grid h-full w-full place-items-center text-3xl font-black text-white/90"
             style={{ background: "linear-gradient(135deg, var(--brand-primary), var(--brand-dark))" }}
           >
-            CBO
+            TNSC
           </div>
         )}
         <span className="absolute left-3 top-3 rounded-full bg-surface/95 px-3 py-1 text-xs font-bold text-primary-dark">

@@ -26,7 +26,7 @@ export type Theme = {
 
 export const THEME_PRESETS: { name: string; theme: Theme }[] = [
   {
-    name: "Nhận diện CBO (mặc định)",
+    name: "Nhận diện Sát Cánh (mặc định)",
     theme: { ...DEFAULT_THEME },
   },
   {

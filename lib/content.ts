@@ -85,7 +85,7 @@ export const DEFAULT_PARTNER_GROUPS: PartnerGroup[] = [
     key: "strategic",
     label: "Đối tác chiến lược",
     title: "Đối tác chiến lược chính",
-    subtitle: "Nền tảng thành công của CBO SÁT CÁNH",
+    subtitle: "Nền tảng thành công của CLB THANH NIÊN SÁT CÁNH",
     sort_order: 1,
     is_active: true,
   },

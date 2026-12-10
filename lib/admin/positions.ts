@@ -9,7 +9,7 @@ function failWith(message: string, hint?: string) {
 
 const POSITION_SELECT =
   "id, key, name, group_id, card_style, sort_order, is_active, created_at, updated_at, " +
-  "position_groups (id, name, role, permissions)";
+  "position_groups (id, name, role, permissions, card_theme_id)";
 
 /** Nhóm quyền — đọc được cho mọi nhân sự (RLS: is_staff). */
 export async function getPositionGroups(

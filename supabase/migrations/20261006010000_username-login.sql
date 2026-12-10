@@ -1,5 +1,5 @@
 -- ============================================================
--- CBO Sát Cánh — username cho hồ sơ + đăng nhập bằng username
+-- CLB Thanh Niên Sát Cánh — username cho hồ sơ + đăng nhập bằng username
 -- Chạy một lần trong Supabase SQL Editor (hoặc MCP/Migration).
 -- ============================================================
 

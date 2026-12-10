@@ -375,7 +375,7 @@ export async function drawCard(
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.font = `800 ${Math.round(dh * 0.44)}px ${family}`;
-    ctx.fillText("CBO", W / 2, cursor + dh / 2);
+    ctx.fillText("TNSC", W / 2, cursor + dh / 2);
     cursor += dh;
   }
 

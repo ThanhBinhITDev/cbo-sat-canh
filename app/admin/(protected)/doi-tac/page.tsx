@@ -239,7 +239,7 @@ export default async function PartnersAdminPage({
 
                 <Field
                   label="Dòng phụ (tuỳ chọn)"
-                  hint="Viên nhỏ bên cạnh tiêu đề, ví dụ: Nền tảng thành công của CBO SÁT CÁNH"
+                  hint="Viên nhỏ bên cạnh tiêu đề, ví dụ: Nền tảng thành công của CLB THANH NIÊN SÁT CÁNH"
                 >
                   <input
                     name="subtitle"

@@ -103,7 +103,7 @@ CMS có cảnh báo khi phát hiện link Drive chưa chuyển được.
 
 - Mọi ảnh bắt buộc có `alt` khi lưu trong CMS (cảnh báo nếu để trống).
 - Ảnh trang trí thuần → `alt = ""` (để trình đọc màn hình bỏ qua).
-- Logo → `alt = "Logo CBO Sát Cánh"` / `alt = "Logo <tên đối tác>"`.
+- Logo → `alt = "Logo CLB Thanh Niên Sát Cánh"` / `alt = "Logo <tên đối tác>"`.
 
 ## 8.8. Tích hợp với `next/image`
 

@@ -34,7 +34,7 @@ export default function Footer({ contact, slogan, copyright, address, logoUrl }:
         <div>
           <Image
             src={logoUrl || "/images/brand/logo-cau.png"}
-            alt="Logo CBO Sát Cánh"
+            alt="Logo CLB Thanh Niên Sát Cánh"
             width={200}
             height={52}
             className="h-12 w-auto"

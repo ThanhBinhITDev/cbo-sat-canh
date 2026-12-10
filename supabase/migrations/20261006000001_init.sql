@@ -1,5 +1,5 @@
 -- ============================================================
--- CBO Sát Cánh — khởi tạo schema, phân quyền (RLS), storage
+-- CLB Thanh Niên Sát Cánh — khởi tạo schema, phân quyền (RLS), storage
 -- Chạy một lần trong Supabase SQL Editor (hoặc MCP/Migration).
 -- ============================================================
 

@@ -8,9 +8,10 @@ import type { ActionState } from "@/lib/admin/actions";
 export async function signIn(
   _prev: ActionState | null,
   formData: FormData,
-): Promise<ActionState> {
+): Promise<ActionState & { redirectTo?: string }> {
   const identifier = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
+  const den = String(formData.get("den") ?? "").trim();
 
   if (!identifier || !password) {
     return { ok: false, message: "Vui lòng nhập email/tên đăng nhập và mật khẩu." };
@@ -21,7 +22,6 @@ export async function signIn(
     return { ok: false, message: "Chưa cấu hình Supabase. Kiểm tra file .env.local." };
   }
 
-  // Chấp nhận cả email lẫn username: không có "@" → tra username → lấy email
   let email = identifier.toLowerCase();
   if (!email.includes("@")) {
     const { data: resolved } = await supabase.rpc("resolve_login_identifier", {
@@ -37,8 +37,19 @@ export async function signIn(
     return { ok: false, message: "Email/tên đăng nhập hoặc mật khẩu không đúng." };
   }
 
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  let redirectTo = "/feed";
+  if (den && (den.startsWith("/admin") || den.startsWith("/feed")) && !den.startsWith("//") && !den.includes("..")) {
+    redirectTo = den;
+  } else if (user) {
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+    redirectTo = profile?.role === "admin" ? "/admin" : "/feed";
+  }
+
   revalidatePath("/", "layout");
-  return { ok: true, message: "Đăng nhập thành công." };
+  return { ok: true, message: "Đăng nhập thành công.", redirectTo };
 }
 
 export async function signOut() {

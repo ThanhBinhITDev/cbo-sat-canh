@@ -1,7 +1,7 @@
 import Swal, { type SweetAlertOptions } from "sweetalert2";
 
 /**
- * Cấu hình base cho SweetAlert2 theo đúng design system và màu sắc của CBO Sát Cánh:
+ * Cấu hình base cho SweetAlert2 theo đúng design system và màu sắc của CLB Thanh Niên Sát Cánh:
  * - Font chữ kế thừa hệ thống (Be Vietnam Pro)
  * - Bo góc mượt mà, bóng đổ êm ái
  * - Nút bấm trau chuốt, màu sắc hài hoà chuẩn brand
