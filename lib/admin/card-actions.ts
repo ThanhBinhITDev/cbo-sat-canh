@@ -98,6 +98,7 @@ export async function saveMemberCard(
 
     revalidatePath("/admin/the-nhan-vien");
     revalidatePath("/admin/ho-so");
+    revalidatePath("/feed/the");
     if (isAdmin) revalidatePath(`/admin/the-nhan-vien/${targetId}`);
     return { ok: true, message: "Đã lưu thẻ nhân viên." };
   } catch (e) {
