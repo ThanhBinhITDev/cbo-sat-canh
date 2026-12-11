@@ -22,6 +22,7 @@ import CardAvatarDropzone from "@/components/public/CardAvatarDropzone";
 import CardBackCanvas from "@/components/public/CardBackCanvas";
 import CardPairExports from "@/components/public/CardPairExports";
 import TurnstileWidget from "@/components/public/TurnstileWidget";
+import MotifSwatch from "@/components/card/MotifSwatch";
 import guideStyles from "./cardGuide.module.css";
 import {
   CARD_MOTIFS,
@@ -724,20 +725,24 @@ export default function PublicCardBuilder({
 
         <div>
           <p className="mb-2 text-sm font-semibold">Trang trí nền</p>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {CARD_MOTIF_KEYS.map((key) => (
               <button
                 key={key}
                 type="button"
                 onClick={() => setMotif(key)}
                 aria-pressed={motif === key}
-                className={`rounded-full border px-3 py-2 text-xs font-semibold transition ${
+                title={CARD_MOTIFS[key].label}
+                className={`group flex flex-col items-center gap-1.5 rounded-xl border p-1.5 transition ${
                   motif === key
-                    ? "border-primary text-primary"
-                    : "border-line text-ink/65 hover:border-primary"
+                    ? "border-primary ring-2 ring-primary/30"
+                    : "border-line hover:border-primary"
                 }`}
               >
-                {CARD_MOTIFS[key].label}
+                <MotifSwatch motif={key} color={palette.dark} />
+                <span className="truncate text-[10px] font-semibold text-ink/70">
+                  {CARD_MOTIFS[key].label}
+                </span>
               </button>
             ))}
           </div>
@@ -829,3 +834,4 @@ export default function PublicCardBuilder({
     </div>
   );
 }
+

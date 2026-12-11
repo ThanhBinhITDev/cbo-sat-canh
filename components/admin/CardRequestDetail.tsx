@@ -30,6 +30,7 @@ import {
 } from "@/lib/card/config";
 import { CARD_SIZE_LABELS, CARD_STYLE_LABELS, type CardView } from "@/lib/card/model";
 import { cardRequestToView } from "@/lib/card/request-view";
+import MotifSwatch from "@/components/card/MotifSwatch";
 import { MAX_CARD_AVATAR_BYTES } from "@/lib/card/request-utils";
 import type { CardBackInfo } from "@/lib/card/render";
 import { confirmDialog } from "@/lib/swal";
@@ -389,19 +390,30 @@ export default function CardRequestDetail({
                   ))}
                 </select>
               </Field>
-              <Field label="Trang trí nền">
-                <select
-                  value={motif}
-                  onChange={(e) => setMotif(e.target.value as CardMotif)}
-                  className="select"
-                >
+              <div className="field sm:col-span-2">
+                <span className="field-label">Trang trí nền</span>
+                <div className="grid grid-cols-4 gap-2">
                   {CARD_MOTIF_KEYS.map((value) => (
-                    <option key={value} value={value}>
-                      {CARD_MOTIFS[value].label}
-                    </option>
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => setMotif(value)}
+                      aria-pressed={motif === value}
+                      title={CARD_MOTIFS[value].label}
+                      className={`flex flex-col items-center gap-1 rounded-xl border p-1 transition ${
+                        motif === value
+                          ? "border-primary ring-2 ring-primary/30"
+                          : "border-line hover:border-primary"
+                      }`}
+                    >
+                      <MotifSwatch motif={value} color={CARD_PALETTES[paletteKey]?.dark ?? "#1C4592"} />
+                      <span className="truncate text-[9px] font-semibold text-ink/70">
+                        {CARD_MOTIFS[value].label}
+                      </span>
+                    </button>
                   ))}
-                </select>
-              </Field>
+                </div>
+              </div>
               <div className="field">
                 <span className="field-label">Ảnh đại diện</span>
                 <CardAvatarDropzone

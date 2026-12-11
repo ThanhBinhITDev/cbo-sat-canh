@@ -7,6 +7,7 @@ import CardCanvas from "@/components/admin/CardCanvas";
 import AvatarPicker from "@/components/admin/AvatarPicker";
 import CardExports from "@/components/admin/CardExports";
 import CardLogoPicker from "@/components/admin/CardLogoPicker";
+import MotifSwatch from "@/components/card/MotifSwatch";
 import { saveMemberCard } from "@/lib/admin/card-actions";
 import { submitWithToast } from "@/lib/admin/submit-with-toast";
 import {
@@ -180,15 +181,30 @@ export default function MemberCardForm({
           </Field>
         </div>
 
-        <Field label="Trang trí nền">
-          <select value={motif} onChange={(e) => setMotif(e.target.value as CardMotif)} className="select">
+        <div className="field">
+          <span className="field-label">Trang trí nền</span>
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
             {CARD_MOTIF_KEYS.map((m) => (
-              <option key={m} value={m}>
-                {CARD_MOTIFS[m].label}
-              </option>
+              <button
+                key={m}
+                type="button"
+                onClick={() => setMotif(m)}
+                aria-pressed={motif === m}
+                title={CARD_MOTIFS[m].label}
+                className={`flex flex-col items-center gap-1 rounded-xl border p-1.5 transition ${
+                  motif === m
+                    ? "border-primary ring-2 ring-primary/30"
+                    : "border-line hover:border-primary"
+                }`}
+              >
+                <MotifSwatch motif={m} color={preview.theme?.dark ?? "#1C4592"} />
+                <span className="truncate text-[10px] font-semibold text-ink/70">
+                  {CARD_MOTIFS[m].label}
+                </span>
+              </button>
             ))}
-          </select>
-        </Field>
+          </div>
+        </div>
 
         {canEditLogo && (
           <div className="rounded-xl border border-line p-4">
