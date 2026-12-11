@@ -328,6 +328,140 @@ function drawMotif(
     case "none": {
       break;
     }
+    case "zebra": {
+      ctx.globalAlpha = alpha * 1.1;
+      const step = Math.round(h * 0.09);
+      for (let y = 0; y < h; y += step * 2) {
+        ctx.fillRect(0, y, w, step);
+      }
+      break;
+    }
+    case "crosshatch": {
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = Math.max(1, Math.round(w * 0.0025));
+      const step = Math.round(w * 0.08);
+      for (let x = -h; x < w + h; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x + h, h);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x + h, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      break;
+    }
+    case "chevron": {
+      ctx.globalAlpha = alpha * 1.2;
+      ctx.lineWidth = Math.max(4, Math.round(w * 0.018));
+      const amp = Math.round(w * 0.04);
+      const step = Math.round(w * 0.1);
+      for (let base = -amp; base < h + amp; base += Math.round(h * 0.12)) {
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += step) {
+          const up = Math.floor(x / step) % 2 === 0;
+          const y = base + (up ? 0 : amp);
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      break;
+    }
+    case "hexagon": {
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = Math.max(1, Math.round(w * 0.0025));
+      const r = Math.round(w * 0.05);
+      const dx = r * 1.5;
+      const dy = r * Math.sqrt(3);
+      for (let row = 0, y = 0; y < h + r; row++, y += dy / 2) {
+        for (let x = (row % 2) * dx; x < w + r; x += dx * 2) {
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const a = (Math.PI / 3) * i;
+            const px = x + r * Math.cos(a);
+            const py = y + r * Math.sin(a);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.stroke();
+        }
+      }
+      break;
+    }
+    case "bubbles": {
+      ctx.globalAlpha = alpha * 1.1;
+      let seed = 7;
+      const rand = () => {
+        seed = (seed * 9301 + 49297) % 233280;
+        return seed / 233280;
+      };
+      for (let i = 0; i < 26; i++) {
+        const r = w * (0.02 + rand() * 0.06);
+        ctx.beginPath();
+        ctx.arc(rand() * w, rand() * h, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      break;
+    }
+    case "rays": {
+      ctx.globalAlpha = alpha * 1.2;
+      const cx = w * 0.85;
+      const cy = -h * 0.05;
+      const rays = 16;
+      ctx.lineWidth = Math.max(6, Math.round(w * 0.03));
+      for (let i = 0; i < rays; i++) {
+        const a1 = (Math.PI / rays) * i;
+        const a2 = a1 + Math.PI / rays / 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(a1) * w * 2, cy + Math.sin(a1) * h * 2);
+        ctx.lineTo(cx + Math.cos(a2) * w * 2, cy + Math.sin(a2) * h * 2);
+        ctx.closePath();
+        ctx.fill();
+      }
+      break;
+    }
+    case "confetti": {
+      ctx.globalAlpha = alpha * 1.4;
+      let seed = 13;
+      const rand = () => {
+        seed = (seed * 9301 + 49297) % 233280;
+        return seed / 233280;
+      };
+      const size = Math.max(4, Math.round(w * 0.012));
+      for (let i = 0; i < 60; i++) {
+        const x = rand() * w;
+        const y = rand() * h;
+        const rot = rand() * Math.PI;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.fillRect(-size / 2, -size / 4, size, size / 2);
+        ctx.restore();
+      }
+      break;
+    }
+    case "mesh": {
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = Math.max(1, Math.round(w * 0.002));
+      const step = Math.round(w * 0.05);
+      for (let x = 0; x < w + h; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x - h, h);
+        ctx.stroke();
+      }
+      for (let x = 0; x < w + h; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x + h, h);
+        ctx.stroke();
+      }
+      break;
+    }
     case "circles":
     default: {
       ctx.globalAlpha = dark ? 0.1 : 0.06;

@@ -99,6 +99,14 @@ const CARD_MOTIF_VALUES: readonly CardMotif[] = [
   "diagonal",
   "solid",
   "none",
+  "zebra",
+  "crosshatch",
+  "chevron",
+  "hexagon",
+  "bubbles",
+  "rays",
+  "confetti",
+  "mesh",
 ];
 
 export function isCardMotif(value: unknown): value is CardMotif {

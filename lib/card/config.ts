@@ -18,6 +18,14 @@ export const CARD_PALETTES: Record<
   amber: { label: "Hổ phách", primary: "#E9A100", dark: "#7A4E00", accent: "#FFD766" },
   slate: { label: "Xám khói", primary: "#5B6B7B", dark: "#2C3944", accent: "#A9BFD0" },
   sky: { label: "Xanh trời", primary: "#38A3E0", dark: "#134B73", accent: "#9DDCF5" },
+  mint: { label: "Bạc hà", primary: "#2FBF9B", dark: "#0E5B49", accent: "#9CF0D6" },
+  coral: { label: "San hô", primary: "#F0654E", dark: "#8E2E22", accent: "#FFB9A6" },
+  plum: { label: "Mận chín", primary: "#9B4D8E", dark: "#4F2149", accent: "#E7A6DA" },
+  forest: { label: "Rừng xanh", primary: "#2E7D4F", dark: "#143D25", accent: "#8FD6A6" },
+  sand: { label: "Cát vàng", primary: "#C9A24B", dark: "#6B5220", accent: "#EED89A" },
+  navy: { label: "Xanh hải quân", primary: "#2C4A7A", dark: "#16233B", accent: "#7FA6E0" },
+  cherry: { label: "Anh đào", primary: "#D93B6A", dark: "#6E1733", accent: "#FFA6C0" },
+  graphite: { label: "Than chì", primary: "#404449", dark: "#1E2023", accent: "#9AA0A6" },
 };
 
 export const CARD_MOTIFS: Record<CardMotif, { label: string }> = {
@@ -28,6 +36,14 @@ export const CARD_MOTIFS: Record<CardMotif, { label: string }> = {
   diagonal: { label: "Sọc chéo" },
   solid: { label: "Nền đặc" },
   none: { label: "Trơn" },
+  zebra: { label: "Sọc ngang" },
+  crosshatch: { label: "Lưới chéo" },
+  chevron: { label: "Zigzag" },
+  hexagon: { label: "Lục giác" },
+  bubbles: { label: "Bọt nước" },
+  rays: { label: "Tia sáng" },
+  confetti: { label: "Pháo giấy" },
+  mesh: { label: "Lưới mắt cáo" },
 };
 
 export const CARD_MOTIF_KEYS = Object.keys(CARD_MOTIFS) as CardMotif[];

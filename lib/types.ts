@@ -277,7 +277,15 @@ export type CardPaletteKey =
   | "indigo"
   | "amber"
   | "slate"
-  | "sky";
+  | "sky"
+  | "mint"
+  | "coral"
+  | "plum"
+  | "forest"
+  | "sand"
+  | "navy"
+  | "cherry"
+  | "graphite";
 
 export type CardMotif =
   | "circles"
@@ -286,7 +294,15 @@ export type CardMotif =
   | "grid"
   | "diagonal"
   | "solid"
-  | "none";
+  | "none"
+  | "zebra"
+  | "crosshatch"
+  | "chevron"
+  | "hexagon"
+  | "bubbles"
+  | "rays"
+  | "confetti"
+  | "mesh";
 
 export type Position = {
   id: string;
