@@ -1,6 +1,7 @@
 import type {
   CardProfile,
   CardSize,
+  CardMotif,
   CardStyle,
   CardTheme,
   MemberCard,
@@ -30,6 +31,8 @@ export type CardView = {
   /** Kiểu thẻ đã chốt (không còn 'auto'). */
   style: CardStyle;
   size: CardSize;
+  /** Kiểu trang trí nền. */
+  motif?: CardMotif;
   /** Bộ màu của nhóm thẻ (ban/khối); null = dùng màu thương hiệu. */
   theme?: CardThemeConfig | null;
   /** Logo riêng của thẻ; null = logo nhóm thẻ, rồi tới logo hệ thống. */
@@ -88,6 +91,20 @@ export function isCardStyle(value: unknown): value is CardStyle {
   return value === "executive" || value === "member";
 }
 
+const CARD_MOTIF_VALUES: readonly CardMotif[] = [
+  "circles",
+  "dots",
+  "waves",
+  "grid",
+  "diagonal",
+  "solid",
+  "none",
+];
+
+export function isCardMotif(value: unknown): value is CardMotif {
+  return typeof value === "string" && (CARD_MOTIF_VALUES as readonly string[]).includes(value);
+}
+
 /** Kiểu thẻ hiệu lực: ghi đè trên thẻ → kiểu của chức vụ → thành viên. */
 export function resolveCardStyle(
   cardStyle: MemberCard["card_style"] | undefined,
@@ -129,6 +146,7 @@ export function resolveCard(
     avatarUrl: profile.avatar_url,
     style: resolveCardStyle(card?.card_style, position?.card_style),
     size: isCardSize(card?.card_size) ? card.card_size : "standard",
+    motif: isCardMotif(card?.motif) ? card.motif : "circles",
     theme: themeConfig,
     logoUrl: card?.logo_url?.trim() || themeConfig?.logoUrl || null,
   };

@@ -6,7 +6,7 @@ import {
   isCardPaletteKey,
   normalizeCardPublicEnabled,
 } from "@/lib/card/config";
-import { isCardSize, isCardStyle } from "@/lib/card/model";
+import { isCardMotif, isCardSize, isCardStyle } from "@/lib/card/model";
 import {
   cleanCardText,
   isValidClientKey,
@@ -30,6 +30,7 @@ type Body = {
   cardStyle?: unknown;
   size?: unknown;
   paletteKey?: unknown;
+  motif?: unknown;
   website?: unknown;
   captchaToken?: unknown;
 };
@@ -72,6 +73,7 @@ export async function POST(request: Request) {
   if (!isCardStyle(body.cardStyle)) return bad("Kiểu thẻ không hợp lệ.");
   if (!isCardSize(body.size)) return bad("Kích thước thẻ không hợp lệ.");
   if (!isCardPaletteKey(body.paletteKey)) return bad("Bảng màu không hợp lệ.");
+  const motif = isCardMotif(body.motif) ? body.motif : "circles";
 
   const settings = await getSettings();
   if (!normalizeCardPublicEnabled(settings.card_public_enabled)) {
@@ -149,6 +151,7 @@ export async function POST(request: Request) {
     card_style: body.cardStyle,
     card_size: body.size,
     palette_key: body.paletteKey,
+    motif,
     status: "pending",
     review_note: null,
     reviewed_by: null,

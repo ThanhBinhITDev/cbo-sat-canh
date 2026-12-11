@@ -10,13 +10,18 @@ import CardLogoPicker from "@/components/admin/CardLogoPicker";
 import { saveMemberCard } from "@/lib/admin/card-actions";
 import { submitWithToast } from "@/lib/admin/submit-with-toast";
 import {
+  CARD_MOTIF_KEYS,
+  CARD_MOTIFS,
+} from "@/lib/card/config";
+import {
   CARD_SIZE_LABELS,
   CARD_SIZES,
+  isCardMotif,
   isCardSize,
   isCardStyle,
   type CardView,
 } from "@/lib/card/model";
-import type { CardSize, CardStyle, MemberCard, PositionWithGroup, Profile } from "@/lib/types";
+import type { CardMotif, CardSize, CardStyle, MemberCard, PositionWithGroup, Profile } from "@/lib/types";
 
 export default function MemberCardForm({
   profile,
@@ -51,6 +56,9 @@ export default function MemberCardForm({
   );
   const cardLogoInit = card?.logo_url?.trim() || null;
   const [cardLogoUrl, setCardLogoUrl] = useState<string | null>(cardLogoInit);
+  const [motif, setMotif] = useState<CardMotif>(
+    isCardMotif(card?.motif) ? card.motif : "circles",
+  );
   const [pending, setPending] = useState(false);
 
   const preview: CardView = useMemo(
@@ -62,11 +70,12 @@ export default function MemberCardForm({
       joinedOn: draft.joined_on || null,
       style: style === "auto" ? view.style : style,
       size,
+      motif,
       logoUrl: canEditLogo
         ? cardLogoUrl ?? view.logoUrl ?? null
         : view.logoUrl ?? cardLogoUrl ?? null,
     }),
-    [canEditLogo, cardLogoUrl, draft.display_name, draft.position, draft.employee_code, draft.joined_on, profile.email, profile.full_name, size, style, view],
+    [canEditLogo, cardLogoUrl, draft.display_name, draft.position, draft.employee_code, draft.joined_on, profile.email, profile.full_name, size, style, motif, view],
   );
 
   const update =
@@ -83,6 +92,7 @@ export default function MemberCardForm({
       for (const [key, value] of Object.entries(draft)) formData.set(key, value);
       formData.set("card_size", size);
       formData.set("card_style", style);
+      formData.set("motif", motif);
       if (canEditLogo) {
         if (cardLogoUrl) formData.set("logo_url", cardLogoUrl);
         else formData.set("logo_url", "");
@@ -169,6 +179,16 @@ export default function MemberCardForm({
             </select>
           </Field>
         </div>
+
+        <Field label="Trang trí nền">
+          <select value={motif} onChange={(e) => setMotif(e.target.value as CardMotif)} className="select">
+            {CARD_MOTIF_KEYS.map((m) => (
+              <option key={m} value={m}>
+                {CARD_MOTIFS[m].label}
+              </option>
+            ))}
+          </select>
+        </Field>
 
         {canEditLogo && (
           <div className="rounded-xl border border-line p-4">

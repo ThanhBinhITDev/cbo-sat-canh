@@ -22,6 +22,8 @@ import {
   updateCardRequestStatus,
 } from "@/lib/admin/card-request-actions";
 import {
+  CARD_MOTIFS,
+  CARD_MOTIF_KEYS,
   CARD_PALETTES,
   CARD_PALETTE_KEYS,
   type CardLogoOption,
@@ -33,6 +35,7 @@ import type { CardBackInfo } from "@/lib/card/render";
 import { confirmDialog } from "@/lib/swal";
 import {
   CARD_REQUEST_STATUS_LABELS,
+  type CardMotif,
   type CardPaletteKey,
   type CardRequest,
   type CardRequestStatus,
@@ -63,6 +66,7 @@ export default function CardRequestDetail({
   const [cardStyle, setCardStyle] = useState<CardStyle>(row.card_style);
   const [cardSize, setCardSize] = useState<CardSize>(row.card_size);
   const [paletteKey, setPaletteKey] = useState<CardPaletteKey>(row.palette_key);
+  const [motif, setMotif] = useState<CardMotif>(row.motif ?? "circles");
   const [reviewNote, setReviewNote] = useState(row.review_note ?? "");
   const [avatarDataUrl, setAvatarDataUrl] = useState<string | null>(null);
 
@@ -77,6 +81,7 @@ export default function CardRequestDetail({
       avatarUrl: avatarDataUrl ?? base.avatarUrl,
       style: cardStyle,
       size: cardSize,
+      motif,
       logoUrl:
         logoOptions.find((option) => option.key === logoKey)?.url ?? base.logoUrl ?? null,
       theme: {
@@ -95,6 +100,7 @@ export default function CardRequestDetail({
     logoKey,
     logoOptions,
     paletteKey,
+    motif,
     position,
     row,
   ]);
@@ -133,6 +139,7 @@ export default function CardRequestDetail({
     formData.set("cardStyle", cardStyle);
     formData.set("cardSize", cardSize);
     formData.set("paletteKey", paletteKey);
+    formData.set("motif", motif);
     formData.set("reviewNote", reviewNote);
     formData.set("avatarDataUrl", avatarDataUrl ?? "");
     setBusy("save");
@@ -378,6 +385,19 @@ export default function CardRequestDetail({
                   {CARD_PALETTE_KEYS.map((value) => (
                     <option key={value} value={value}>
                       {CARD_PALETTES[value].label}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Trang trí nền">
+                <select
+                  value={motif}
+                  onChange={(e) => setMotif(e.target.value as CardMotif)}
+                  className="select"
+                >
+                  {CARD_MOTIF_KEYS.map((value) => (
+                    <option key={value} value={value}>
+                      {CARD_MOTIFS[value].label}
                     </option>
                   ))}
                 </select>

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireRole, AuthError } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { isCardSize, isCardStyle } from "@/lib/card/model";
+import { isCardSize, isCardStyle, isCardMotif } from "@/lib/card/model";
 import type { ActionState } from "@/lib/admin/actions";
 
 function text(v: FormDataEntryValue | null, max = 200) {
@@ -54,6 +54,7 @@ export async function saveMemberCard(
     const joinedOn = text(formData.get("joined_on"), 10);
     const rawSize = text(formData.get("card_size"), 20);
     const rawStyle = text(formData.get("card_style"), 20);
+    const rawMotif = text(formData.get("motif"), 20);
     const logoField = formData.get("logo_url");
     const logoUrl = isAdmin && typeof logoField === "string" ? logoField.trim() : undefined;
     if (logoUrl && !/^https?:\/\//i.test(logoUrl)) {
@@ -67,6 +68,7 @@ export async function saveMemberCard(
     const cardSize = isCardSize(rawSize) ? rawSize : "standard";
     const cardStyle =
       rawStyle === "auto" || isCardStyle(rawStyle) ? rawStyle : "auto";
+    const cardMotif = isCardMotif(rawMotif) ? rawMotif : "circles";
 
     const supabase = await createClient();
     if (!supabase) return fail("Chưa cấu hình Supabase (thiếu .env.local).");
@@ -80,6 +82,7 @@ export async function saveMemberCard(
         joined_on: joinedOn || null,
         card_size: cardSize,
         card_style: cardStyle,
+        motif: cardMotif,
         ...(logoUrl !== undefined ? { logo_url: logoUrl || null } : {}),
         updated_at: new Date().toISOString(),
       },

@@ -24,6 +24,7 @@ export function cardRequestToView(
     avatarUrl: brandImageUrl(row.avatar_url ?? "") ?? "",
     style: row.card_style,
     size: row.card_size,
+    motif: row.motif ?? "circles",
     theme: {
       primary: palette.primary,
       dark: palette.dark,

@@ -24,6 +24,8 @@ import CardPairExports from "@/components/public/CardPairExports";
 import TurnstileWidget from "@/components/public/TurnstileWidget";
 import guideStyles from "./cardGuide.module.css";
 import {
+  CARD_MOTIFS,
+  CARD_MOTIF_KEYS,
   CARD_PALETTES,
   CARD_PALETTE_KEYS,
   type CardLogoOption,
@@ -31,7 +33,7 @@ import {
 import { CARD_SIZE_LABELS, type CardView } from "@/lib/card/model";
 import { MAX_CARD_AVATAR_BYTES } from "@/lib/card/request-utils";
 import type { CardBackInfo } from "@/lib/card/render";
-import type { CardPaletteKey, CardSize, CardStyle } from "@/lib/types";
+import type { CardMotif, CardPaletteKey, CardSize, CardStyle } from "@/lib/types";
 
 const DRAFT_KEY = "cbo-card-request-draft-v1";
 const CLIENT_KEY_KEY = "cbo-card-request-client-key-v1";
@@ -155,6 +157,7 @@ type SavedDraft = {
   logoKey: string;
   style: CardStyle;
   paletteKey: CardPaletteKey;
+  motif: CardMotif;
 };
 
 export type PublicCardBuilderProps = {
@@ -183,6 +186,7 @@ export default function PublicCardBuilder({
   const [logoKey, setLogoKey] = useState(() => logoKeyForStyle("member", logoOptions));
   const [style, setStyle] = useState<CardStyle>("member");
   const [paletteKey, setPaletteKey] = useState<CardPaletteKey>("cbo");
+  const [motif, setMotif] = useState<CardMotif>("circles");
   const [readingFile, setReadingFile] = useState(false);
   const [sending, setSending] = useState(false);
   const [sentId, setSentId] = useState<string | null>(null);
@@ -235,6 +239,9 @@ export default function PublicCardBuilder({
           if (saved.paletteKey && saved.paletteKey in CARD_PALETTES) {
             setPaletteKey(saved.paletteKey as CardPaletteKey);
           }
+          if (saved.motif && saved.motif in CARD_MOTIFS) {
+            setMotif(saved.motif as CardMotif);
+          }
         }
       } catch {} finally {
         setDraftHydrated(true);
@@ -254,10 +261,11 @@ export default function PublicCardBuilder({
           logoKey,
           style,
           paletteKey,
+          motif,
         } satisfies SavedDraft),
       );
     } catch {}
-  }, [avatarDataUrl, draft, draftHydrated, logoKey, paletteKey, style]);
+  }, [avatarDataUrl, draft, draftHydrated, logoKey, paletteKey, style, motif]);
 
   const selectedLogo = logoOptions.find((option) => option.key === logoKey) ?? logoOptions[0];
   const palette = CARD_PALETTES[paletteKey];
@@ -314,6 +322,7 @@ export default function PublicCardBuilder({
       avatarUrl: avatarDataUrl || "",
       style,
       size,
+      motif,
       theme: {
         primary: palette.primary,
         dark: palette.dark,
@@ -322,7 +331,7 @@ export default function PublicCardBuilder({
       },
       logoUrl: selectedLogo?.url ?? null,
     }),
-    [avatarDataUrl, draft, palette, selectedLogo?.url, size, style],
+    [avatarDataUrl, draft, palette, selectedLogo?.url, size, style, motif],
   );
 
   const back = useMemo<CardBackInfo>(
@@ -368,6 +377,7 @@ export default function PublicCardBuilder({
           cardStyle: style,
           size,
           paletteKey,
+          motif,
           website,
           captchaToken,
         }),
@@ -707,6 +717,27 @@ export default function PublicCardBuilder({
                   aria-hidden
                 />
                 {CARD_PALETTES[key].label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <p className="mb-2 text-sm font-semibold">Trang trí nền</p>
+          <div className="flex flex-wrap gap-2">
+            {CARD_MOTIF_KEYS.map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setMotif(key)}
+                aria-pressed={motif === key}
+                className={`rounded-full border px-3 py-2 text-xs font-semibold transition ${
+                  motif === key
+                    ? "border-primary text-primary"
+                    : "border-line text-ink/65 hover:border-primary"
+                }`}
+              >
+                {CARD_MOTIFS[key].label}
               </button>
             ))}
           </div>

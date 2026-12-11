@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSettings } from "@/lib/settings";
 import { isCardLogoKey, isCardPaletteKey } from "@/lib/card/config";
-import { isCardSize, isCardStyle } from "@/lib/card/model";
+import { isCardSize, isCardStyle, isCardMotif } from "@/lib/card/model";
 import {
   cleanCardText,
   removeCardAvatar,
@@ -74,6 +74,8 @@ export async function updateCardRequestDetails(formData: FormData): Promise<Acti
   const cardStyle = String(formData.get("cardStyle") ?? "");
   const cardSize = String(formData.get("cardSize") ?? "");
   const paletteKey = String(formData.get("paletteKey") ?? "");
+  const motifRaw = String(formData.get("motif") ?? "");
+  const motif = isCardMotif(motifRaw) ? motifRaw : "circles";
   const reviewNote = cleanCardText(formData.get("reviewNote"), 500) || null;
 
   if (fullName.length < 2) return { ok: false, message: "Vui lòng nhập họ và tên hợp lệ." };
@@ -122,6 +124,7 @@ export async function updateCardRequestDetails(formData: FormData): Promise<Acti
       card_style: cardStyle,
       card_size: cardSize,
       palette_key: paletteKey,
+      motif,
       review_note: reviewNote,
       updated_at: new Date().toISOString(),
     })

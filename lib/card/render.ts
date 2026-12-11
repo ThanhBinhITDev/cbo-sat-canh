@@ -248,6 +248,102 @@ function paletteFor(view: CardView, theme: CardTheme): Palette {
   };
 }
 
+function drawMotif(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  motif: CardView["motif"],
+  color: string,
+  dark: boolean,
+) {
+  const alpha = dark ? 0.12 : 0.07;
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.strokeStyle = color;
+
+  switch (motif) {
+    case "dots": {
+      ctx.globalAlpha = alpha;
+      const gap = Math.max(14, Math.round(w * 0.055));
+      const r = Math.max(1.5, Math.round(w * 0.007));
+      for (let y = gap; y < h; y += gap) {
+        for (let x = gap; x < w; x += gap) {
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      break;
+    }
+    case "waves": {
+      ctx.globalAlpha = alpha * 1.3;
+      ctx.lineWidth = Math.max(4, Math.round(w * 0.02));
+      const amp = Math.round(w * 0.03);
+      for (let base = h * 0.15; base < h; base += Math.round(h * 0.12)) {
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 4) {
+          const y = base + Math.sin((x / w) * Math.PI * 2) * amp;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      break;
+    }
+    case "grid": {
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = Math.max(1, Math.round(w * 0.003));
+      const step = Math.max(18, Math.round(w * 0.09));
+      for (let x = step; x < w; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = step; y < h; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+      break;
+    }
+    case "diagonal": {
+      ctx.globalAlpha = alpha * 1.2;
+      ctx.lineWidth = Math.max(8, Math.round(w * 0.035));
+      const step = Math.round(w * 0.16);
+      for (let x = -h; x < w + h; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x + h, h);
+        ctx.stroke();
+      }
+      break;
+    }
+    case "solid": {
+      ctx.globalAlpha = dark ? 0.06 : 0.05;
+      ctx.fillRect(0, 0, w, h);
+      break;
+    }
+    case "none": {
+      break;
+    }
+    case "circles":
+    default: {
+      ctx.globalAlpha = dark ? 0.1 : 0.06;
+      ctx.beginPath();
+      ctx.arc(w * 0.95, h * 0.12, w * 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(w * 0.06, h * 0.93, w * 0.26, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+  }
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+
 function drawGuide(ctx: CanvasRenderingContext2D, w: number, h: number) {
   const lw = 0.3;
   const inset = lw * 1.6;
@@ -337,15 +433,14 @@ export async function drawCard(
   ctx.fillRect(0, 0, W, H);
 
   // Hoa văn nền
-  ctx.globalAlpha = view.style === "executive" ? 0.1 : 0.06;
-  ctx.fillStyle = view.style === "executive" ? "#FFFFFF" : theme.primary;
-  ctx.beginPath();
-  ctx.arc(W * 0.95, H * 0.12, W * 0.3, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(W * 0.06, H * 0.93, W * 0.26, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.globalAlpha = 1;
+  drawMotif(
+    ctx,
+    W,
+    H,
+    view.motif,
+    view.style === "executive" ? "#FFFFFF" : theme.primary,
+    view.style === "executive",
+  );
 
   const pad = Math.round(W * 0.08);
   const innerW = W - pad * 2;
@@ -590,12 +685,7 @@ export async function drawCardBack(
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  ctx.globalAlpha = dark ? 0.1 : 0.06;
-  ctx.fillStyle = dark ? "#FFFFFF" : t.primary;
-  ctx.beginPath();
-  ctx.arc(W * 0.92, H * 0.86, W * 0.34, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.globalAlpha = 1;
+  drawMotif(ctx, W, H, view.motif, dark ? "#FFFFFF" : t.primary, dark);
 
   const pad = Math.round(W * 0.08);
   const innerW = W - pad * 2;

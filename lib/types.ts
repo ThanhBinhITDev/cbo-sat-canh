@@ -265,7 +265,28 @@ export type CardTheme = {
 
 export type CardStyle = "executive" | "member";
 
-export type CardPaletteKey = "cbo" | "green" | "brown" | "purple";
+export type CardPaletteKey =
+  | "cbo"
+  | "green"
+  | "brown"
+  | "purple"
+  | "ocean"
+  | "sunset"
+  | "rose"
+  | "teal"
+  | "indigo"
+  | "amber"
+  | "slate"
+  | "sky";
+
+export type CardMotif =
+  | "circles"
+  | "dots"
+  | "waves"
+  | "grid"
+  | "diagonal"
+  | "solid"
+  | "none";
 
 export type Position = {
   id: string;
@@ -334,6 +355,8 @@ export type MemberCard = {
   /** 'auto' = theo chức vụ; ngược lại ghi đè kiểu thẻ. */
   card_style?: "auto" | CardStyle;
   card_size?: CardSize;
+  /** Kiểu trang trí nền của thẻ. */
+  motif?: CardMotif;
   /** Logo riêng của thẻ này (admin đặt) — ưu tiên hơn logo nhóm thẻ. */
   logo_url?: string | null;
   created_at?: string;
@@ -355,6 +378,7 @@ export type CardRequest = {
   card_style: CardStyle;
   card_size: CardSize;
   palette_key: CardPaletteKey;
+  motif: CardMotif;
   status: CardRequestStatus;
   review_note: string | null;
   reviewed_by: string | null;

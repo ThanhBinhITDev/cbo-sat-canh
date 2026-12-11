@@ -1,6 +1,6 @@
 import { FALLBACK_LOGO_SQUARE, normalizeBrand, type BrandField } from "@/lib/brand";
 import { isCardSize } from "@/lib/card/model";
-import type { CardPaletteKey, CardSize } from "@/lib/types";
+import type { CardMotif, CardPaletteKey, CardSize } from "@/lib/types";
 
 export const CARD_PALETTES: Record<
   CardPaletteKey,
@@ -10,7 +10,31 @@ export const CARD_PALETTES: Record<
   green: { label: "Xanh lá", primary: "#2F9E6E", dark: "#155E45", accent: "#F2B84B" },
   brown: { label: "Đỏ nâu", primary: "#C05746", dark: "#7A2E2E", accent: "#F0C36D" },
   purple: { label: "Tím than", primary: "#7C6BD6", dark: "#352A73", accent: "#F4B860" },
+  ocean: { label: "Đại dương", primary: "#1E88E5", dark: "#0B3C6E", accent: "#4DD0E1" },
+  sunset: { label: "Hoàng hôn", primary: "#F2762E", dark: "#8E2A12", accent: "#FFC145" },
+  rose: { label: "Hồng đào", primary: "#E14D7B", dark: "#7A1E45", accent: "#FFB3B3" },
+  teal: { label: "Xanh ngọc", primary: "#119DA4", dark: "#0B4F55", accent: "#66D6C9" },
+  indigo: { label: "Chàm", primary: "#4A55C9", dark: "#22246B", accent: "#8FA1FF" },
+  amber: { label: "Hổ phách", primary: "#E9A100", dark: "#7A4E00", accent: "#FFD766" },
+  slate: { label: "Xám khói", primary: "#5B6B7B", dark: "#2C3944", accent: "#A9BFD0" },
+  sky: { label: "Xanh trời", primary: "#38A3E0", dark: "#134B73", accent: "#9DDCF5" },
 };
+
+export const CARD_MOTIFS: Record<CardMotif, { label: string }> = {
+  circles: { label: "Bong bóng tròn" },
+  dots: { label: "Chấm bi" },
+  waves: { label: "Sóng" },
+  grid: { label: "Ô vuông" },
+  diagonal: { label: "Sọc chéo" },
+  solid: { label: "Nền đặc" },
+  none: { label: "Trơn" },
+};
+
+export const CARD_MOTIF_KEYS = Object.keys(CARD_MOTIFS) as CardMotif[];
+
+export function isCardMotif(value: unknown): value is CardMotif {
+  return typeof value === "string" && value in CARD_MOTIFS;
+}
 
 export const CARD_PALETTE_KEYS = Object.keys(CARD_PALETTES) as CardPaletteKey[];
 
