@@ -39,7 +39,7 @@ export default function PartnersSection({
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
                   {items.map((partner) => {
                     const inner = (
-                      <div className="card card-hover flex h-full items-center justify-center p-4">
+                      <div className="card card-hover flex h-full flex-col items-center justify-center gap-2 p-4">
                         {partner.logo_url ? (
                           <Image
                             src={partner.logo_url}
@@ -50,9 +50,14 @@ export default function PartnersSection({
                             className="h-20 w-full object-contain"
                           />
                         ) : (
-                          <span className="line-clamp-3 text-center text-xs font-semibold text-ink/45">
+                          <span className="grid h-20 w-full place-items-center text-center text-xs font-semibold text-ink/45">
                             {partner.name}
                           </span>
+                        )}
+                        {partner.logo_url && (
+                          <p className="line-clamp-2 text-center text-xs font-semibold text-ink/70">
+                            {partner.name}
+                          </p>
                         )}
                       </div>
                     );

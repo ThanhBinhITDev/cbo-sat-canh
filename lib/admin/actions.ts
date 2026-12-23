@@ -524,6 +524,7 @@ export async function savePartner(_prev: ActionState | null, formData: FormData)
 
     // Nhóm phải tồn tại trong partner_groups (bỏ qua nếu bảng chưa có — chưa chạy migration)
     const supabase = await createClient();
+    const sortOrder = num(formData.get("sort_order"), 0);
     if (supabase) {
       const { data, error } = await supabase
         .from("partner_groups")
@@ -533,6 +534,22 @@ export async function savePartner(_prev: ActionState | null, formData: FormData)
       if (!error && (!data || data.length === 0)) {
         fail("/admin/doi-tac", "Nhóm đối tác không tồn tại. Hãy chọn nhóm khác.");
       }
+
+      // Thứ tự ưu tiên là duy nhất trong mỗi nhóm đối tác.
+      let dupQuery = supabase
+        .from("partners")
+        .select("id, name")
+        .eq("group", group)
+        .eq("sort_order", sortOrder)
+        .limit(1);
+      if (id) dupQuery = dupQuery.neq("id", id);
+      const { data: dup, error: dupErr } = await dupQuery;
+      if (!dupErr && dup && dup.length > 0) {
+        fail(
+          "/admin/doi-tac",
+          `Số thứ tự ${sortOrder} đã được dùng cho "${dup[0].name}" trong nhóm này. Hãy chọn số khác.`,
+        );
+      }
     }
 
     const row = {
@@ -540,16 +557,132 @@ export async function savePartner(_prev: ActionState | null, formData: FormData)
       group,
       logo_url: str(formData.get("logo_url"), 2000) || null,
       website_url: str(formData.get("website_url"), 2000) || null,
-      sort_order: num(formData.get("sort_order"), 0),
+      sort_order: sortOrder,
       is_active: bool(formData.get("is_active")),
       ...(id ? { id } : {}),
     };
 
     const err = await write("partners", row, { onConflict: "id" });
-    if (err) fail("/admin/doi-tac", `Không lưu được: ${err}`);
+    if (err) {
+      if (err.includes("partners_group_sort_order_key") || err.includes("duplicate key")) {
+        fail(
+          "/admin/doi-tac",
+          `Số thứ tự ${sortOrder} đã được dùng trong nhóm này. Hãy chọn số khác.`,
+        );
+      }
+      fail("/admin/doi-tac", `Không lưu được: ${err}`);
+    }
 
     revalidatePublic();
     flash("/admin/doi-tac", id ? "Đã cập nhật đối tác." : "Đã thêm đối tác.");
+  });
+}
+
+export async function savePartnersBulk(
+  _prev: ActionState | null,
+  formData: FormData,
+): Promise<ActionState> {
+  const path = "/admin/doi-tac/hang-loat";
+  const nhom = str(formData.get("nhom"), 60);
+  return run(async () => {
+    try {
+      await requireRole(["admin"]);
+    } catch (e) {
+      guard(e, path);
+    }
+    await assertWritable(path);
+
+    const ids = Array.from(new Set(formData.getAll("ids").map((v) => text(v)).filter(Boolean)));
+    if (ids.length === 0) fail(path, "Không có đối tác nào để lưu.");
+
+    const supabase = await createClient();
+    if (!supabase) fail(path, "Chưa cấu hình Supabase (thiếu .env.local).");
+
+    const rows: Array<Record<string, unknown>> = [];
+    const seen = new Map<string, string>();
+    for (const id of ids) {
+      const name = str(formData.get(`name_${id}`), 200);
+      if (!name) fail(path, "Vui lòng nhập tên cho tất cả đối tác.");
+      const group = str(formData.get(`group_${id}`), 60);
+      if (!group) fail(path, `Thiếu nhóm của "${name}".`);
+      const sortOrder = Math.trunc(num(formData.get(`sort_order_${id}`), 0));
+      const key = `${group}:${sortOrder}`;
+      const previous = seen.get(key);
+      if (previous) {
+        fail(
+          path,
+          `Số thứ tự ${sortOrder} bị trùng giữa "${previous}" và "${name}". Mỗi đối tác trong cùng nhóm cần một số khác nhau.`,
+        );
+      }
+      seen.set(key, name);
+      rows.push({
+        id,
+        name,
+        group,
+        logo_url: str(formData.get(`logo_url_${id}`), 2000) || null,
+        website_url: str(formData.get(`website_url_${id}`), 2000) || null,
+        sort_order: sortOrder,
+        is_active: bool(formData.get(`is_active_${id}`)),
+      });
+    }
+
+    const { data: existing, error: exErr } = await supabase
+      .from("partners")
+      .select("id, name, group, sort_order");
+    if (exErr) fail(path, `Không đọc được danh sách đối tác: ${exErr.message}`);
+
+    const existingRows = (existing ?? []) as Array<{
+      id: string;
+      name: string;
+      group: string;
+      sort_order: number;
+    }>;
+    for (const row of rows) {
+      const conflict = existingRows.find(
+        (e) =>
+          e.id !== row.id &&
+          e.group === row.group &&
+          e.sort_order === row.sort_order,
+      );
+      if (conflict) {
+        fail(
+          path,
+          `Số thứ tự ${row.sort_order} của "${row.name}" đã được dùng cho "${conflict.name}". Hãy chọn số khác.`,
+        );
+      }
+    }
+
+    // Ghi 2 bước để đổi chỗ thứ tự (1↔2) không vướng ràng buộc duy nhất tạm thời.
+    const minExisting = existingRows.reduce(
+      (min, r) => Math.min(min, r.sort_order),
+      Number.POSITIVE_INFINITY,
+    );
+    const tempBase = Number.isFinite(minExisting) ? minExisting - 1 : -1;
+    const tempRows = rows.map((row, i) => ({
+      ...row,
+      sort_order: tempBase - i,
+    }));
+
+    const { error: tempErr } = await supabase
+      .from("partners")
+      .upsert(tempRows, { onConflict: "id", ignoreDuplicates: false });
+    if (tempErr) fail(path, `Không lưu được: ${tempErr.message}`);
+
+    const { error: saveErr } = await supabase
+      .from("partners")
+      .upsert(rows, { onConflict: "id", ignoreDuplicates: false });
+    if (saveErr) {
+      if (saveErr.code === "23505" || saveErr.message.includes("duplicate key")) {
+        fail(
+          path,
+          "Số thứ tự bị trùng trong cùng nhóm. Mỗi đối tác cần một số khác nhau.",
+        );
+      }
+      fail(path, `Không lưu được: ${saveErr.message}`);
+    }
+
+    revalidatePublic();
+    flash(path, `Đã lưu ${rows.length} đối tác.`, false, nhom ? { nhom } : {});
   });
 }
 
