@@ -13,21 +13,36 @@ import ImageCropper from "./ImageCropper";
 const BUCKET = "site-assets";
 
 /**
- * Ô chọn ảnh đại diện có cắt ảnh (khung tròn 1:1) dùng trong form thường:
+ * Ô chọn ảnh có cắt ảnh (khung tròn cho ảnh đại diện, khung vuông cho logo):
  * tải ảnh lên bucket `site-assets` rồi ghi URL công khai vào một input ẩn.
- * Dùng cho ảnh đại diện của những bản ghi không có sẵn profile (vd: thành viên đội ngũ).
+ * Dùng cho ảnh đại diện/logo của bản ghi không có sẵn profile (vd: đội ngũ, đối tác).
  */
 export default function AvatarUploadField({
   name,
   defaultValue,
   fallbackText = "",
   folder = "team",
+  cropShape = "round",
+  aspect = 1,
+  maxDimension = 512,
+  previewClassName = "rounded-full",
+  onRemove,
 }: {
   name: string;
   defaultValue?: string | null;
   fallbackText?: string;
   /** Thư mục trong bucket site-assets (avatars/<folder>/...). */
   folder?: string;
+  /** Kiểu khung cắt: "round" cho ảnh đại diện, "rect" cho logo. */
+  cropShape?: "round" | "rect";
+  /** Tỉ lệ khung cắt (rộng / cao). */
+  aspect?: number;
+  /** Cạnh dài tối đa của ảnh xuất ra (px). */
+  maxDimension?: number;
+  /** Bo góc khung xem trước (vd: "rounded-full" hoặc "rounded-xl"). */
+  previewClassName?: string;
+  /** Gọi khi bấm "Xoá ảnh" (để form nhớ xoá cả ảnh cũ nếu cần). */
+  onRemove?: () => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState<string | null>(defaultValue || null);
@@ -101,6 +116,7 @@ export default function AvatarUploadField({
       }
       setValue(null);
       setUrlDraft("");
+      onRemove?.();
     } finally {
       setBusy(false);
     }
@@ -110,7 +126,9 @@ export default function AvatarUploadField({
     <div className="flex items-center gap-4">
       <input type="hidden" name={name} value={value ?? ""} />
 
-      <span className="relative grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-2xl font-black text-primary">
+      <span
+        className={`relative grid h-20 w-20 shrink-0 place-items-center overflow-hidden bg-primary/10 text-2xl font-black text-primary ${previewClassName}`}
+      >
         {value ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={value} alt="" className="h-full w-full object-cover" />
@@ -178,11 +196,11 @@ export default function AvatarUploadField({
       {cropSrc && (
         <ImageCropper
           src={cropSrc}
-          title="Cắt ảnh đại diện"
-          aspect={1}
-          cropShape="round"
-          maxDimension={512}
-          fileNamePrefix="avatar"
+          title={cropShape === "round" ? "Cắt ảnh đại diện" : "Cắt ảnh logo"}
+          aspect={aspect}
+          cropShape={cropShape}
+          maxDimension={maxDimension}
+          fileNamePrefix={cropShape === "round" ? "avatar" : "logo"}
           onCancel={closeCrop}
           onCrop={onCropped}
         />

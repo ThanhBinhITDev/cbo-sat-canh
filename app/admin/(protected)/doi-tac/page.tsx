@@ -17,6 +17,7 @@ import {
   savePartnerGroup,
 } from "@/lib/admin/actions";
 import { ToastForm } from "@/components/admin/ProfileForms";
+import AvatarUploadField from "@/components/admin/AvatarUploadField";
 import { DEFAULT_PARTNER_GROUPS } from "@/lib/content";
 
 export default async function PartnersAdminPage({
@@ -318,14 +319,22 @@ export default async function PartnersAdminPage({
                   </select>
                 </Field>
 
-                <Field label="Logo (URL)" hint="Ảnh PNG/SVG nền trong suốt, kích thước 360px">
-                  <input
+                <div className="field">
+                  <span className="field-label">Logo</span>
+                  <AvatarUploadField
                     name="logo_url"
                     defaultValue={editing?.logo_url ?? ""}
-                    placeholder="https://..."
-                    className="input"
+                    fallbackText={editing?.name ?? ""}
+                    folder="partners"
+                    cropShape="rect"
+                    aspect={1}
+                    maxDimension={512}
+                    previewClassName="rounded-xl"
                   />
-                </Field>
+                  <span className="hint">
+                    Chọn ảnh PNG/SVG nền trong suốt rồi cắt khung vuông 1:1, hoặc dán URL logo.
+                  </span>
+                </div>
 
                 <Field label="Website">
                   <input
