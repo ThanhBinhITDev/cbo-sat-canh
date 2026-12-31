@@ -175,9 +175,41 @@
   color: var(--adm-text);
 }
 
-/* Thanh cuộn tối trong sidebar */
+/* Thanh cuộn mảnh trong sidebar */
 .admin-shell aside nav::-webkit-scrollbar-thumb {
-  background: #374151;
+  background: #d1d5db;
+  border-radius: 999px;
+}
+
+/* --- Menu sidebar kiểu TailAdmin (nền sáng) --- */
+.admin-shell .adm-nav-link {
+  color: #4b5563;
+  font-weight: 500;
+}
+.admin-shell .adm-nav-link:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+.admin-shell .adm-nav-link:hover .adm-nav-icon {
+  color: #111827;
+}
+.admin-shell .adm-nav-icon {
+  color: #9ca3af;
+  transition: color 0.15s ease;
+}
+
+/* Mục đang chọn: nền nhạt màu thương hiệu + chữ đậm */
+.admin-shell .adm-nav-link-active {
+  background: color-mix(in srgb, var(--brand-primary) 10%, transparent);
+  color: color-mix(in srgb, var(--brand-primary) 78%, #111827);
+  font-weight: 600;
+}
+.admin-shell .adm-nav-link-active:hover {
+  background: color-mix(in srgb, var(--brand-primary) 14%, transparent);
+  color: color-mix(in srgb, var(--brand-primary) 78%, #111827);
+}
+.admin-shell .adm-nav-link-active .adm-nav-icon {
+  color: var(--brand-primary);
 }
 
 /* Card panel head đồng bộ */

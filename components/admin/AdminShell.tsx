@@ -151,10 +151,10 @@ export default function AdminShell({
   );
 
   const sidebar = (
-    <div className="flex h-full flex-col">
+    <div className="adm-side flex h-full flex-col">
       {/* Logo */}
       <div
-        className={`flex h-[68px] shrink-0 items-center gap-2.5 border-b border-white/5 px-5 ${
+        className={`flex h-[68px] shrink-0 items-center gap-2.5 border-b border-gray-200 px-5 ${
           collapsed ? "justify-center px-0" : ""
         }`}
       >
@@ -167,16 +167,18 @@ export default function AdminShell({
         />
         {!collapsed && (
           <div className="min-w-0">
-            <p className="truncate text-sm font-extrabold leading-tight text-white">
+            <p className="truncate text-sm font-extrabold leading-tight text-gray-900">
               {siteName || "CBO Sát Cánh"}
             </p>
-            <p className="truncate text-xs text-gray-400">Quản trị nội dung</p>
+            <p className="text-[11px] font-medium leading-tight text-gray-500">
+              CBO SÁT CÁNH - Trang quản trị
+            </p>
           </div>
         )}
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="ml-auto grid h-9 w-9 place-items-center rounded-lg text-gray-400 hover:bg-white/5 hover:text-white lg:hidden"
+          className="ml-auto grid h-9 w-9 place-items-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900 lg:hidden"
           aria-label="Đóng menu"
         >
           <X size={18} />
@@ -185,18 +187,18 @@ export default function AdminShell({
 
       {/* Menu */}
       <nav
-        className="flex-1 overflow-y-auto px-3 py-4 [scrollbar-color:#374151_transparent]"
+        className="adm-nav flex-1 overflow-y-auto px-3 py-4"
         aria-label="Menu quản trị"
       >
         {groups.map((group) => (
-          <div key={group.key} className="mb-4">
+          <div key={group.key} className="mb-5">
             {!collapsed && (
-              <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+              <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
                 {group.label}
               </p>
             )}
-            {collapsed && <div className="mx-auto mb-2 h-px w-6 bg-white/10" />}
-            <ul className="space-y-0.5">
+            {collapsed && <div className="mx-auto mb-2 h-px w-6 bg-gray-200" />}
+            <ul className="space-y-1">
               {group.items.map((item) => {
                 const active = isNavActive(pathname, item);
                 return (
@@ -206,21 +208,11 @@ export default function AdminShell({
                       onClick={() => setOpen(false)}
                       aria-current={active ? "page" : undefined}
                       title={collapsed ? item.label : undefined}
-                      className={`group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
+                      className={`adm-nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
                         collapsed ? "justify-center px-0" : ""
-                      } ${
-                        active
-                          ? "bg-white/10 font-medium text-white"
-                          : "text-gray-400 hover:bg-white/5 hover:text-white"
-                      }`}
+                      } ${active ? "adm-nav-link-active" : ""}`}
                     >
-                      <span
-                        className={
-                          active
-                            ? "text-white"
-                            : "text-gray-400 group-hover:text-white"
-                        }
-                      >
+                      <span className="adm-nav-icon shrink-0">
                         {ICONS[item.href] ?? <LayoutDashboard size={18} />}
                       </span>
                       {!collapsed && <span className="truncate">{item.label}</span>}
@@ -232,19 +224,21 @@ export default function AdminShell({
           </div>
         ))}
 
-        <div className="my-4 border-t border-white/5" />
+        <div className="my-4 border-t border-gray-200" />
 
-        <ul className="space-y-0.5">
+        <ul className="space-y-1">
           <li>
             <Link
               href="/feed"
               onClick={() => setOpen(false)}
               title={collapsed ? "Nền tảng thành viên" : undefined}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-400 transition-colors hover:bg-white/5 hover:text-white ${
+              className={`adm-nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
                 collapsed ? "justify-center px-0" : ""
               }`}
             >
-              <Users size={18} />
+              <span className="adm-nav-icon shrink-0">
+                <Users size={18} />
+              </span>
               {!collapsed && "Nền tảng thành viên"}
             </Link>
           </li>
@@ -253,11 +247,13 @@ export default function AdminShell({
               href="/"
               onClick={() => setOpen(false)}
               title={collapsed ? "Xem trang web" : undefined}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-400 transition-colors hover:bg-white/5 hover:text-white ${
+              className={`adm-nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
                 collapsed ? "justify-center px-0" : ""
               }`}
             >
-              <Home size={18} />
+              <span className="adm-nav-icon shrink-0">
+                <Home size={18} />
+              </span>
               {!collapsed && "Xem trang web"}
             </Link>
           </li>
@@ -265,16 +261,16 @@ export default function AdminShell({
       </nav>
 
       {/* Chân sidebar */}
-      <div className="shrink-0 border-t border-white/5 p-3">
+      <div className="shrink-0 border-t border-gray-200 p-3">
         {collapsed ? (
           <div className="flex flex-col items-center gap-2">
-            <span className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white/10 text-sm font-black text-white">
+            <span className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-gray-100 text-sm font-black text-gray-700">
               {avatar}
             </span>
             <form action={signOut}>
               <button
                 type="submit"
-                className="grid h-9 w-9 place-items-center rounded-lg text-red-400 transition hover:bg-red-500/10"
+                className="grid h-9 w-9 place-items-center rounded-lg text-red-500 transition hover:bg-red-50"
                 aria-label="Đăng xuất"
                 title="Đăng xuất"
               >
@@ -284,15 +280,15 @@ export default function AdminShell({
           </div>
         ) : (
           <>
-            <div className="mb-2 flex items-center gap-2.5 px-2">
-              <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-white/10 text-sm font-black text-white">
+            <div className="mb-2 flex items-center gap-2.5 rounded-xl bg-gray-50 px-2.5 py-2">
+              <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-gray-100 text-sm font-black text-gray-700">
                 {avatar}
               </span>
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-white">
+                <p className="truncate text-sm font-semibold text-gray-800">
                   {fullName || email}
                 </p>
-                <p className="truncate text-xs text-gray-400">
+                <p className="truncate text-xs text-gray-500">
                   {ROLE_LABELS[role]}
                 </p>
               </div>
@@ -300,14 +296,17 @@ export default function AdminShell({
             <Link
               href="/admin/ho-so"
               onClick={() => setOpen(false)}
-              className="mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-400 transition-colors hover:bg-white/5 hover:text-white"
+              className="adm-nav-link mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors"
             >
-              <UserRound size={18} /> Sửa hồ sơ
+              <span className="adm-nav-icon shrink-0">
+                <UserRound size={18} />
+              </span>
+              Sửa hồ sơ
             </Link>
             <form action={signOut}>
               <button
                 type="submit"
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-400 transition-colors hover:bg-red-500/10 hover:text-red-400"
+                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-red-500 transition-colors hover:bg-red-50"
               >
                 <LogOut size={18} /> Đăng xuất
               </button>
@@ -322,7 +321,7 @@ export default function AdminShell({
     <div className="admin-shell flex min-h-screen bg-gray-50">
       {/* Sidebar desktop */}
       <aside
-        className={`fixed inset-y-0 left-0 z-30 hidden border-r border-gray-200 bg-gray-900 transition-[width] duration-200 lg:block ${
+        className={`fixed inset-y-0 left-0 z-30 hidden border-r border-gray-200 bg-white shadow-[0_1px_3px_rgba(16,24,40,0.06)] transition-[width] duration-200 lg:block ${
           collapsed ? "w-[72px]" : "w-64"
         }`}
       >
@@ -338,7 +337,7 @@ export default function AdminShell({
             onClick={() => setOpen(false)}
             className="absolute inset-0 bg-black/50"
           />
-          <aside className="animate-slide-in absolute inset-y-0 left-0 w-72 bg-gray-900 shadow-modal">
+          <aside className="animate-slide-in absolute inset-y-0 left-0 w-72 bg-white shadow-modal">
             {sidebar}
           </aside>
         </div>

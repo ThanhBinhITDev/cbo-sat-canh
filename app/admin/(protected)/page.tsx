@@ -45,9 +45,10 @@ const SERVICE_LABELS = Object.fromEntries(
 );
 
 const GUIDE_BULLETS = [
-  "Nhấp vào một ô số để tới thẳng trang đó.",
-  "Chấm xanh bên cạnh tên là câu hỏi chưa trả lời.",
-  "Biểu đồ tự làm mới khi tải lại trang.",
+  "Bấm vào thẻ số liệu để mở trang chi tiết tương ứng.",
+  "Chấm xanh cạnh tên là câu hỏi mới chưa xử lý.",
+  "Số liệu và biểu đồ chỉ cập nhật khi tải lại trang, không tự làm mới.",
+  "Lượt truy cập tính theo ngày giờ Việt Nam và không tính trình thu thập dữ liệu (bot).",
 ];
 
 export default async function AdminDashboard({
@@ -87,7 +88,7 @@ export default async function AdminDashboard({
 
       <GuideBanner
         bullets={GUIDE_BULLETS}
-        note="Bài nháp chưa hiện trên trang web — cần Xuất bản."
+        note="Bài nháp chưa hiển thị trên trang web; bấm Xuất bản để đăng."
       />
 
       {!stats.ok ? (
