@@ -155,6 +155,8 @@ flowchart TD
     B -->|chưa đăng nhập, vào /admin hoặc /feed| G["Chuyển /dang-nhap"]
 ```
 
+![Sơ đồ Khách đọc trang](./diagrams/luong-a-khach-doc-trang.png)
+
 ```
 Request → proxy.ts (updateSession: refresh phiên, bảo vệ /admin, /feed)
         → layout đọc site_settings (cache 60s) + theme
@@ -178,6 +180,8 @@ flowchart TD
     I --> J["Trả ok: true"]
     J --> K["Giao diện: Đã gửi, chúng tôi sẽ liên hệ lại"]
 ```
+
+![Sơ đồ Form liên hệ](./diagrams/luong-b-form-lien-he.png)
 
 ```
 Form submit
@@ -203,6 +207,8 @@ flowchart TD
     H -->|"reject"| J["status = rejected + review_note"]
 ```
 
+![Sơ đồ Đơn tạo thẻ](./diagrams/luong-c-don-tao-the.png)
+
 ```
 /tao-the → xem trước → /gui-the
   → POST /api/card-requests  (Turnstile + rate limit + validate)
@@ -225,6 +231,8 @@ flowchart TD
     H --> I["Khách reload nhận màu mới"]
 ```
 
+![Sơ đồ Admin sửa giao diện](./diagrams/luong-d-admin-sua-giao-dien.png)
+
 ```
 /dang-nhap → /admin/giao-dien → chọn màu / logo / loader / tên tổ chức
   → server action UPDATE site_settings (key = 'theme' | 'brand' | 'loader' | 'site')
@@ -243,6 +251,8 @@ flowchart TD
     E --> F["/tin-tuc/[slug]/"]
     E --> G["Bài nổi bật hiện ở trang chủ"]
 ```
+
+![Sơ đồ Admin đăng bài](./diagrams/luong-e-admin-dang-bai.png)
 
 ```
 /admin/bai-viet → soạn tiêu đề, ảnh bìa, nội dung (TipTap hoặc markdown)
@@ -263,6 +273,8 @@ flowchart TD
     F --> H["Nhiệm vụ tasks + task_updates"]
     F --> I["Dự án, hoạt động, tài liệu, thông báo"]
 ```
+
+![Sơ đồ Thành viên dùng /feed](./diagrams/luong-f-thanh-vien-feed.png)
 
 ```
 /dang-nhap → proxy kiểm tra phiên → /feed

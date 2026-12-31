@@ -90,6 +90,8 @@ flowchart LR
     SB --> ST["Storage<br/>site-assets / internal-docs"]
 ```
 
+![Sơ đồ kiến trúc](./docs/diagrams/kien-truc-tong-quan.png)
+
 
 ```
         Khách truy cập ──►  Vercel (Next.js 16, SSR / dynamic)
@@ -544,6 +546,8 @@ erDiagram
         text path
     }
 ```
+
+![ERD cơ sở dữ liệu](./docs/diagrams/erd-co-so-du-lieu.png)
 
 > `auth.users` do Supabase Auth quản lý; `profiles` là bản hồ sơ 1:1 mở rộng.
 > `storage.objects` (bucket `site-assets`, `internal-docs`) lưu tệp ảnh/tài liệu.

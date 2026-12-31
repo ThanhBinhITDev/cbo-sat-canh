@@ -295,6 +295,8 @@ erDiagram
     }
 ```
 
+![ERD cơ sở dữ liệu](./diagrams/erd-co-so-du-lieu.png)
+
 > `auth.users` do Supabase Auth quản lý; `profiles` là bản hồ sơ 1:1 mở rộng.
 > `storage.objects` (bucket `site-assets`, `internal-docs`) lưu tệp ảnh/tài liệu.
 > `partners.group` trỏ tới `partner_groups.key` (không ràng buộc khóa ngoại cứng).
