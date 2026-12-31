@@ -244,8 +244,8 @@ export default async function AdminDashboard({
           {/* Biểu đồ hàng 3: nguồn khách */}
           <Panel>
             <PanelHead
-              title="Khách đến từ đâu"
-              subtitle="Nguồn truy cập 30 ngày gần nhất"
+              title="Nguồn lưu lượng"
+              subtitle="Thống kê 30 ngày gần nhất"
             />
             <div className="p-4">
               {views && views.sources.length > 0 ? (

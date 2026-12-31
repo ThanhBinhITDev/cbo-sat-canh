@@ -71,8 +71,8 @@ export default async function PageViewAnalytics() {
         <div className="h-full xl:col-span-2">
           <Panel className="flex h-full flex-col">
             <PanelHead
-              title="Khách đến từ đâu"
-              subtitle="Nguồn truy cập 30 ngày gần nhất"
+              title="Nguồn lưu lượng"
+              subtitle="Thống kê 30 ngày gần nhất"
             />
             {stats.sources.length > 0 ? (
               <SourcesPanel data={stats.sources} />
