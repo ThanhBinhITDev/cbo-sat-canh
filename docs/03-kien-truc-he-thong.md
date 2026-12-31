@@ -140,7 +140,20 @@ web/
 
 ## 3.4. Luồng dữ liệu chính
 
+Sơ đồ mermaid bên dưới là 6 luồng chính (khớp với mô tả ASCII ngắn ngay sau mỗi sơ đồ).
+GitHub, VS Code, Notion và nhiều trình xem Markdown hiển thị trực tiếp khối `mermaid`.
+
 ### A. Khách đọc trang
+
+```mermaid
+flowchart TD
+    A["Khách truy cập"] --> B["proxy.ts<br/>updateSession"]
+    B --> C["layout.tsx<br/>đọc site_settings cache 60s + theme"]
+    C --> D["Server Component render HTML"]
+    D --> E["theme-boot.js<br/>áp màu localStorage trước hydrate"]
+    E --> F["Trang hiển thị"]
+    B -->|chưa đăng nhập, vào /admin hoặc /feed| G["Chuyển /dang-nhap"]
+```
 
 ```
 Request → proxy.ts (updateSession: refresh phiên, bảo vệ /admin, /feed)
@@ -150,6 +163,21 @@ Request → proxy.ts (updateSession: refresh phiên, bảo vệ /admin, /feed)
 ```
 
 ### B. Khách gửi form liên hệ
+
+```mermaid
+flowchart TD
+    A["Form liên hệ"] --> B["POST /api/contact"]
+    B --> C{"honeypot?"}
+    C -->|"có mật ong"| Z["Trả ok giả, bỏ qua"]
+    C -->|sạch| D{"rate limit 3 lần/10 phút/IP"}
+    D -->|"vượt"| E["429 quá nhiều yêu cầu"]
+    D -->|"đạt"| F["Validate dữ liệu"]
+    F -->|"lỗi"| G["400 báo lỗi"]
+    F -->|"hợp lệ"| H[("INSERT contact_messages<br/>Supabase - bản chính")]
+    H --> I["sendContactToSheet<br/>Apps Script - bản sao, lỗi không chặn"]
+    I --> J["Trả ok: true"]
+    J --> K["Giao diện: Đã gửi, chúng tôi sẽ liên hệ lại"]
+```
 
 ```
 Form submit
@@ -162,6 +190,19 @@ Form submit
 
 ### C. Khách gửi đơn tạo thẻ
 
+```mermaid
+flowchart TD
+    A["/tao-the/ xem trước"] --> B["/gui-the/"]
+    B --> C["POST /api/card-requests"]
+    C --> D["Turnstile + rate limit + validate"]
+    D -->|"lỗi"| E["Trả lỗi"]
+    D -->|"đạt"| F["Upload avatar nếu có<br/>Storage site-assets"]
+    F --> G[("INSERT card_requests<br/>status = pending")]
+    G --> H["Admin duyệt<br/>/admin/the-nhan-vien/in"]
+    H -->|"approve"| I["status = approved / printed"]
+    H -->|"reject"| J["status = rejected + review_note"]
+```
+
 ```
 /tao-the → xem trước → /gui-the
   → POST /api/card-requests  (Turnstile + rate limit + validate)
@@ -172,6 +213,18 @@ Form submit
 
 ### D. Admin sửa giao diện
 
+```mermaid
+flowchart TD
+    A["/dang-nhap/"] --> B["/admin/giao-dien/"]
+    B --> C["Chọn màu / logo / loader / tên tổ chức"]
+    C --> D["Server Action"]
+    D --> E{"requireRole admin?"}
+    E -->|"không"| F["Chặn AuthError"]
+    E -->|"đúng"| G["UPDATE site_settings<br/>key = theme / brand / loader / site"]
+    G --> H["revalidatePath"]
+    H --> I["Khách reload nhận màu mới"]
+```
+
 ```
 /dang-nhap → /admin/giao-dien → chọn màu / logo / loader / tên tổ chức
   → server action UPDATE site_settings (key = 'theme' | 'brand' | 'loader' | 'site')
@@ -181,6 +234,16 @@ Form submit
 
 ### E. Admin đăng bài
 
+```mermaid
+flowchart TD
+    A["/admin/bai-viet/"] --> B["Soạn tiêu đề, ảnh bìa, nội dung"]
+    B --> C["TipTap rich text hoặc markdown"]
+    C --> D["Lưu nháp<br/>status = draft"]
+    D --> E["Xuất bản<br/>status = published, published_at = now"]
+    E --> F["/tin-tuc/[slug]/"]
+    E --> G["Bài nổi bật hiện ở trang chủ"]
+```
+
 ```
 /admin/bai-viet → soạn tiêu đề, ảnh bìa, nội dung (TipTap hoặc markdown)
   → Lưu nháp (status = draft) → Xuất bản (status = published, published_at = now)
@@ -188,6 +251,18 @@ Form submit
 ```
 
 ### F. Thành viên dùng `/feed`
+
+```mermaid
+flowchart TD
+    A["/dang-nhap/"] --> B["proxy kiểm tra phiên"]
+    B --> C["/feed/ layout"]
+    C --> D{"is_active?"}
+    D -->|"không"| E["Chặn"]
+    D -->|"có"| F["Đọc profiles + positions"]
+    F --> G["Bảng tin member_posts + thích + bình luận"]
+    F --> H["Nhiệm vụ tasks + task_updates"]
+    F --> I["Dự án, hoạt động, tài liệu, thông báo"]
+```
 
 ```
 /dang-nhap → proxy kiểm tra phiên → /feed

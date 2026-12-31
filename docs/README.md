@@ -9,8 +9,8 @@ Thư mục này mô tả hệ thống **hiện tại** (không phải bản đ�
 |---|------|----------|
 | 1 | [01-tong-quan-du-an.md](./01-tong-quan-du-an.md) | Tổng quan, mục tiêu, phạm vi, các bên liên quan |
 | 2 | [02-yeu-cau-chi-tiet.md](./02-yeu-cau-chi-tiet.md) | Yêu cầu chi tiết (nội dung gốc từ Word + yêu cầu bổ sung) |
-| 3 | [03-kien-truc-he-thong.md](./03-kien-truc-he-thong.md) | Kiến trúc, stack, cấu trúc thư mục, luồng dữ liệu |
-| 4 | [04-co-so-du-lieu.md](./04-co-so-du-lieu.md) | Schema, quan hệ, RLS, hàm, migration |
+| 3 | [03-kien-truc-he-thong.md](./03-kien-truc-he-thong.md) | Kiến trúc, stack, cấu trúc thư mục, **6 sơ đồ luồng dữ liệu (mermaid)** |
+| 4 | [04-co-so-du-lieu.md](./04-co-so-du-lieu.md) | Schema, **ERD mermaid 35 bảng**, RLS, hàm, migration |
 | 5 | [05-trang-khach.md](./05-trang-khach.md) | Các trang công khai + `/feed` nội bộ |
 | 6 | [06-trang-admin-cms.md](./06-trang-admin-cms.md) | Trang quản trị `/admin` và các màn hình |
 | 7 | [07-he-mau-giao-dien.md](./07-he-mau-giao-dien.md) | Hệ màu động, giao diện Tết, loader, thương hiệu |

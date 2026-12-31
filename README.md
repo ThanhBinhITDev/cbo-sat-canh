@@ -70,6 +70,27 @@ Không chỉ là trang giới thiệu: đây là **nền tảng chạy hoàn to�
 
 ## Kiến trúc tổng quan
 
+### Sơ đồ kiến trúc (mermaid)
+
+```mermaid
+flowchart LR
+    K["Khách truy cập"] --> V["Vercel / Next.js 16"]
+    M["Thành viên"] --> V
+    A["Admin"] --> V
+    V --> P["proxy.ts<br/>updateSession"]
+    P --> R["Trang khách<br/>/ /tin-tuc /lien-he"]
+    P --> F["/feed<br/>nội bộ"]
+    P --> C["/admin<br/>CMS"]
+    P --> API["/api/*"]
+    R --> SB[("Supabase<br/>PostgreSQL + Auth + Storage + RLS")]
+    F --> SB
+    C --> SB
+    API --> SB
+    API --> GS["Google Sheets<br/>Apps Script"]
+    SB --> ST["Storage<br/>site-assets / internal-docs"]
+```
+
+
 ```
         Khách truy cập ──►  Vercel (Next.js 16, SSR / dynamic)
         Thành viên    ──►    ├─ /              Trang chủ
@@ -232,6 +253,304 @@ Supabase PostgreSQL, bảo vệ bằng **RLS**. Bucket Storage: **`site-assets`*
 | Mạng xã hội | `member_posts`, `member_post_likes`, `member_post_comments`, `notifications` | Bảng tin nội bộ, tương tác, thông báo |
 
 Chi tiết cột/xem chi tiết trong [`docs/04-co-so-du-lieu.md`](./docs/04-co-so-du-lieu.md).
+
+### Sơ đồ quan hệ (ERD)
+
+Mũi tên `||--o{` = một – nhiều; `|o--o|` = một – không hoặc một.
+
+```mermaid
+erDiagram
+    auth_users ||--o| profiles : "id"
+    position_groups ||--o{ positions : "group_id"
+    positions ||--o{ profiles : "position_id"
+    task_categories ||--o{ tasks : "category_id"
+    profiles ||--o{ profiles : "created_profile_id"
+    positions ||--o{ account_requests : "position_id"
+    profiles ||--o{ account_requests : "profile_id"
+    profiles ||--o{ card_requests : "reviewed_by"
+    profiles ||--o{ contact_messages : "handled_by"
+    profiles ||--o{ site_settings : "updated_by"
+    profiles ||--o{ media : "uploaded_by"
+    profiles ||--o{ posts : "author_id"
+    profiles ||--o{ audit_log : "actor_id"
+    profiles ||--o{ notifications : "recipient_id"
+    profiles ||--o{ member_posts : "author_id"
+    member_posts ||--o{ member_post_likes : "post_id"
+    profiles ||--o{ member_post_likes : "author_id"
+    member_posts ||--o{ member_post_comments : "post_id"
+    profiles ||--o{ member_post_comments : "author_id"
+    profiles ||--o{ contribution_ledger : "profile_id"
+    tasks ||--o{ contribution_ledger : "task_id"
+    profiles ||--o| member_cards : "profile_id"
+    medals ||--o{ profile_medals : "medal_id"
+    profiles ||--o{ profile_medals : "profile_id"
+    profiles ||--o{ projects : "leader_id"
+    projects ||--o{ project_members : "project_id"
+    profiles ||--o{ project_members : "profile_id"
+    projects ||--o{ events : "project_id"
+    profiles ||--o{ events : "organizer_id"
+    events ||--o{ event_attendees : "event_id"
+    profiles ||--o{ event_attendees : "profile_id"
+    events ||--o{ event_registrations : "event_id"
+    profiles ||--o{ tasks : "created_by"
+    projects ||--o{ tasks : "project_id"
+    tasks ||--o{ task_assignees : "task_id"
+    profiles ||--o{ task_assignees : "profile_id"
+    tasks ||--o{ task_updates : "task_id"
+    profiles ||--o{ task_updates : "profile_id"
+    tasks ||--o{ task_attachments : "task_id"
+    profiles ||--o{ task_attachments : "uploaded_by"
+    partner_groups ||--o{ partners : "group (mềm)"
+
+    profiles {
+        uuid id PK
+        text full_name
+        text username UK
+        text email UK
+        text role
+        uuid position_id FK
+        bool is_active
+        bool can_manage_tasks
+    }
+    position_groups {
+        uuid id PK
+        text key UK
+        text name
+        text role
+        bool can_manage_tasks
+        text[] permissions
+    }
+    positions {
+        uuid id PK
+        text key UK
+        text name
+        uuid group_id FK
+        text card_style
+    }
+    posts {
+        uuid id PK
+        text slug UK
+        text title
+        text category
+        text status
+        uuid author_id FK
+        bool is_featured
+    }
+    services {
+        uuid id PK
+        text title
+        text icon
+        int sort_order
+        bool is_active
+    }
+    partner_groups {
+        text key PK
+        text label
+        text title
+        int sort_order
+        bool is_active
+    }
+    partners {
+        uuid id PK
+        text name
+        text group FK
+        text logo_url
+        int sort_order
+        bool is_active
+    }
+    team_members {
+        uuid id PK
+        text full_name
+        text position
+        int sort_order
+        bool is_active
+    }
+    hero_slides {
+        uuid id PK
+        text image_url
+        int sort_order
+        bool is_active
+    }
+    site_settings {
+        text key PK
+        jsonb value
+        uuid updated_by FK
+    }
+    media {
+        uuid id PK
+        text kind
+        text url
+        text alt
+        uuid uploaded_by FK
+    }
+    contact_messages {
+        uuid id PK
+        text name
+        text phone
+        text status
+        uuid handled_by FK
+    }
+    newsletters {
+        uuid id PK
+        text email UK
+        text source
+        bool is_active
+    }
+    account_requests {
+        uuid id PK
+        text full_name
+        text status
+        uuid profile_id FK
+        uuid position_id FK
+    }
+    audit_log {
+        uuid id PK
+        uuid actor_id FK
+        text action
+        text table_name
+    }
+    member_cards {
+        uuid profile_id PK
+        text display_name
+        text position
+        text department
+        text employee_code
+        text phone
+    }
+    card_themes {
+        uuid id PK
+        text key UK
+        text name
+    }
+    card_requests {
+        uuid id PK
+        text full_name
+        text position
+        text employee_code
+        text palette_key
+        text card_size
+        text motif
+        text status
+        text client_key
+        uuid reviewed_by FK
+    }
+    notifications {
+        uuid id PK
+        uuid recipient_id FK
+        text title
+        text body
+        bool read
+    }
+    member_posts {
+        uuid id PK
+        uuid author_id FK
+        text body
+        jsonb images
+        text visibility
+    }
+    member_post_likes {
+        uuid id PK
+        uuid post_id FK
+        uuid author_id FK
+    }
+    member_post_comments {
+        uuid id PK
+        uuid post_id FK
+        uuid author_id FK
+        text body
+    }
+    contribution_ledger {
+        uuid id PK
+        uuid profile_id FK
+        uuid task_id FK
+        int points
+    }
+    medals {
+        uuid id PK
+        text key UK
+        text name
+        text tier
+        int threshold_points
+    }
+    profile_medals {
+        uuid id PK
+        uuid profile_id FK
+        uuid medal_id FK
+    }
+    projects {
+        uuid id PK
+        text name
+        text code
+        text status
+        uuid leader_id FK
+    }
+    project_members {
+        uuid id PK
+        uuid project_id FK
+        uuid profile_id FK
+        text role
+    }
+    events {
+        uuid id PK
+        text name
+        text code
+        uuid project_id FK
+        uuid organizer_id FK
+        text status
+        text type
+    }
+    event_attendees {
+        uuid id PK
+        uuid event_id FK
+        uuid profile_id FK
+        text status
+    }
+    event_registrations {
+        uuid id PK
+        uuid event_id FK
+        text full_name
+        text status
+    }
+    task_categories {
+        uuid id PK
+        text name
+        int sort_order
+    }
+    tasks {
+        uuid id PK
+        text title
+        uuid category_id FK
+        uuid project_id FK
+        uuid created_by FK
+        text status
+        text priority
+    }
+    task_assignees {
+        uuid id PK
+        uuid task_id FK
+        uuid profile_id FK
+        text role
+    }
+    task_updates {
+        uuid id PK
+        uuid task_id FK
+        uuid author_id FK
+        text content
+    }
+    task_attachments {
+        uuid id PK
+        uuid task_id FK
+        uuid uploaded_by FK
+        text path
+    }
+```
+
+> `auth.users` do Supabase Auth quản lý; `profiles` là bản hồ sơ 1:1 mở rộng.
+> `storage.objects` (bucket `site-assets`, `internal-docs`) lưu tệp ảnh/tài liệu.
+> `partners.group` trỏ tới `partner_groups.key` (không ràng buộc khóa ngoại cứng).
+
+## 4.2. Nhóm bảng
+
 
 ### `site_settings` (key / jsonb)
 
