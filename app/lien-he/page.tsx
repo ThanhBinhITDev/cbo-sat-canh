@@ -8,6 +8,7 @@ import SectionHeading from "@/components/site/SectionHeading";
 import { getContent, absoluteUrl } from "@/lib/settings";
 import { SERVICE_OPTIONS } from "@/lib/types";
 import { ogImageUrl } from "@/lib/og";
+import { FacebookIcon } from "@/components/site/BrandIcons";
 
 export const dynamic = "force-dynamic";
 
@@ -149,8 +150,8 @@ export default async function ContactPage({
                   rel="noopener noreferrer"
                   className="card card-hover flex items-center gap-4 p-5"
                 >
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#1877F2] text-lg font-black text-white">
-                    𝐅
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#1877F2] text-white">
+                    <FacebookIcon size={24} />
                   </span>
                   <span>
                     <span className="block text-xs font-bold uppercase tracking-wide text-ink/50">
