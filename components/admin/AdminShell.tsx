@@ -117,6 +117,14 @@ export default function AdminShell({
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
 
+  // Tên rút gọn cho sidebar: lấy phần "CBO Sát Cánh" ở cuối tên tổ chức
+  // (vẫn theo tên tổ chức admin đặt trong Cài đặt trang, không ghi cứng).
+  const shortSiteName = (() => {
+    const name = (siteName || "CBO Sát Cánh").trim();
+    const m = name.match(/CBO\s+S[áa]t\s+C[áa]nh\s*$/i);
+    return m ? m[0].trim().toUpperCase() : name;
+  })();
+
   const groups = visibleNav(role, { canManage: canManageTasks });
   const crumbs = buildBreadcrumbs(pathname);
   const initial = (fullName || email).slice(0, 1).toUpperCase();
@@ -168,10 +176,10 @@ export default function AdminShell({
         {!collapsed && (
           <div className="min-w-0">
             <p className="truncate text-sm font-extrabold leading-tight text-gray-900">
-              {siteName || "CBO Sát Cánh"}
+              {shortSiteName}
             </p>
             <p className="text-[11px] font-medium leading-tight text-gray-500">
-              CBO SÁT CÁNH - Trang quản trị
+              Trang quản trị
             </p>
           </div>
         )}
