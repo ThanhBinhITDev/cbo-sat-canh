@@ -1,131 +1,146 @@
-# 11 — SUPABASE, VERCEL VÀ BIẾN MÔI TRƯỜNG
+# 11 — TRIỂN KHAI VÀ BIẾN MÔI TRƯỜNG
 
-## 11.1. Supabase
-
-**Lần đầu cấu hình**
-
-1. Vào `https://supabase.com/dashboard` → chọn project đã có (hoặc tạo mới).
-2. `Project Settings → API` → lấy:
-   - `Project URL`
-   - `anon` `public` key
-   - `service_role` key
-3. `SQL Editor` → dán nội dung `supabase/migrations/0001_init.sql` → **Run**.
-4. `Storage` → tạo bucket `site-assets`, đặt **Public bucket = ON**.
-5. `Authentication → Providers → Email`: bật, tắt *"Confirm email"* nếu muốn vào admin ngay
-   (khuyến nghị: giữ bật, sẽ cần tạo user qua Dashboard).
-6. `Authentication → URL Configuration`: thêm `https://<site>.vercel.app` vào
-   **Site URL** và **Redirect URLs**.
-
-**Chạy migration bằng CLI (tuỳ chọn)**
-
-```bash
-npm i -g supabase
-supabase login
-supabase link --project-ref <PROJECT_REF>
-supabase db push
-```
-
-## 11.2. Biến môi trường
-
-`.env.local` (không commit):
-
-```bash
-# ---- Supabase ----
-NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOi...
-SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOi...        # chỉ server
-
-# ---- Google Sheets ----
-GOOGLE_SHEETS_WEBHOOK=https://script.google.com/macros/s/XXX/exec
-GOOGLE_SHEETS_SECRET=doi-lap-mot-chuoi-bi-mat
-NEWSLETTER_SHEETS_WEBHOOK=                      # nếu tách sheet riêng
-
-# ---- Ứng dụng ----
-NEXT_PUBLIC_SITE_URL=https://<site>.vercel.app
-NEXT_PUBLIC_SITE_NAME=CLB Thanh Niên Sát Cánh
-NEXT_PUBLIC_DEFAULT_HOTLINE=0967206095
-
-# ---- Chống spam (tuỳ chọn) ----
-TURNSTILE_SECRET_KEY=
-```
-
-`.env.example` (commit được) chứa bản thiếu giá trị thật.
-
-## 11.3. Vercel
-
-**Kết nối repo**
-
-1. `https://vercel.com/new` → chọn GitHub repo → Framework **Next.js**
-2. `Settings → Environment Variables` → nhập toàn bộ biến ở trên, cho cả
-   `Production`, `Preview`, `Development`.
-3. `Deploy` lần đầu.
-
-**Cấu hình sau deploy**
+## 11.1. Yêu cầu máy
 
 | Hạng mục | Giá trị |
 |---|---|
-| Domain | `Settings → Domains` → thêm tên miền riêng (nếu có) |
-| Node.js | 20+ |
-| Build command | `npm run build` (mặc định) |
-| Output | `.next` (mặc định) |
-| Env | `NEXT_PUBLIC_SITE_URL` phải khớp domain thật |
+| Node.js | 20 LTS trở lên (khuyến nghị 24 LTS) |
+| Trình quản lý gói | npm (có `package-lock.json`) |
+| Supabase CLI | Chỉ cần khi chạy migration (`npm i -g supabase` hoặc `npx supabase`) |
+| Tài khoản | Supabase, Vercel, Cloudflare (Turnstile), Google (Apps Script) |
 
-**Quy tắc cập nhật database**
+## 11.2. Biến môi trường (`lib/env.ts` + `.env.example`)
 
-| Thao tác | Cách chạy |
-|---|---|
-| Đổi cấu trúc bảng | File SQL mới trong `supabase/migrations/` → `supabase db push` |
-| Nạp dữ liệu ban đầu | `npm run db:seed` |
-| Thay đổi thủ công dữ liệu | Supabase Dashboard → Table Editor |
+Tạo `.env.local` từ `.env.example` — **không commit** tệp này.
 
-## 11.4. Lệnh npm
-
-```jsonc
-{
-  "dev":      "next dev",
-  "build":    "next build",
-  "start":    "next start",
-  "lint":     "next lint",
-  "typecheck":"tsc --noEmit",
-  "db:migrate": "supabase db push",
-  "db:seed":  "tsx supabase/seed.ts",
-  "images":   "node scripts/optimize-images.mjs"
-}
-```
-
-## 11.5. Quy trình triển khai
-
-```
-chỉnh mã → npm run lint → npm run typecheck → npm run build
-   → commit → push → Vercel tự build môi trường Preview
-   → kiểm tra link Preview
-   → merge vào nhánh chính → Vercel build Production
-```
-
-Không bao giờ push thẳng vào `main` nếu có thay đổi migration chưa kiểm chứng.
-
-## 11.6. Sao lưu & khôi phục
-
-- Supabase → `Database → Backups`: bật bản sao lưu tự động (theo gói).
-- Hàng tuần xuất CSV các bảng `posts`, `contact_messages`, `newsletters`.
-- Cách khôi phục: Dashboard → `Database → Backups → Restore`.
-
-## 11.7. Giám sát
-
-| Công cụ | Cái gì |
-|---|---|
-| Vercel → Observability | Lỗi build, thời gian tải trang |
-| Supabase → Logs | Lỗi SQL, số request API |
-| Google Search Console | Thứ hạng tìm kiếm, lỗi SEO |
-| Supabase → Auth → Users | Người dùng đăng nhập |
-
-## 11.8. Chi phí tham khảo
-
-| Dịch vụ | Gói | Ước tính |
+| Biến | Bắt buộc | Ý nghĩa |
 |---|---|---|
-| Vercel | Hobby | Miễn phí (dùng cá nhân/nhóm nhỏ) |
-| Supabase | Free | 500MB database, 1GB storage, 50.000 user/tháng |
-| Google Sheets | Miễn phí | — |
-| Tên miền | Theo nhà cung cấp | ~300.000đ/năm |
+| `NEXT_PUBLIC_SUPABASE_URL` | ✅ | URL dự án Supabase |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅ | Khóa công khai (anon) |
+| `SUPABASE_SECRET_KEY` | ✅ (server) | Khóa service-role tên mới (`sb_secret_...`); code vẫn nhận tên cũ `SUPABASE_SERVICE_ROLE_KEY` |
+| `NEXT_PUBLIC_SITE_URL` | ✅ | Domain thật (ảnh chia sẻ, sitemap); mặc định `http://localhost:3000` |
+| `NEXT_PUBLIC_SITE_NAME` | ➖ | Tên tổ chức mặc định "Tổ chức dựa vào cộng đồng CBO Sát Cánh" |
+| `NEXT_PUBLIC_DEFAULT_HOTLINE` | ➖ | Hotline mặc định `0967206095` |
+| `TURNSTILE_SITE_KEY` | Khuyến nghị | Site key Cloudflare Turnstile (truyền xuống widget phía server) |
+| `TURNSTILE_SECRET_KEY` | Khuyến nghị | Secret key; bắt buộc cặp với site key, nếu thiếu một trong hai API trả 503 |
+| `GOOGLE_SHEETS_WEBHOOK` | ➖ | URL Apps Script Web App để sao lưu câu hỏi/đăng ký |
+| `GOOGLE_SHEETS_SECRET` | ➖ | Chuỗi bí mật dùng chung với Apps Script |
+| `PROBE_NO_AUTH` | ⛔ | Chỉ dùng khi dev để dò UI; bị bỏ qua ở production — **phải tắt** khi chạy thật |
 
-Gói Pro của Supabase (~$25/tháng) chỉ cần khi vượt giới hạn free.
+Quy tắc:
+
+- Biến `NEXT_PUBLIC_*` bị nhúng vào bundle phía client → không bao giờ đặt bí mật ở đó.
+- `SUPABASE_SECRET_KEY`, `TURNSTILE_SECRET_KEY`, `GOOGLE_SHEETS_SECRET` chỉ đọc ở server.
+- Thêm biến mới: khai báo trong `lib/env.ts`, ghi vào `.env.example`, bổ sung vào Vercel
+  → Settings → Environment Variables, rồi redeploy.
+
+### Giá trị production
+
+```
+NEXT_PUBLIC_SITE_URL=https://satcanh.angiang.vn
+NEXT_PUBLIC_SITE_NAME=Tổ chức dựa vào cộng đồng CBO Sát Cánh
+```
+
+Domain thật bắt buộc để ảnh OG và link chia sẻ hiện đúng.
+
+## 11.3. Cơ sở dữ liệu
+
+- Thư mục `supabase/migrations/` — **29 tệp**, từ `20261006000001_init.sql` đến
+  `20261203000000_partner_sort_order_unique.sql`.
+- Thư mục `supabase/seed.sql` — dữ liệu mẫu: 4 dịch vụ, 3 nhóm đối tác, nội dung tĩnh.
+
+### Cách áp dụng
+
+**Cách 1 — Supabase CLI (khuyến nghị)**
+
+```bash
+supabase login
+supabase link --project-ref <PROJECT_REF>
+supabase db push                 # chạy các migration mới
+psql "$DATABASE_URL" -f supabase/seed.sql   # chỉ lần đầu, hoặc khi cần seed
+```
+
+**Cách 2 — SQL Editor**
+
+Mở Supabase Dashboard → SQL Editor, dán lần lượt từng migration **theo thứ tự tên tệp**
+(ngày tăng dần), rồi dán `seed.sql`.
+
+Lưu ý:
+
+- Migration chỉ chạy một lần; không sửa tệp đã chạy — tạo tệp mới.
+- Tệp mới phải bật RLS và kèm policy cho mọi bảng mới.
+- Storage bucket `site-assets` (public) và `internal-docs` (private) được tạo trong
+  migration; kiểm tra lại trong Dashboard → Storage sau khi chạy.
+- Sau khi đổi schema, xoá cache tạm: thêm `revalidatePath` nếu luồng ghi cần.
+
+## 11.4. Chạy local
+
+```bash
+cd "/Users/thanhbinh/Documents/CBO SAT CANH/web"
+npm install
+npm run dev          # http://localhost:3000
+npm run lint
+npm run build && npm start
+```
+
+Không có Supabase cấu hình: site vẫn hiển thị nội dung mặc định (`DEFAULT_*` trong
+`lib/settings.ts`), các API ghi dữ liệu sẽ báo lỗi hoặc chỉ log.
+
+## 11.5. Triển khai Vercel
+
+1. Import repo `https://github.com/ThanhBinhITDev/cbo-sat-canh`, nhánh `main`.
+2. Framework preset: **Next.js**; Build `npm run build`; Output tự động (`.next`).
+3. Thêm toàn bộ biến môi trường ở mục 11.2 cho **Production** (và Preview nếu dùng).
+4. Deploy → kiểm tra:
+   - `/` hiển thị đúng nội dung, theme Tết mặc định;
+   - `/api/contact` ghi được vào Supabase;
+   - `/dang-nhap` đăng nhập được, vào `/admin` thấy menu;
+   - `/gui-the` có Turnstile và gửi đơn thành công;
+   - ảnh OG `https://satcanh.angiang.vn/api/og?title=...` trả ảnh.
+5. Gắn domain `https://satcanh.angiang.vn` (Vercel → Settings → Domains) và cập nhật
+   `NEXT_PUBLIC_SITE_URL` cho khớp, sau đó redeploy.
+
+Không có `vercel.json` riêng; cấu hình mặc định của Vercel là đủ.
+
+## 11.6. Sau triển khai — bảo mật & vận hành
+
+```bash
+npm run lint
+npm run build
+```
+
+Danh sách kiểm:
+
+| Hạng mục | Cách kiểm |
+|---|---|
+| `PROBE_NO_AUTH` không đặt trên production | Vercel → Environment Variables |
+| Service key không lộ ra bundle | Tìm `sb_secret` trong mã nguồn client; biến có `NEXT_PUBLIC_` |
+| Turnstile bật | Mở `/gui-the`, thấy widget; gửi thử khi không tick phải báo lỗi |
+| RLS bật | Supabase → Auth → Policies, mọi bảng có policy |
+| Bucket `internal-docs` là private | Supabase → Storage → Bucket settings |
+| Form liên hệ ghi được | Gửi thử từ `/lien-he`, xem `contact_messages` trong `/admin/cau-hoi` |
+| Backup | Supabase → Database → Backups (gói trả phí) hoặc `supabase db dump` định kỳ |
+
+## 11.7. Lỗi thường gặp
+
+| Lỗi | Nguyên nhân / cách xử lý |
+|---|---|
+| `Không gửi được câu hỏi...` | Thiếu `SUPABASE_SECRET_KEY` hoặc RLS chưa chạy migration |
+| `Hệ thống bảo vệ spam chưa sẵn sàng` | Chỉ có một trong hai biến Turnstile; đặt đủ cặp hoặc bỏ cả hai |
+| Ảnh OG sai tên/đường dẫn | `NEXT_PUBLIC_SITE_URL` chưa phải domain thật |
+| Artifact cũ không cập nhật | `SiteSettings`/`ThemeEditor` đã `revalidatePath`; nếu vẫn cũ, deploy lại |
+| Không vào được `/admin` | Chưa đăng nhập → bị chuyển `/dang-nhap`; hoặc `profiles.is_active = false` |
+| Tài khoản mới chưa dùng được | Đơn ở `account_requests` chờ duyệt tại `/admin/dang-ky` |
+
+## 11.8. Quy trình làm việc nhánh
+
+```bash
+git checkout main && git pull
+# tạo nhánh cho việc lớn
+git checkout -b feat/<ten-tinh-nang>
+git add -A && git commit -m "feat: ..."
+git push -u origin feat/<ten-tinh-nang>
+```
+
+Với việc nhỏ sửa nội dung/tài liệu thì có thể commit trực tiếp `main` (thói quen hiện tại
+của dự án), nhưng phải chạy `npm run build` trước khi push nếu có sửa mã.

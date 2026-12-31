@@ -3,100 +3,139 @@
 ## 3.1. Sơ đồ tổng
 
 ```
-                          ┌──────────────────────────┐
-      Khách truy cập ───► │  Vercel (Next.js 15)     │
-                          │  - SSR / ISR              │
-                          │  - /  /tin-tuc  /admin    │
-                          │  - /api/*                 │
-                          └───────┬──────────┬────────┘
+                          ┌───────────────────────────────┐
+      Khách truy cập ───► │  Vercel (Next.js 16)          │
+      Thành viên     ───► │  - App Router, SSR            │
+                          │  - /  /tin-tuc  /lien-he      │
+                          │  - /dang-ky /dang-nhap        │
+                          │  - /tao-the  /gui-the         │
+                          │  - /feed (nội bộ)             │
+                          │  - /admin (CMS)               │
+                          │  - /api/*                     │
+                          └───────┬──────────┬────────────┘
                                   │          │
                  đọc/ghi nội dung │          │ ghi form
                                   ▼          ▼
                      ┌────────────────┐   ┌─────────────────────┐
                      │   Supabase     │   │ Google Sheets       │
-                     │  PostgreSQL    │   │ (qua Apps Script    │
-                     │  Auth          │   │  Web App)           │
-                     │  Storage (ảnh) │   │                     │
-                     └────────────────┘   └─────────────────────┘
+                     │  PostgreSQL    │   │ (Apps Script Web    │
+                     │  Auth          │   │  App — bản sao)     │
+                     │  Storage       │   └─────────────────────┘
+                     │  RLS           │
+                     └────────────────┘
 
-  Admin  ──►  /admin  ──►  Supabase Auth (3 vai trò)  ──►  RLS
+  Admin  ──►  /admin  ──►  Supabase Auth (3 vai trò + nhóm quyền)  ──►  RLS
 ```
 
 ## 3.2. Stack
 
-| Thành phần | Lựa chọn | Lý do |
+| Thành phần | Lựa chọn | Ghi chú |
 |---|---|---|
-| Framework | **Next.js 15** (App Router) | SSR/SSG, tối ưu SEO cho tin tức, deploy thẳng lên Vercel |
-| Ngôn ngữ | **TypeScript** | An toàn kiểu khi CMS sửa dữ liệu phức tạp |
-| Styling | **Tailwind CSS v4** | Nhanh, dễ ghép biến màu động |
-| Font | **Be Vietnam Pro** (Google Fonts) | Chữ tiếng Việt đẹp, đủ nét đậm nhạt |
-| Database | **Supabase** (PostgreSQL 15+) | Đã có tài khoản, kèm Auth + Storage + RLS |
-| Auth | **Supabase Auth** (email/password) | Gắn thẳng với database, không cần thêm dịch vụ |
-| Nôi dung bài | **react-markdown** + remark-gfm | Soạn markdown trong CMS, render an toàn |
-| Ảnh | **next/image** | Nén AVIF/WebP, chặn biến ảnh |
-| Icon | **lucide-react** | Mũi tên, điện thoại, zalo… nhẹ và sạch |
-| Deploy | **Vercel** | Khớp hoàn toàn với Next.js |
-| Bản đồ | **Google Maps embed** (iframe) | Không cần API key nếu chỉ nhúng |
+| Framework | **Next.js 16.3.8** (App Router) | React Compiler bật (`next.config.ts`) |
+| Ngôn ngữ | **TypeScript** | |
+| UI | **React 19.2.8** | |
+| Styling | **Tailwind CSS v4** + biến CSS động | Không có `tailwind.config.ts` (v4 dùng CSS) |
+| Font | **Be Vietnam Pro** | `next/font` |
+| Database | **Supabase** (PostgreSQL) | |
+| Auth | **Supabase Auth** | Email/username + mật khẩu |
+| Storage | **Supabase Storage** | `site-assets` (public), `internal-docs` (private) |
+| Editor | **TipTap** (rich text) | Bài mới soạn HTML; `react-markdown` + `remark-gfm` cho nội dung markdown |
+| Crop ảnh | **react-easy-crop** | Logo, avatar, ảnh bìa |
+| Icon | **lucide-react** + SVG thương hiệu tự viết | `BrandIcons.tsx` (Facebook, Zalo…) |
+| Hộp thoại / toast | **SweetAlert2**, **react-hot-toast** | |
+| QR | **qrcode** | Thẻ nhân viên |
+| Hướng dẫn | **driver.js** | Tour người dùng mới |
+| Chống spam | **Cloudflare Turnstile** + honeypot + rate limit | |
+| Làm sạch HTML | **sanitize-html** | |
+| Deploy | **Vercel** | |
+| Bản đồ | Google Maps embed | |
+
+> **Next.js 16:** `middleware.ts` đã đổi tên thành **`proxy.ts`**.
+> File `proxy.ts` gọi `updateSession()` trong `lib/supabase/update-session.ts`.
 
 ## 3.3. Cấu trúc thư mục
 
 ```
 web/
 ├─ app/
-│  ├─ layout.tsx                    # font, theme server, metadata
-│  ├─ globals.css                   # biến CSS của hệ màu
-│  ├─ (site)/
-│  │  ├─ page.tsx                   # Trang chủ (một trang cuộn)
-│  │  ├─ tin-tuc/
-│  │  │  ├─ page.tsx                # Danh sách bài viết
-│  │  │  └─ [slug]/page.tsx         # Chi tiết bài viết
-│  │  └─ lien-he/page.tsx           # Liên hệ + form + bản đồ
+│  ├─ layout.tsx                    # font, theme server, metadata, loader
+│  ├─ globals.css                   # biến màu + CSS đặc thù (Tết, loader, thẻ…)
+│  ├─ not-found.tsx
+│  ├─ page.tsx                      # Trang chủ (một trang cuộn)
+│  ├─ tin-tuc/
+│  │  ├─ page.tsx                   # Danh sách bài
+│  │  └─ [slug]/page.tsx            # Chi tiết bài
+│  ├─ lien-he/page.tsx              # Liên hệ + form + bản đồ
+│  ├─ dang-ky/page.tsx              # Đăng ký thành viên
+│  ├─ dang-nhap/page.tsx            # Đăng nhập (dùng chung admin + feed)
+│  ├─ tao-the/page.tsx              # Tạo thẻ nhân viên
+│  ├─ gui-the/page.tsx              # Gửi đơn tạo thẻ
+│  ├─ feed/                         # Mạng xã hội nội bộ
+│  │  ├─ layout.tsx  page.tsx       # Bảng tin
+│  │  ├─ ho-so/  thanh-vien/        # Hồ sơ, danh bạ
+│  │  ├─ nhiem-vu/  du-an/          # Nhiệm vụ, dự án
+│  │  ├─ hoat-dong/                 # Hoạt động
+│  │  ├─ tai-lieu/  tin-noi-bo/     # Tài liệu, tin nội bộ
+│  │  ├─ thong-bao/  xep-hang/      # Thông báo, xếp hạng
+│  │  ├─ huy-chuong/                # Huy chương
+│  │  ├─ the/                       # Thẻ của tôi
+│  │  └─ viec-cua-toi/              # Việc của tôi
 │  ├─ admin/
-│  │  ├─ login/page.tsx             # Đăng nhập
-│  │  ├─ (protected)/
-│  │  │  ├─ layout.tsx              # Sidebar, kiểm tra vai trò
-│  │  │  ├─ page.tsx                # Dashboard
-│  │  │  ├─ bai-viet/                # Bài viết (admin, editor)
-│  │  │  ├─ bai-viet/[id]/page.tsx
-│  │  │  ├─ dich-vu/                 # Dịch vụ
-│  │  │  ├─ doi-tac/                 # Đối tác
-│  │  │  ├─ doi-ngu/                 # Đội ngũ
-│  │  │  ├─ noi-dung/                # Nội dung tĩnh (hero, tầm nhìn…)
-│  │  │  ├─ giao-dien/               # Chọn màu
-│  │  │  ├─ anh/                     # Quản lý ảnh (Storage)
-│  │  │  ├─ cau-hoi/                 # Form liên hệ
-│  │  │  ├─ newsletter/              # Đăng ký nhận tin
-│  │  │  └─ tai-khoan/               # Tài khoản & vai trò (admin)
-│  │  └─ layout.tsx
+│  │  ├─ layout.tsx  actions.ts
+│  │  ├─ login/                     # Chuyển hướng về /dang-nhap
+│  │  └─ (protected)/               # 56 trang sau đăng nhập
 │  └─ api/
-│     ├─ contact/route.ts            # POST form liên hệ
-│     ├─ newsletter/route.ts         # POST đăng ký nhận tin
-│     └─ theme/route.ts              # GET theme public (fallback)
+│     ├─ contact/route.ts           # POST form liên hệ
+│     ├─ newsletter/route.ts        # POST đăng ký nhận tin
+│     ├─ search/route.ts            # GET tìm bài (command palette)
+│     ├─ og/route.tsx               # GET ảnh OG động (next/og)
+│     ├─ card-requests/route.ts     # POST gửi đơn tạo thẻ
+│     └─ admin/newsletter-csv/route.ts  # GET xuất CSV (admin, collaborator)
 ├─ components/
-│  ├─ site/                          # Header, Hero, Section, Footer, Form…
-│  ├─ admin/                         # Bảng dữ liệu, form, editor…
-│  └─ ui/                            # Button, Input, Modal, Card…
+│  ├─ site/                         # Header, Hero, HeroSlider, Footer, Form,
+│  │                                # TetLoader, TetDecorations, TetMascotBadge,
+│  │                                # BrandIcons, GlobalLoader, FloatingContact,
+│  │                                # SearchModal, ThemeSwitcher, NewsletterForm…
+│  ├─ admin/                        # ThemeEditor, LoaderSettings, BrandSettings,
+│  │                                # RichTextEditor, CardCanvas, ImageCropper,
+│  │                                # collab/, partners/, positions/, account-requests/…
+│  ├─ feed/                         # Thành phần bảng tin nội bộ
+│  ├─ card/                         # Mẫu trang trí thẻ
+│  ├─ public/                       # Tạo thẻ công khai, Turnstile
+│  └─ shared/                       # FlashToast, ToastConfigSync
 ├─ lib/
-│  ├─ supabase/
-│  │  ├─ client.ts                   # client cho trình duyệt
-│  │  ├─ server.ts                   # server component / route handler
-│  │  └─ middleware.ts               # refresh session
-│  ├─ auth.ts                        # requireRole(), getUser()
-│  ├─ theme.ts                       # đọc/ghép theme
-│  ├─ drive-link.ts                  # chuẩn hoá link ảnh
-│  ├─ posts.ts                       # truy vấn bài viết
-│  ├─ settings.ts                    # đọc site_settings
-│  └─ sheets.ts                      # gửi Apps Script
+│  ├─ supabase/                     # client.ts, server.ts, admin.ts, update-session.ts
+│  ├─ admin/                        # nav.ts (menu), data.ts, actions…
+│  ├─ feed/                         # Truy vấn nội bộ
+│  ├─ card/                         # config, model, render, request-utils…
+│  ├─ auth.ts                       # getSessionUser(), requireRole()
+│  ├─ content.ts                    # Truy vấn nội dung + dữ liệu mặc định
+│  ├─ settings.ts                   # Đọc site_settings (cache 60s)
+│  ├─ theme.ts                      # Hệ màu động, THEME_PRESETS, CLASSIC_THEME
+│  ├─ tet.ts                        # Bật/tắt không khí Tết (localStorage)
+│  ├─ loader.ts                     # Cấu hình màn hình chờ (classic | tet)
+│  ├─ brand.ts  site.ts  header.ts  # Logo, tên tổ chức, header
+│  ├─ turnstile.ts  rate-limit.ts   # Chống spam
+│  ├─ sheets.ts                     # Gửi Apps Script
+│  ├─ drive-link.ts                 # Chuẩn hoá link ảnh ngoài
+│  ├─ sanitize.ts  og.ts  slug.ts   # Làm sạch HTML, OG, slug
+│  ├─ collab.ts                     # canManageCollab(), nhãn trạng thái nhiệm vụ
+│  ├─ internal-news.ts  account.ts  # Tin nội bộ, tài khoản
+│  ├─ avatar.ts  env.ts  types.ts   # Avatar, biến môi trường, kiểu dùng chung
+│  └─ …                             # format, swal, toast, loading, header…
 ├─ supabase/
-│  ├─ migrations/                    # file SQL
-│  └─ seed.ts                        # nạp nội dung từ Word
-├─ assets/                           # ảnh cố định đã nén
-├─ public/                           # favicon, sitemap tĩnh
-├─ docs/                             # tài liệu này
-├─ middleware.ts                     # bảo vệ /admin
+│  ├─ migrations/                   # 29 file SQL
+│  └─ seed.sql
+├─ public/
+│  ├─ boot/theme-boot.js            # Áp theme trước hydrate (chống nháy màu)
+│  ├─ images/brand/                 # Logo fallback
+│  ├─ images/partners/              # Logo đối tác
+│  └─ images/tet-2027/              # Bộ tài nguyên Tết (linh vật, hoa lá, logo Tết)
+├─ assets/fonts/                    # Font cho ảnh OG
+├─ docs/                            # Tài liệu này
+├─ proxy.ts                         # Next.js 16 — thay middleware.ts
 ├─ next.config.ts
-├─ tailwind.config.ts
-└─ .env.local                        # KHÔNG commit
+└─ .env.local                       # KHÔNG commit
 ```
 
 ## 3.4. Luồng dữ liệu chính
@@ -104,45 +143,65 @@ web/
 ### A. Khách đọc trang
 
 ```
-Request → middleware (bỏ qua /admin) → layout đọc site_settings.theme
-        → trả HTML với CSS variables → component đọc dữ liệu đã nén (cache)
+Request → proxy.ts (updateSession: refresh phiên, bảo vệ /admin, /feed)
+        → layout đọc site_settings (cache 60s) + theme
+        → trả HTML với CSS variables
+        → theme-boot.js áp màu cá nhân (localStorage) trước khi hydrate
 ```
 
 ### B. Khách gửi form liên hệ
 
 ```
 Form submit
-  → POST /api/contact        (kiểm tra CSRF, chống spam bằng honeypot + rate limit)
-  → INSERT contact_messages   (Supabase, bản chính)
-  → fetch Apps Script Web App (bản sao sang Google Sheets, retry 1 lần)
+  → POST /api/contact   (honeypot + rate limit 3 lần/10 phút/IP + validate)
+  → INSERT contact_messages   (Supabase — bản chính)
+  → sendContactToSheet()      (Apps Script — bản sao, lỗi không chặn)
   → trả { ok: true }
   → giao diện hiện "Đã gửi, chúng tôi sẽ liên hệ lại"
 ```
 
-### C. Admin sửa màu giao diện
+### C. Khách gửi đơn tạo thẻ
 
 ```
-Đăng nhập → /admin/giao-dien → chọn màu
-  → UPDATE site_settings (key = 'theme')
-  → áp dụng lại ngay trong trang admin (thử màu)
-  → Lưu → khách reload trang nhận màu mới từ server
+/tao-the → xem trước → /gui-the
+  → POST /api/card-requests  (Turnstile + rate limit + validate)
+  → upload avatar (nếu có) vào Storage
+  → INSERT card_requests (status chờ duyệt)
+  → admin duyệt ở /admin/the-nhan-vien/in
 ```
 
-### D. Admin đăng bài
+### D. Admin sửa giao diện
 
 ```
-/admin/bai-viet → Soạn tiêu đề, ảnh bìa (dán link), nội dung markdown
-  → Lưu nháp (status = draft)
-  → "Xuất bản" → status = published, published_at = now
-  → Trang /tin-tuc/[slug] hiển thị
+/dang-nhap → /admin/giao-dien → chọn màu / logo / loader / tên tổ chức
+  → server action UPDATE site_settings (key = 'theme' | 'brand' | 'loader' | 'site')
+  → revalidatePath
+  → khách reload nhận màu mới từ server
+```
+
+### E. Admin đăng bài
+
+```
+/admin/bai-viet → soạn tiêu đề, ảnh bìa, nội dung (TipTap hoặc markdown)
+  → Lưu nháp (status = draft) → Xuất bản (status = published, published_at = now)
+  → /tin-tuc/[slug] hiển thị; bài nổi bật hiện ở trang chủ
+```
+
+### F. Thành viên dùng `/feed`
+
+```
+/dang-nhap → proxy kiểm tra phiên → /feed
+  → layout đọc hồ sơ (profiles + positions), kiểm tra is_active
+  → bảng tin member_posts, thích, bình luận
+  → nhiệm vụ (tasks + task_updates), dự án, hoạt động, tài liệu, thông báo
 ```
 
 ## 3.5. Nguyên tắc thiết kế
 
-1. **Server trước, client sau** — dữ liệu tĩnh đọc server component để nhẹ JS.
-2. **Không bao giờ tin client** — mọi ghi dữ liệu qua API route có kiểm tra phiên và vai trò.
-3. **RLS là lớp bảo vệ cuối** — ngay cả khi quên kiểm tra trong code, database chặn.
-4. **Không commit bí mật** — `.env.local` nằm trong `.gitignore`.
-5. **Ảnh luôn qua `next/image`** — không chèn thẻ `<img>` thô.
-6. **Tách nội dung khỏi giao diện** — mọi chữ hiển thị trên trang lấy từ database,
-   admin sửa được mà không sửa code.
+1. **Server trước, client sau** — đọc dữ liệu trong server component.
+2. **Không tin client** — mọi ghi dữ liệu qua server action / API có `requireRole()`.
+3. **RLS là lớp bảo vệ cuối** — database chặn kể cả khi code quên kiểm tra.
+4. **Không commit bí mật** — `.env.local` trong `.gitignore`.
+5. **Ảnh qua `next/image`** — `remotePatterns` khai báo trong `next.config.ts`.
+6. **Nội dung tách khỏi giao diện** — chữ hiển thị lấy từ `site_settings`/bảng dữ liệu.
+7. **Tên tổ chức không hard-code** — luôn qua `normalizeSite()` / `DEFAULT_SITE_NAME`.

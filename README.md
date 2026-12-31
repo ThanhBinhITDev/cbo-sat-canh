@@ -1,87 +1,99 @@
-# Website CLB THANH NIÊN SÁT CÁNH
+# Website CBO Sát Cánh
 
-Website chính thức của **Câu lạc bộ Thanh Niên Trẻ Sát Cánh Cộng Đồng** — giới thiệu tổ chức,
-dịch vụ, hoạt động và tiếp nhận thông tin từ cộng đồng.
+Website + **CMS** và **không gian làm việc nội bộ (feed)** của
+**Tổ chức dựa vào cộng đồng CBO Sát Cánh** (trước đây: Câu lạc bộ Thanh Niên Trẻ Sát Cánh Cộng Đồng).
 
-- Tên viết tắt: **CLB Thanh Niên Sát Cánh** · Tên giao dịch: **Sát Cánh Community Youth Club**
 - Thành lập: 04/12/2022
 - Lĩnh vực: y tế cộng đồng & thiện nguyện xã hội (chăm sóc sức khỏe, phòng chống HIV/AIDS)
-- Fanpage: **CLB THANH NIÊN SÁT CÁNH** · Hotline: **0967.206.095 – 0396.433.095**
+- Fanpage: **CBO SÁT CÁNH** (`https://www.facebook.com/satcanhkg68`) · Hotline: **0967.206.095 – 0396.433.095**
 - Email: **satcanhkg68@gmail.com**
+- Website: `https://satcanh.angiang.vn`
 
-> Toàn bộ giao diện và nội dung bằng **tiếng Việt**.
+> Toàn bộ giao diện và nội dung bằng **tiếng Việt**. Tên tổ chức là **dữ liệu do admin chỉnh**
+> (`site_settings.site`), không hard-code trong component.
 
 ---
 
 ## Giới thiệu
 
-Đây là một website + **CMS (hệ quản trị nội dung)** chạy hoàn toàn trên web. Quản trị viên
-có thể tự sửa mọi thứ — bài viết, dịch vụ, đối tác, đội ngũ, banner trang chủ, màu giao diện —
-**mà không cần đụng tới mã nguồn**.
+Không chỉ là trang giới thiệu: đây là **nền tảng chạy hoàn toàn trên web** gồm 3 lớp.
 
-**Trang khách:**
+**1. Trang khách (công khai)**
 
-- Trang chủ dạng một trang cuộn (anchor) với banner slider, dịch vụ, đối tác, đội ngũ, bài nổi bật…
-- Trang tin tức + trang chi tiết bài viết (nội dung Markdown).
-- Trang liên hệ: form gửi câu hỏi + bản đồ Google Maps.
-- Form đăng ký nhận tin (newsletter).
+- `/` — Trang chủ một trang cuộn: banner slider, giới thiệu, tầm nhìn – sứ mệnh – giá trị,
+  dịch vụ, tin nổi bật, đối tác, đội ngũ, form liên hệ, bản đồ, CTA.
+- `/tin-tuc`, `/tin-tuc/[slug]` — tin tức & hoạt động (lọc theo danh mục, phân trang).
+- `/lien-he` — form câu hỏi + thông tin liên hệ + bản đồ.
+- `/dang-ky` — đăng ký thành viên (chờ admin duyệt).
+- `/dang-nhap` — đăng nhập bằng **email hoặc username**.
+- `/tao-the`, `/gui-the` — công cụ **tạo thẻ nhân viên / thẻ thành viên** (vẽ trên canvas,
+  xem trước, xuất ảnh/PDF, gửi đơn cho admin duyệt; có Cloudflare Turnstile chống spam).
+- `/admin/...` — CMS quản trị.
+- `/feed` — mạng xã hội nội bộ cho thành viên (xem mục dưới).
 
-**Trang quản trị `/admin`** với 3 vai trò và các màn hình:
+**2. CMS `/admin`** — quản trị viên sửa mọi thứ không cần đụng mã nguồn.
 
-| Màn hình | URL | Nội dung |
-| --- | --- | --- |
-| Dashboard | `/admin` | Thẻ thống kê, câu hỏi mới nhất |
-| Bài viết & Tin tức | `/admin/bai-viet` | Soạn Markdown, ảnh bìa, SEO, nháp/xuất bản |
-| Dịch vụ | `/admin/dich-vu` | Sắp xếp kéo-thả, icon, màu, bật/tắt |
-| Đối tác | `/admin/doi-tac` | Logo theo nhóm, link website |
-| Đội ngũ | `/admin/doi-ngu` | Họ tên, chức danh, ảnh, tiểu sử |
-| Nội dung tĩnh | `/admin/noi-dung` | Hero, tầm nhìn, sứ mệnh, giá trị, liên hệ, footer |
-| Banner (Slider) | `/admin/slider` | CRUD slide, crop ảnh 16:7 |
-| Giao diện | `/admin/giao-dien` | Đổi hệ màu, áp dụng cho toàn site |
-| Quản lý ảnh | `/admin/anh` | Upload Storage, chuẩn hoá link ngoài |
-| Câu hỏi liên hệ | `/admin/cau-hoi` | Xem / đánh dấu đã trả lời |
-| Newsletter | `/admin/newsletter` | Danh sách, xuất CSV |
-| Tài khoản & vai trò | `/admin/tai-khoan` | Tạo user, đổi vai trò, khoá |
-| Hồ sơ cá nhân | `/admin/ho-so` | Avatar, tên đăng nhập, mật khẩu |
+**3. Feed nội bộ `/feed`** (chỉ thành viên đăng nhập; khách bị chuyển về `/dang-nhap`)
+
+- Bảng tin công khai trong nội bộ: đăng bài, ảnh, thích, bình luận.
+- Hồ sơ thành viên (avatar, bio, SĐT, Facebook, Zalo, chức vụ, nhóm quyền).
+- Nhiệm vụ: danh sách, nhận việc, nộp báo cáo, duyệt, tính điểm.
+- Dự án và hoạt động: thành viên, lịch, điểm danh, đăng ký tham gia.
+- Tài liệu nội bộ (bucket **private** `internal-docs`).
+- Thông báo, bảng xếp hạng, huy chương, đóng góp, tin nội bộ.
 
 ---
 
-## Công nghệ sử dụng
+## Công nghệ
 
 | Thành phần | Lựa chọn |
 | --- | --- |
 | Framework | **Next.js 16** (App Router, Turbopack, React Compiler) |
 | Ngôn ngữ | **TypeScript** |
-| Giao diện | **Tailwind CSS v4** |
-| Font | **Be Vietnam Pro** (Google Fonts) |
+| Giao diện | **Tailwind CSS v4** + biến CSS động |
+| Font | **Be Vietnam Pro** |
 | Database / Auth / Storage | **Supabase** (PostgreSQL, Supabase Auth, Storage) |
-| Markdown | **react-markdown** + **remark-gfm** |
+| Editor nội dung | **TipTap** (rich text) + **react-markdown** / **remark-gfm** cho bài cũ |
 | Crop ảnh | **react-easy-crop** |
-| Icon | **lucide-react** |
+| Icon | **lucide-react** + icon thương hiệu SVG tự viết (`components/site/BrandIcons.tsx`) |
+| Hộp thoại / toast | **SweetAlert2**, **react-hot-toast** |
+| QR | **qrcode** |
+| Hướng dẫn người dùng | **driver.js** |
+| Chống spam | **Cloudflare Turnstile** + honeypot + rate limit |
+| Làm sạch HTML | **sanitize-html** |
 | Triển khai | **Vercel** |
 | Bản đồ | Google Maps embed (iframe) |
+
+> **Next.js 16:** `middleware` đã đổi tên thành **`proxy`** → `proxy.ts`.
 
 ---
 
 ## Kiến trúc tổng quan
 
 ```
-        Khách truy cập ──►  Vercel (Next.js 16, SSR/ISR)
-                              ├─ /            Trang chủ
-                              ├─ /tin-tuc     Tin tức + chi tiết
-                              ├─ /lien-he     Liên hệ
-                              ├─ /admin       CMS (bảo vệ bởi proxy.ts)
-                              └─ /api/*       API route
+        Khách truy cập ──►  Vercel (Next.js 16, SSR / dynamic)
+        Thành viên    ──►    ├─ /              Trang chủ
+                              ├─ /tin-tuc      Tin tức + chi tiết
+                              ├─ /lien-he      Liên hệ + form + bản đồ
+                              ├─ /dang-ky      Đăng ký thành viên
+                              ├─ /tao-the      Tạo / gửi thẻ
+                              ├─ /feed         Mạng xã hội nội bộ (chỉ thành viên)
+                              ├─ /admin        CMS (bảo vệ bởi proxy.ts)
+                              └─ /api/*        Route handler
                                      │
                 ┌────────────────────┼────────────────────┐
                 ▼                    ▼                    ▼
-          Supabase             Google Sheets         (Storage ảnh)
-       PostgreSQL · Auth      (bản sao form,        bucket site-assets
-       · Storage · RLS         qua Apps Script)
+          Supabase             Google Sheets         (Storage)
+       PostgreSQL · Auth      (bản sao form,      site-assets (public)
+       · Storage · RLS         qua Apps Script)    internal-docs (private)
 ```
 
-**Luồng form liên hệ:** `Form → POST /api/contact → INSERT vào Supabase (bản chính) → đẩy sang
-Google Sheets (bản sao) → trả về thành công`.
+**Luồng form liên hệ:** `Form → POST /api/contact → INSERT contact_messages (Supabase)
+→ đẩy sang Google Sheets (bản sao) → trả thành công`.
+
+**Bảo vệ /admin và /feed:** `proxy.ts` (`updateSession`) refresh phiên và chặn chưa
+đăng nhập → `requireRole()` / `canManageCollab()` ở server action & page → **RLS** ở
+database (3 lớp, không có component `CanAccess`).
 
 ---
 
@@ -90,339 +102,222 @@ Google Sheets (bản sao) → trả về thành công`.
 ```
 web/
 ├─ app/
-│  ├─ layout.tsx                 # Font, theme, metadata
-│  ├─ globals.css                # Biến CSS của hệ màu
-│  ├─ page.tsx                   # Trang chủ (một trang cuộn)
-│  ├─ tin-tuc/                   # Danh sách + chi tiết bài viết
-│  ├─ lien-he/                   # Liên hệ + form + bản đồ
-│  ├─ admin/                     # CMS
-│  │  ├─ login/                  # Đăng nhập
-│  │  └─ (protected)/            # Các màn hình sau đăng nhập
-│  └─ api/                       # contact, newsletter, newsletter-csv
+│  ├─ layout.tsx                  # Font, theme server, metadata, loader
+│  ├─ globals.css                 # Biến màu + CSS đặc thù (loader Tết, hoa lá, thẻ…)
+│  ├─ page.tsx                    # Trang chủ (một trang cuộn)
+│  ├─ tin-tuc/                    # Danh sách + chi tiết bài viết
+│  ├─ lien-he/                    # Liên hệ + form + bản đồ
+│  ├─ dang-ky/ dang-nhap/         # Đăng ký thành viên / đăng nhập
+│  ├─ tao-the/ gui-the/           # Tạo và gửi thẻ nhân viên
+│  ├─ feed/                       # Mạng xã hội nội bộ
+│  │  ├─ page.tsx                 # Bảng tin
+│  │  ├─ ho-so/ thanh-vien/       # Hồ sơ, danh bạ thành viên
+│  │  ├─ nhiem-vu/ du-an/         # Nhiệm vụ, dự án
+│  │  ├─ hoat-dong/               # Hoạt động
+│  │  ├─ tai-lieu/ tin-noi-bo/    # Tài liệu, tin nội bộ
+│  │  ├─ thong-bao/ xep-hang/     # Thông báo, xếp hạng
+│  │  ├─ huy-chuong/ thong-bao/   # Huy chương
+│  │  └─ the/                     # Thẻ của tôi
+│  ├─ admin/
+│  │  ├─ login/                   # Đăng nhập CMS
+│  │  └─ (protected)/             # 56 màn hình sau đăng nhập (xem bảng dưới)
+│  └─ api/                        # contact, newsletter, newsletter-csv, search,
+│                                 # og, card-requests
 ├─ components/
-│  ├─ site/                      # Header, Hero, HeroSlider, Footer, Form…
-│  └─ admin/                     # Editor, form, bảng, ImageCropper, ui.tsx…
+│  ├─ site/                       # Header, Hero, HeroSlider, Footer, Form,
+│  │                              # TetLoader, TetDecorations, TetMascotBadge,
+│  │                              # BrandIcons, GlobalLoader, FloatingContact…
+│  ├─ admin/                      # ThemeEditor, LoaderSettings, BrandSettings,
+│  │                              # RichTextEditor, CardCanvas, ImageCropper,
+│  │                              # collab/, partners/, positions/…
+│  ├─ feed/                       # FeedShell, FeedComposer, FeedPostCard…
+│  ├─ card/                       # MotifSwatch (ô mẫu trang trí thẻ)
+│  ├─ public/                     # PublicCardBuilder, CardBackCanvas, TurnstileWidget…
+│  └─ shared/                     # FlashToast, ToastConfigSync
 ├─ lib/
-│  ├─ supabase/                  # client, server, admin, update-session
-│  ├─ auth.ts                    # requireRole(), getUser()
-│  ├─ content.ts                 # Truy vấn nội dung + dữ liệu mặc định
-│  ├─ settings.ts                # Đọc site_settings (theme, hero, footer…)
-│  ├─ theme.ts                   # Ghép hệ màu động
-│  ├─ sheets.ts                  # Gửi Apps Script
-│  └─ drive-link.ts              # Chuẩn hoá link ảnh ngoài
+│  ├─ supabase/                   # client, server, admin, update-session
+│  ├─ admin/                      # nav.ts (menu), actions.ts…
+│  ├─ feed/                       # truy vấn nội bộ
+│  ├─ card/                       # màu thẻ, trang trí nền, in thẻ
+│  ├─ auth.ts                     # getUser(), requireRole()
+│  ├─ content.ts                  # Truy vấn nội dung + dữ liệu mặc định
+│  ├─ settings.ts                 # Đọc site_settings (cache 60s)
+│  ├─ theme.ts                    # Hệ màu động, THEME_PRESETS, CLASSIC_THEME
+│  ├─ tet.ts                      # Bật/tắt không khí Tết (localStorage)
+│  ├─ loader.ts                   # Cấu hình màn hình chờ (classic | tet)
+│  ├─ brand.ts site.ts header.ts  # Logo, tên tổ chức, header
+│  ├─ turnstile.ts rate-limit.ts  # Chống spam
+│  ├─ sheets.ts                   # Gửi Apps Script
+│  ├─ drive-link.ts               # Chuẩn hoá link ảnh ngoài
+│  ├─ sanitize.ts og.ts slug.ts   # Làm sạch HTML, ảnh OG, slug
+│  └─ avatar.ts env.ts types.ts
 ├─ supabase/
-│  ├─ migrations/                # File SQL (đánh số theo thời gian)
-│  └─ seed.sql                   # Dữ liệu khởi tạo
-├─ public/                       # favicon, ảnh tĩnh (brand, partners)
-├─ docs/                         # Tài liệu dự án đầy đủ (tiếng Việt)
-├─ proxy.ts                      # Thay middleware: refresh session + bảo vệ /admin
-└─ next.config.ts
+│  ├─ migrations/                 # 29 file SQL (đánh số theo thời gian)
+│  └─ seed.sql                    # Dữ liệu khởi tạo
+├─ public/
+│  ├─ images/brand/               # Logo fallback
+│  ├─ images/tet-2027/            # Bộ tài nguyên Tết (linh vật, hoa lá, logo Tết)
+│  └─ boot/theme-boot.js          # Áp theme trước khi hydrate (chống nháy màu)
+├─ docs/                          # Tài liệu dự án (tiếng Việt)
+├─ proxy.ts                       # Refresh session + bảo vệ /admin, /feed
+├─ next.config.ts
+└─ .env.local                     # KHÔNG commit
 ```
 
-> **Lưu ý Next.js 16:** `middleware` đã được đổi tên thành **`proxy`** — xem `proxy.ts`.
+---
+
+## CMS `/admin`
+
+Menu theo nhóm (định nghĩa trong `lib/admin/nav.ts`), mỗi mục có danh sách vai trò được thấy.
+
+| Nhóm | Mục | URL | Vai trò |
+| --- | --- | --- | --- |
+| Tổng quan | Dashboard | `/admin` | admin, editor, collaborator |
+| Nhân sự | Chức vụ & nhóm quyền | `/admin/chuc-vu` | admin |
+| | Quản lý thẻ nhân viên | `/admin/the-nhan-vien` | admin |
+| | In thẻ & duyệt đơn | `/admin/the-nhan-vien/in` | admin |
+| | Duyệt đăng ký | `/admin/dang-ky` | admin |
+| Nội dung | Bài viết & Tin tức | `/admin/bai-viet` | admin, editor |
+| | Nội dung tĩnh | `/admin/noi-dung` | admin |
+| | Quản lý ảnh | `/admin/anh` | admin, editor |
+| Trang chủ & hiển thị | Slider trang chủ | `/admin/slider` | admin |
+| | Giao diện (màu, logo, loader, tên tổ chức) | `/admin/giao-dien` | admin |
+| Dịch vụ & đối tác | Dịch vụ | `/admin/dich-vu` | admin |
+| | Đội ngũ | `/admin/doi-ngu` | admin |
+| | Đối tác | `/admin/doi-tac` | admin |
+| Cộng tác | Quản lý nhiệm vụ | `/admin/nhiem-vu` | admin, editor (quản lý) |
+| Thành tích | Ghi nhận đóng góp | `/admin/dong-gop` | admin, editor, collaborator (quản lý) |
+| | Quản lý huy chương | `/admin/huy-chuong` | admin |
+| Dự án | Quản lý dự án | `/admin/du-an` | admin, editor (quản lý) |
+| Hoạt động | Quản lý hoạt động | `/admin/hoat-dong` | admin, editor (quản lý) |
+| Tài liệu nội bộ | Quản lý tài liệu | `/admin/tai-lieu` | admin, editor |
+| Thông báo | Quản lý thông báo | `/admin/thong-bao` | admin, editor |
+| Báo cáo | Báo cáo cộng tác | `/admin/bao-cao` | admin (quản lý) |
+| Liên hệ | Câu hỏi liên hệ | `/admin/cau-hoi` | admin, editor, collaborator |
+| | Đăng ký nhận tin | `/admin/newsletter` | admin, collaborator |
+| Hệ thống | Tài khoản | `/admin/tai-khoan` | admin |
+| | Lưu trữ | `/admin/luu-tru` | admin |
+
+Ngoài menu: `/admin/ho-so` (hồ sơ cá nhân), `/admin/trang-ca-nhan`, `/admin/viec-cua-toi`
+(việc của tôi), `/admin/xep-hang`, `/admin/tin-noi-bo`, `/admin/the-nhan-vien/nhom-the`
+(nhóm thẻ), `/admin/doi-tac/hang-loat` (sửa hàng loạt).
+
+**Các cài đặt quan trọng trong `/admin/giao-dien`:**
+
+- **Hệ màu**: chọn bộ màu có sẵn hoặc tự nhập, áp dụng toàn site.
+- **Thương hiệu**: logo ngang, logo vuông, favicon sáng/tối (upload + crop, lưu Storage
+  `site-assets/brand/`), tên tổ chức (thay mọi chỗ hiển thị).
+- **Màn hình chờ (loader)**: bật/tắt, chọn `classic` (ảnh/GIF) hoặc `tet` (linh vật + logo
+  dự án), thời gian tối thiểu, dòng chữ, hiển thị 1 lần/phiên.
 
 ---
 
 ## Cơ sở dữ liệu
 
-Toàn bộ dữ liệu nằm trong **Supabase (PostgreSQL)**, bảo vệ bằng **RLS**. Ảnh lưu ở Storage
-bucket **`site-assets`**. Định nghĩa schema nằm trong [`supabase/migrations/`](./supabase/migrations).
+Supabase PostgreSQL, bảo vệ bằng **RLS**. Bucket Storage: **`site-assets`** (public) và
+**`internal-docs`** (private). Ảnh thương hiệu ở `site-assets/brand/`, avatar ở
+`site-assets/avatars/<user-id>/`.
 
-### Sơ đồ quan hệ (ERD)
+### Nhóm bảng chính (theo migration)
 
-```mermaid
-erDiagram
-    auth_users ||--|| profiles : "1:1 (trigger)"
-    profiles ||--o{ posts : "author_id"
-    profiles ||--o{ media : "uploaded_by"
-    profiles ||--o{ site_settings : "updated_by"
-    profiles ||--o{ contact_messages : "handled_by"
-    profiles ||--o{ audit_log : "actor_id"
-    partner_groups ||--o{ partners : "group (mềm)"
+| Nhóm | Bảng | Mô tả |
+| --- | --- | --- |
+| Hệ thống | `profiles`, `audit_log` | Hồ sơ 1:1 với `auth.users`; nhật ký thao tác |
+| Nội dung | `posts`, `services`, `partner_groups`, `partners`, `team_members`, `hero_slides`, `media`, `site_settings` | Bài viết, dịch vụ, đối tác, đội ngũ, slider, ảnh, cấu hình site |
+| Liên hệ | `contact_messages`, `newsletters` | Câu hỏi từ form; đăng ký nhận tin |
+| Nhân sự | `positions`, `position_groups`, `account_requests`, `member_cards`, `card_themes`, `card_requests` | Chức vụ & nhóm quyền, đơn đăng ký, thẻ nhân viên, mẫu thẻ, đơn tạo thẻ |
+| Cộng tác | `task_categories`, `tasks`, `task_assignees`, `task_updates`, `task_attachments` | Nhiệm vụ, người nhận việc, báo cáo tiến độ, tệp đính kèm |
+| | `projects`, `project_members`, `events`, `event_attendees`, `event_registrations` | Dự án, thành viên, hoạt động, điểm danh, đăng ký |
+| | `contribution_ledger`, `medals`, `profile_medals` | Ghi nhận đóng góp, huy chương |
+| Mạng xã hội | `member_posts`, `member_post_likes`, `member_post_comments`, `notifications` | Bảng tin nội bộ, tương tác, thông báo |
 
-    profiles {
-        uuid id PK
-        text full_name
-        text email UK
-        text username UK
-        text role
-        bool is_active
-    }
-    posts {
-        uuid id PK
-        text slug UK
-        text title
-        text category
-        text status
-        uuid author_id FK
-        bool is_featured
-    }
-    services {
-        uuid id PK
-        text title
-        text slug UK
-        text icon
-        int sort_order
-        bool is_active
-    }
-    partner_groups {
-        text key PK
-        text label
-        text title
-        int sort_order
-        bool is_active
-    }
-    partners {
-        uuid id PK
-        text name
-        text group FK
-        text logo_url
-        int sort_order
-        bool is_active
-    }
-    team_members {
-        uuid id PK
-        text full_name
-        text position
-        int sort_order
-        bool is_active
-    }
-    site_settings {
-        text key PK
-        jsonb value
-        uuid updated_by FK
-    }
-    media {
-        uuid id PK
-        text kind
-        text storage_path
-        text public_url
-        uuid uploaded_by FK
-    }
-    contact_messages {
-        uuid id PK
-        text name
-        text phone
-        text status
-        uuid handled_by FK
-    }
-    newsletters {
-        uuid id PK
-        text email UK
-        text source
-        bool is_active
-    }
-    audit_log {
-        uuid id PK
-        uuid actor_id FK
-        text action
-        text table_name
-    }
-    hero_slides {
-        uuid id PK
-        text image_url
-        int sort_order
-        bool is_active
-    }
+Chi tiết cột/xem chi tiết trong [`docs/04-co-so-du-lieu.md`](./docs/04-co-so-du-lieu.md).
+
+### `site_settings` (key / jsonb)
+
+| Khoá | Nội dung |
+| --- | --- |
+| `theme` | Hệ màu toàn site |
+| `site` | Tên tổ chức |
+| `brand` | `logoWide`, `logoSquare`, `faviconLight`, `faviconDark` |
+| `header` | Thông tin header (địa chỉ…) |
+| `hero`, `about`, `vision`, `mission`, `values` | Nội dung trang chủ |
+| `contact`, `map`, `footer`, `seo` | Liên hệ, bản đồ, footer, SEO |
+| `loader` | Màn hình chờ: `variant`, `enabled`, `imageUrl`, `background`, `minDurationMs`, `oncePerSession`, `showText`, `text` |
+
+Truy vấn nội dung có **cache 60 giây** (`lib/settings.ts`).
+
+### Hàm & view
+
+| Đối tượng | Mô tả |
+| --- | --- |
+| `app_role()`, `is_admin()`, `is_editor()`, `is_staff()` | Kiểm tra vai trò hiện tại |
+| `can_manage_tasks()` | Người được quản lý cộng tác |
+| `handle_new_user()` | Tạo `profiles` khi có user mới (`is_active = false`) |
+| `resolve_login_identifier()` | Cho đăng nhập bằng username |
+| `set_updated_at()` | Tự cập nhật `updated_at` |
+| `task_action(...)` | Nhận việc / nộp / duyệt nhiệm vụ, cộng điểm (xem migration) |
+| `admin_usage_stats()`, `quota_status()` | Thống kê dung lượng, hạn mức |
+| `v_unread_messages` | Số câu hỏi chưa trả lời |
+
+### Danh sách migration (29 file)
+
+```
+20261006000001_init.sql
+20261006010000_username-login.sql
+20261008000000_partner_groups.sql
+20261008010000_admin_usage_stats.sql
+20261008030000_quota_status.sql
+20261009000000_avatar_storage_policies.sql
+20261010000000_hero_slides.sql
+20261015042823_add_content_html_to_posts.sql
+20261015043641_public_authors_view.sql
+20261017172841_collab_foundation.sql
+20261017172937_collab_helper_grants.sql
+20261018000000_collab_storage_policies.sql
+20261018010000_collab_points_medals.sql
+20261019000000_collab_projects_events.sql
+20261019100000_internal_docs_bucket_policies.sql
+20261024000000_member_cards.sql
+20261024120000_positions_and_card_sizes.sql
+20261024180000_signup_profile_internal_news.sql
+20261025120000_drop_public_positions_view.sql
+20261025130000_signup_own_password.sql
+20261025140000_signup_insert_service_role.sql
+20261026000000_social_network.sql
+20261026002000_card_themes.sql
+20261130000000_card_requests.sql
+20261130010000_card_requests_client_key.sql
+20261130020000_card_requests_card_size.sql
+20261201000000_card_motif.sql
+20261202000000_card_motif_more.sql
+20261203000000_partner_sort_order_unique.sql
 ```
 
-> `auth.users` do Supabase Auth quản lý; `profiles` là bản hồ sơ 1:1 mở rộng.
-> `storage.objects` (bucket `site-assets`) lưu tệp ảnh, liên kết mềm với `media.public_url`.
-> `partners.group` trỏ mềm tới `partner_groups.key` (không ràng buộc khóa ngoại cứng).
+---
 
-### Từ điển dữ liệu
+## Giao diện Tết Đinh Mùi 2027
 
-**`profiles`** — hồ sơ nhân sự (1:1 với `auth.users`)
+Bộ giao diện Tết được nhúng trong code và bật mặc định (`THEME_VERSION = 2`):
 
-| Cột | Kiểu | Ghi chú |
-| --- | --- | --- |
-| `id` | uuid | PK, trỏ `auth.users.id` (CASCADE) |
-| `full_name` | text | Họ tên |
-| `email` | text | Duy nhất |
-| `username` | text | Duy nhất (không phân biệt hoa/thường), để đăng nhập |
-| `role` | text | `admin` \| `editor` \| `collaborator` (mặc định `collaborator`) |
-| `avatar_url` | text | Ảnh đại diện |
-| `is_active` | bool | Khoá/mở tài khoản (mặc định `true`) |
-| `created_at` / `updated_at` | timestamptz | Tự cập nhật |
+- **Bộ màu Tết** `DEFAULT_THEME`: đỏ `#C8102E`, đỏ đậm `#7A0818`, vàng `#F5B727`,
+  kem `#FFFBF2`, chữ `#3D1C1A`. Bộ màu xanh nhận diện cũ giữ ở `CLASSIC_THEME` —
+  admin chọn lại trong `/admin/giao-dien`.
+- **Trang trí**: hoa mai/đào rơi (`TetDecorations`), linh vật chúc Tết
+  (`TetMascotBadge`), pháo hoa, pattern sóng vàng; tắt/bật theo từng khách
+  (`lib/tet.ts`, `localStorage`).
+- **Loader Tết** (`TetLoader`): nền đỏ nhung – vàng, linh vật 3D xoay vòng, logo dự án
+  bản chữ kem, thanh tiến trình và dòng "Đang tải…". Admin chọn `classic`/`tet` trong
+  `/admin/giao-dien` → Màn hình chờ.
+- **Logo Tết**: 6 biến thể (ngang/vuông/chỉ biểu tượng, bản kem/trong suốt/chữ trắng) tạo
+  trong `/Users/thanhbinh/Documents/CBO SAT CANH/logo-tet/` và lưu trên Storage
+  `site-assets/brand/`; repo chỉ chứa bản dùng trong loader
+  `public/images/tet-2027/logo-tet-ngang-trang.svg`.
+- Sau Tết: đổi bộ màu về `CLASSIC_THEME`, thay logo cũ (hoặc upload trong
+  `/admin/giao-dien` → Thương hiệu), chuyển loader về `classic`.
 
-**`posts`** — bài viết / tin tức
-
-| Cột | Kiểu | Ghi chú |
-| --- | --- | --- |
-| `id` | uuid | PK |
-| `slug` | text | Duy nhất, dùng cho URL |
-| `title` | text | Tiêu đề |
-| `excerpt` | text | Tóm tắt |
-| `content_md` | text | Nội dung Markdown |
-| `cover_url` | text | Ảnh bìa |
-| `category` | text | `tin-tuc` \| `hoat-dong` |
-| `status` | text | `draft` \| `published` |
-| `author_id` | uuid | FK → `profiles.id` (SET NULL) |
-| `is_featured` | bool | Nổi bật ở trang chủ |
-| `meta_title` / `meta_description` | text | SEO |
-| `published_at` | timestamptz | Ngày xuất bản |
-
-**`services`** — dịch vụ
-
-| Cột | Kiểu | Ghi chú |
-| --- | --- | --- |
-| `id` | uuid | PK |
-| `title` | text | Tên dịch vụ |
-| `slug` | text | Duy nhất |
-| `description` | text | Mô tả |
-| `icon` | text | Tên icon (lucide) |
-| `color` | text | Màu thẻ |
-| `sort_order` | int | Thứ tự hiển thị |
-| `is_active` | bool | Bật/tắt |
-
-**`partners`** + **`partner_groups`** — đối tác theo nhóm
-
-| `partner_groups` | Kiểu | Ghi chú |
-| --- | --- | --- |
-| `key` | text | PK (vd `strategic`, `clinic`, `network`) |
-| `label` / `title` / `subtitle` | text | Nhãn hiển thị |
-| `sort_order` / `is_active` | int / bool | Thứ tự, bật/tắt |
-
-| `partners` | Kiểu | Ghi chú |
-| --- | --- | --- |
-| `id` | uuid | PK |
-| `name` | text | Tên đối tác |
-| `group` | text | Trỏ `partner_groups.key` |
-| `logo_url` / `website_url` | text | Logo, website |
-| `sort_order` / `is_active` | int / bool | Thứ tự, bật/tắt |
-
-**`team_members`** — đội ngũ
-
-| Cột | Kiểu | Ghi chú |
-| --- | --- | --- |
-| `id` | uuid | PK |
-| `full_name` / `position` | text | Họ tên, chức danh |
-| `avatar_url` / `bio` | text | Ảnh, tiểu sử |
-| `sort_order` / `is_active` | int / bool | Thứ tự, bật/tắt |
-
-**`site_settings`** — nội dung tĩnh & hệ màu (key/jsonb)
-
-| Cột | Kiểu | Ghi chú |
-| --- | --- | --- |
-| `key` | text | PK: `theme`, `hero`, `about`, `vision`, `mission`, `values`, `contact`, `footer`, `map`, `seo` |
-| `value` | jsonb | Dữ liệu theo khóa |
-| `updated_at` / `updated_by` | timestamptz / uuid | Ai sửa, khi nào |
-
-**`hero_slides`** — banner trang chủ
-
-| Cột | Kiểu | Ghi chú |
-| --- | --- | --- |
-| `id` | uuid | PK |
-| `image_url` | text | Ảnh slide (16:7) |
-| `alt` | text | Mô tả ảnh |
-| `sort_order` / `is_active` | int / bool | Thứ tự, bật/tắt |
-
-**`media`** — thư viện ảnh
-
-| Cột | Kiểu | Ghi chú |
-| --- | --- | --- |
-| `id` | uuid | PK |
-| `kind` | text | `hero` \| `banner` \| `decoration` \| `logo` \| `avatar` \| `other` |
-| `storage_path` / `public_url` | text | Đường dẫn trong bucket, URL công khai |
-| `alt` | text | Mô tả ảnh |
-| `uploaded_by` | uuid | FK → `profiles.id` (SET NULL) |
-
-**`contact_messages`** — câu hỏi từ form liên hệ
-
-| Cột | Kiểu | Ghi chú |
-| --- | --- | --- |
-| `id` | uuid | PK |
-| `name` / `phone` / `email` | text | Người gửi |
-| `service_interest` / `message` | text | Dịch vụ quan tâm, nội dung |
-| `status` | text | `new` \| `replied` \| `archived` |
-| `source` | text | Nguồn gửi |
-| `handled_by` | uuid | FK → `profiles.id` (SET NULL) |
-
-**`newsletters`** — đăng ký nhận tin
-
-| Cột | Kiểu | Ghi chú |
-| --- | --- | --- |
-| `id` | uuid | PK |
-| `email` | text | Duy nhất |
-| `name` | text | Tên (tuỳ chọn) |
-| `source` | text | Nơi đăng ký (mặc định `footer`) |
-| `is_active` | bool | Còn nhận tin hay không |
-
-**`audit_log`** — nhật ký thao tác (giai đoạn 2)
-
-| Cột | Kiểu | Ghi chú |
-| --- | --- | --- |
-| `id` | uuid | PK |
-| `actor_id` | uuid | FK → `profiles.id` (SET NULL) |
-| `action` | text | Hành động |
-| `table_name` / `record_id` / `payload` | text / uuid / jsonb | Đối tượng bị tác động |
-
-### Khóa ngoại
-
-| Bảng | Cột | Trỏ tới | Khi xoá |
-| --- | --- | --- | --- |
-| `profiles` | `id` | `auth.users.id` | CASCADE |
-| `posts` | `author_id` | `profiles.id` | SET NULL |
-| `media` | `uploaded_by` | `profiles.id` | SET NULL |
-| `site_settings` | `updated_by` | `profiles.id` | SET NULL |
-| `contact_messages` | `handled_by` | `profiles.id` | SET NULL |
-| `audit_log` | `actor_id` | `profiles.id` | SET NULL |
-| `partners` | `group` | `partner_groups.key` | (mềm) |
-
-### Bảng phân quyền RLS
-
-Vai trò lấy từ `profiles.role` (qua các hàm `is_admin()`, `is_editor()`, `is_staff()`).
-
-| Bảng | SELECT | INSERT | UPDATE | DELETE |
-| --- | --- | --- | --- | --- |
-| `profiles` | bản thân / admin | admin | bản thân / admin | admin |
-| `posts` | `published` hoặc staff | admin, editor | admin, editor | admin |
-| `services` | `is_active` hoặc admin | admin | admin | admin |
-| `partners` | `is_active` hoặc admin | admin | admin | admin |
-| `partner_groups` | `is_active` hoặc admin | admin | admin | admin |
-| `team_members` | `is_active` hoặc admin | admin | admin | admin |
-| `site_settings` | mọi người | admin | admin | admin |
-| `hero_slides` | `is_active` hoặc admin | admin | admin | admin |
-| `media` | mọi người | admin / editor (ảnh `other` của mình) | như INSERT | admin |
-| `contact_messages` | admin, editor, collaborator | API (service role) | admin, editor | admin |
-| `newsletters` | admin, collaborator | API (service role) | admin | admin |
-| `audit_log` | admin | mọi staff | — | — |
-
-### Hàm & View
-
-| Đối tượng | Loại | Mô tả |
-| --- | --- | --- |
-| `app_role()` | function | Trả về vai trò của user hiện tại |
-| `is_admin()` | function | `role = admin` và đang hoạt động |
-| `is_staff()` | function | admin / editor / collaborator và đang hoạt động |
-| `is_editor()` | function | admin / editor và đang hoạt động |
-| `handle_new_user()` | trigger | Tạo `profiles` khi có user mới (`is_active = false`) |
-| `resolve_login_identifier()` | function | Tra email theo `username` để đăng nhập |
-| `set_updated_at()` | trigger | Tự cập nhật `updated_at` |
-| `admin_usage_stats()` | function | Thống kê dung lượng DB/Storage (admin) |
-| `quota_status()` | function | Trạng thái hạn mức (staff) |
-| `v_unread_messages` | view | Đếm số câu hỏi chưa trả lời |
-
-### Storage (bucket `site-assets`)
-
-| Hạng mục | Quy tắc |
-| --- | --- |
-| Đọc | Công khai (public bucket) |
-| `uploads/<user-id>/` | `editor` / `admin` tải lên |
-| `avatars/` | Mọi vai trò staff tải lên / xoá |
-| Giới hạn | Ảnh ≤ 5MB, định dạng png/jpeg/webp/gif/avif/svg |
-
-### Danh sách migration
-
-| # | File | Nội dung |
-| --- | --- | --- |
-| 1 | `20261006000001_init.sql` | Bảng chính, RLS, Storage |
-| 2 | `20261006010000_username-login.sql` | Cột `username` + `resolve_login_identifier()` |
-| 3 | `20261008000000_partner_groups.sql` | Bảng `partner_groups` |
-| 4 | `20261008010000_admin_usage_stats.sql` | RPC `admin_usage_stats()` |
-| 5 | `20261008030000_quota_status.sql` | RPC `quota_status()` |
-| 6 | `20261009000000_avatar_storage_policies.sql` | Policy thư mục `avatars/` |
-| 7 | `20261010000000_hero_slides.sql` | Bảng `hero_slides` |
+Tài nguyên gốc để tạo lại: `/Users/thanhbinh/Documents/CBO SAT CANH/logo-tet/` và
+`.../tai nguyen ngay tet/`.
 
 ---
 
@@ -430,9 +325,10 @@ Vai trò lấy từ `profiles.role` (qua các hàm `is_admin()`, `is_editor()`, 
 
 ### 1. Yêu cầu
 
-- Node.js **20+**
-- Một project **Supabase** (đã tạo)
-- (Tuỳ chọn) Google Apps Script Web App cho form → Google Sheets
+- Node.js **20+** (khuyến nghị 24 LTS)
+- Một project **Supabase**
+- (Tuỳ chọn) Google Apps Script cho form → Google Sheets
+- (Tuỳ chọn) Cloudflare Turnstile để chống spam form thẻ
 
 ### 2. Cài đặt
 
@@ -442,30 +338,24 @@ npm install
 
 ### 3. Biến môi trường
 
-Sao chép `.env.example` thành `.env.local` rồi điền giá trị:
-
-```bash
-cp .env.example .env.local
-```
+Sao chép `.env.example` → `.env.local` rồi điền:
 
 | Biến | Bắt buộc | Ghi chú |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | ✅ | Project URL (Supabase → Settings → API) |
+| `NEXT_PUBLIC_SUPABASE_URL` | ✅ | Project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅ | `anon` public key (an toàn nhờ RLS) |
-| `SUPABASE_SECRET_KEY` | ✅ | Secret/`service_role` key — **chỉ dùng phía server** |
-| `NEXT_PUBLIC_SITE_URL` | ✅ | URL site (dev: `http://localhost:3000`) |
-| `NEXT_PUBLIC_SITE_NAME` | ❌ | Mặc định `CLB Thanh Niên Sát Cánh` |
+| `SUPABASE_SECRET_KEY` | ✅ | Secret key — **chỉ dùng phía server** |
+| `NEXT_PUBLIC_SITE_URL` | ✅ | Dev `http://localhost:3000`, thật `https://satcanh.angiang.vn` |
+| `NEXT_PUBLIC_SITE_NAME` | ❌ | Mặc định "Tổ chức dựa vào cộng đồng CBO Sát Cánh" |
 | `NEXT_PUBLIC_DEFAULT_HOTLINE` | ❌ | Hotline mặc định |
-| `GOOGLE_SHEETS_WEBHOOK` | ❌ | URL Apps Script (bản sao form) |
+| `GOOGLE_SHEETS_WEBHOOK` | ❌ | URL Apps Script |
 | `GOOGLE_SHEETS_SECRET` | ❌ | Chuỗi bí mật xác thực webhook |
+| `TURNSTILE_SITE_KEY` | ❌ | Site key Turnstile (chống spam thẻ) |
+| `TURNSTILE_SECRET_KEY` | ❌ | Secret key Turnstile |
 
-> `SUPABASE_SECRET_KEY` chỉ chạy ở server, **không bao giờ** lộ ra trình duyệt.
-> `.env.local` đã nằm trong `.gitignore`.
+> `.env.local` nằm trong `.gitignore`. Secret key không bao giờ lộ ra trình duyệt.
 
 ### 4. Cơ sở dữ liệu
-
-Chạy các file trong `supabase/migrations/` (theo thứ tự tên) bằng **SQL Editor** của Supabase
-hoặc Supabase CLI:
 
 ```bash
 npm i -g supabase
@@ -474,7 +364,7 @@ supabase link --project-ref <PROJECT_REF>
 supabase db push
 ```
 
-Sau đó tạo bucket Storage tên **`site-assets`** và bật **Public bucket**.
+Sau đó chắc chắn có 2 bucket: **`site-assets`** (public) và **`internal-docs`** (private).
 
 ### 5. Chạy
 
@@ -482,32 +372,35 @@ Sau đó tạo bucket Storage tên **`site-assets`** và bật **Public bucket**
 npm run dev
 ```
 
-Mở [http://localhost:3000](http://localhost:3000). Trang quản trị: `/admin/login`.
+Mở http://localhost:3000. Trang quản trị: `/admin` (chưa đăng nhập sẽ chuyển về
+`/dang-nhap`).
 
 ---
 
 ## Phân quyền
 
-Ba vai trò, gán trong `/admin/tai-khoan`:
+Ba vai trò gán trong `/admin/tai-khoan`, cộng thêm **nhóm quyền/chức vụ**
+(`position_groups`) có cờ `can_manage_tasks` để mở khóa quản lý cộng tác.
 
 | Vai trò | Quyền |
 | --- | --- |
-| `admin` | Toàn quyền: nội dung, thiết lập, tài khoản |
-| `editor` | Đăng/sửa bài viết, ảnh bài viết |
-| `collaborator` | Chỉ xem câu hỏi liên hệ và newsletter |
+| `admin` | Toàn quyền: nội dung, thiết lập, tài khoản, thẻ, tài liệu |
+| `editor` | Bài viết, ảnh, nội dung tĩnh; cộng tác, dự án, hoạt động, tài liệu, thông báo (theo `can_manage_tasks`) |
+| `collaborator` | Xem câu hỏi, newsletter; dùng `/feed` |
 
-Bảo vệ theo **3 lớp**: component (`CanAccess`) → `proxy.ts` (server) → **RLS** (database).
+Bảo vệ theo **3 lớp**: `proxy.ts` → `requireRole()` / `canManageCollab()` ở server → **RLS**.
+
+Người chưa có tài khoản tự đăng ký ở `/dang-ky`; admin duyệt ở `/admin/dang-ky`.
 
 ---
 
 ## Lệnh npm
 
 ```bash
-npm run dev      # Chạy môi trường phát triển
+npm run dev      # Môi trường phát triển (Turbopack)
 npm run build    # Build production
 npm run start    # Chạy bản đã build
-npm run lint     # Kiểm tra ESLint
-
+npm run lint     # ESLint
 npx tsc --noEmit # Kiểm tra kiểu TypeScript
 ```
 
@@ -515,29 +408,32 @@ npx tsc --noEmit # Kiểm tra kiểu TypeScript
 
 ## Triển khai (Vercel)
 
-1. Vào [vercel.com/new](https://vercel.com/new) → chọn repo GitHub → Framework **Next.js**.
-2. `Settings → Environment Variables` → nhập toàn bộ biến môi trường cho cả
-   `Production`, `Preview`, `Development`.
-3. `Deploy`.
-4. Sau khi deploy, cập nhật `NEXT_PUBLIC_SITE_URL` cho khớp domain thật và thêm domain vào
+1. [vercel.com/new](https://vercel.com/new) → chọn repo GitHub → Framework **Next.js**.
+2. `Settings → Environment Variables`: nhập toàn bộ biến cho Production/Preview/Development.
+3. Deploy.
+4. Cập nhật `NEXT_PUBLIC_SITE_URL` đúng domain và thêm domain vào
    **Supabase → Authentication → URL Configuration**.
 
-Quy trình: `chỉnh mã → lint → typecheck → build → commit → push → Vercel build Preview → merge main`.
+Quy trình: `chỉnh mã → npm run lint → npm run build → commit → push → Vercel Preview → main`.
+(Chưa có script `typecheck` riêng; kiểm kiểu nằm trong `npm run build`.)
 
 ---
 
 ## Bảo mật
 
-- Mọi thao tác ghi đi qua API route có kiểm tra phiên + vai trò; `anon key` không ghi trực tiếp.
+- Mọi thao tác ghi đi qua server action/API có kiểm tra phiên + vai trò; anon key không ghi trực tiếp.
 - **RLS** là lớp bảo vệ cuối ở database.
-- CSRF: kiểm tra `Origin`/`Host` ở mọi POST; chống spam bằng honeypot + rate limit.
-- Markdown không cho HTML thô (chống XSS); ảnh upload chỉ nhận ảnh ≤ 5MB.
+- CSRF: Server Action của Next.js (same-origin); route API admin kiểm phiên bằng
+  `requireRole`; chống spam bằng honeypot + rate limit theo IP + Turnstile (form thẻ).
+- Nội dung rich text đi qua `sanitize-html`; ảnh upload giới hạn 5MB (avatar 10MB,
+  GIF loader 8MB).
+- Bucket `internal-docs` private, chỉ người có quyền quản lý mới đọc được.
 
 ---
 
 ## Tài liệu
 
-Tài liệu dự án đầy đủ nằm trong thư mục [`docs/`](./docs/README.md):
+Tài liệu đầy đủ trong [`docs/`](./docs/README.md):
 
 | # | File | Nội dung |
 | --- | --- | --- |
@@ -545,28 +441,38 @@ Tài liệu dự án đầy đủ nằm trong thư mục [`docs/`](./docs/README
 | 2 | [02-yeu-cau-chi-tiet.md](./docs/02-yeu-cau-chi-tiet.md) | Yêu cầu chi tiết |
 | 3 | [03-kien-truc-he-thong.md](./docs/03-kien-truc-he-thong.md) | Kiến trúc hệ thống |
 | 4 | [04-co-so-du-lieu.md](./docs/04-co-so-du-lieu.md) | Cơ sở dữ liệu |
-| 5 | [05-trang-khach.md](./docs/05-trang-khach.md) | Trang khách |
+| 5 | [05-trang-khach.md](./docs/05-trang-khach.md) | Trang khách & feed |
 | 6 | [06-trang-admin-cms.md](./docs/06-trang-admin-cms.md) | Trang quản trị |
-| 7 | [07-he-mau-giao-dien.md](./docs/07-he-mau-giao-dien.md) | Hệ màu giao diện |
+| 7 | [07-he-mau-giao-dien.md](./docs/07-he-mau-giao-dien.md) | Hệ màu & giao diện Tết |
 | 8 | [08-anh-va-noi-dung.md](./docs/08-anh-va-noi-dung.md) | Ảnh & nội dung |
-| 9 | [09-api-form-va-tin.md](./docs/09-api-form-va-tin.md) | API form & tin tức |
+| 9 | [09-api-form-va-tin.md](./docs/09-api-form-va-tin.md) | API, form & tin tức |
 | 10 | [10-phan-quyen-va-bao-mat.md](./docs/10-phan-quyen-va-bao-mat.md) | Phân quyền & bảo mật |
 | 11 | [11-deploy-va-moi-truong.md](./docs/11-deploy-va-moi-truong.md) | Deploy & môi trường |
-| 12 | [12-kenh-lam-viec-roadmap.md](./docs/12-kenh-lam-viec-roadmap.md) | Roadmap |
+| 12 | [12-kenh-lam-viec-roadmap.md](./docs/12-kenh-lam-viec-roadmap.md) | Roadmap & trạng thái |
+| 13 | [13-danh-sach-can-cung-cap.md](./docs/13-danh-sach-can-cung-cap.md) | Danh sách cần cung cấp |
+
+---
+
+## Lịch sử gần đây
+
+- **Giao diện Tết 2027**: bộ màu đỏ – vàng, hoa lá rơi, linh vật chúc Tết, slider Tết,
+  logo Tết 6 biến thể (commit `95fa5cb`).
+- **Loader Tết**: thêm lựa chọn loader (commit `6885723`), thay chữ trang trí bằng logo
+  dự án và dòng "Đang tải…" (`f0bf2d6`).
+- **Icon Fanpage**: thay ký tự `𝐅` bằng SVG Facebook chuẩn (`e7b92d3`).
+- Thẻ nhân viên (nhiều bộ màu, kiểu nền, in ấn, đơn gửi công khai), chức vụ & nhóm quyền,
+  đối tác sửa hàng loạt, feed nội bộ, nhiệm vụ – dự án – hoạt động – huy chương.
+- Đổi tên tổ chức sang **Tổ chức dựa vào cộng đồng CBO Sát Cánh** (qua admin).
 
 ---
 
 ## Contributors
 
-Xem chi tiết tại [CONTRIBUTORS.md](./CONTRIBUTORS.md).
-
 - **ThanhBinhITDev** — tác giả, thiết kế & phát triển
-- **OpenCode** — trợ lý lập trình AI (CLI)
-- **Claude** (Anthropic)
-- **ChatGPT** (OpenAI)
-- **Gemini** (Google)
-- **GitHub Copilot**
+- Các trợ lý AI đã tham gia: OpenCode, Claude, ChatGPT, Gemini, GitHub Copilot, OpenClaw
+
+Chi tiết: [CONTRIBUTORS.md](./CONTRIBUTORS.md).
 
 ---
 
-<p align="center">Made with ❤️ vì cộng đồng — <strong>CLB THANH NIÊN SÁT CÁNH</strong></p>
+<p align="center">Made with ❤️ vì cộng đồng — <strong>CBO Sát Cánh</strong></p>

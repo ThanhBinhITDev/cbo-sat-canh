@@ -2,114 +2,93 @@
 
 ## 8.1. Phân loại ảnh
 
-| Loại | Ví dụ | Nơi lưu | Cách thêm trong CMS |
+| Loại | Ví dụ | Nơi lưu | Cách thêm |
 |---|---|---|---|
-| Ảnh bìa bài viết | ảnh tiêu đề tin tức | URL ngoài (Google Drive, ImgBB…) | Dán link |
-| Ảnh trong bài | ảnh minh họa markdown | URL ngoài | Dán link |
-| Hero trang chủ | ảnh banner lớn | **Supabase Storage** | Kéo-thả |
-| Ảnh section trang chủ | CTA, đối tác, background | **Supabase Storage** | Kéo-thả |
-| Logo | logo dài, logo không chữ | **Supabase Storage** | Kéo-thả |
-| Ảnh trang trí | cây quạt, hoa văn | **Supabase Storage** | Kéo-thả |
-| Ảnh đội ngũ | chân dung | **Supabase Storage** hoặc URL | Kéo-thả / dán link |
-| Logo đối tác | 10 logo từ Word | **Supabase Storage** (đã nén sẵn) | Chọn trong `/admin/anh` |
-| Avatar admin | ảnh cá nhân | URL | Ô URL |
+| Logo thương hiệu | logo ngang, logo vuông, favicon | Storage `site-assets/brand/` | `/admin/giao-dien` → upload + crop |
+| Ảnh nội dung | bìa bài viết, ảnh trong bài, slider | Storage `site-assets/` + `media` | `/admin/anh` hoặc dán URL |
+| Avatar thành viên | ảnh đại diện | Storage `site-assets/avatars/<user-id>/` | Hồ sơ cá nhân / avatar admin |
+| Ảnh thẻ nhân viên | avatar in trên thẻ | Storage (đơn tạo thẻ) | `/gui-the` |
+| Logo đối tác | 10 logo | `public/images/partners/` hoặc Storage | `/admin/doi-tac` |
+| Tài nguyên Tết | linh vật, hoa lá, logo Tết | `public/images/tet-2027/` | Có sẵn trong repo |
+| Tài liệu nội bộ | PDF, DOCX, tệp đính kèm | Storage **private** `internal-docs` | `/admin/tai-lieu`, nhiệm vụ |
 
-## 8.2. Asset hiện có trên máy
+## 8.2. Giới hạn upload (đúng theo code)
 
-Thư mục `web/`:
-
-| Đường dẫn | Kích thước | Dùng cho |
+| Loại | Giới hạn | Nguồn |
 |---|---|---|
-| `logo /logo dài/logodai.png` | 6753 × 1728 | Logo chính (header, footer) |
-| `logo /logo không có chữ/logokhongcochu.png` | 3456 × 3455 | Favicon, avatar mạng xã hội |
-| `đối tác/*.jpg` (8 file) | 182–2047px | Logo đối tác |
+| Logo / thương hiệu | 5 MB | `lib/brand.ts` — `MAX_BRAND_BYTES` |
+| Ảnh nội dung / bìa bài | 5 MB | `lib/admin/upload-image.ts`, `lib/admin/actions.ts` (`COVER_MAX_BYTES`) |
+| Ảnh trong `/feed` | 5 MB | `lib/feed/actions.ts` |
+| Avatar hồ sơ | 5 MB | `lib/avatar.ts` |
+| Avatar thẻ nhân viên | 10 MB | `lib/card/request-utils.ts` (`MAX_CARD_AVATAR_BYTES`) |
+| Ảnh loader (classic) | 5 MB | `lib/loader.ts` (`MAX_IMAGE_BYTES`) |
+| GIF loader | 8 MB | `lib/loader.ts` (`MAX_GIF_BYTES`) |
 
-Thư mục cha `CBO SAT CANH/`:
+Định dạng chấp nhận cho ảnh: PNG, JPEG, WebP, AVIF (loader thêm GIF).
+`MediaUploader.tsx` kiểm tra 5 MB ngay phía client; server kiểm tra lại.
 
-| Đường dẫn | Kích thước | Dùng cho |
-|---|---|---|
-| `BONHANDIENLOGO.png` | 3508 × 2481 | Ảnh / banner |
-| `POSTER.png` | 4961 × 3508 | Ảnh hoạt động |
-| `final1-01.png` | 4961 × 3508 | Ảnh nền |
-| `final1-02.png` | 3600 × 3600 | Ảnh vuông |
-| `PNG/cayquatcuatbArtboard 5@4x.png` | 6753 × 1728 | Ảnh trang trí dạng banner |
-| `PNG/cayquatcuatbArtboard 11@4x.png` | 3456 × 3455 | Ảnh trang trí vuông |
-| `1x/`, `2x/`, `PDF/` | — | Bản logo màu nền trong suốt (chọn 1–2 bản dùng) |
+## 8.3. Chuẩn hoá link ảnh ngoài
 
-> Ảnh ở đây rất lớn (5000px+). **Bắt buộc nén trước khi đưa lên web.**
+`lib/drive-link.ts`:
 
-## 8.3. Quy tắc đổi tên file
+- `toDirectImageUrl(raw)` — chuyển link Google Drive/ImgBB… sang URL ảnh trực tiếp
+  (ví dụ Drive → `lh3.googleusercontent.com`).
+- `looksLikePrivateDrive(raw)` — cảnh báo khi link Drive chưa mở quyền chia sẻ.
 
-File hiện tại đang là tên tải từ Facebook, rất khó đọc.
-Chuyển về tên không dấu, không khoảng trắng, có số thứ tự:
+`next.config.ts` khai báo `images.remotePatterns` cho: `lh3.googleusercontent.com`,
+`drive.google.com`, `i.imgur.com`, `**.supabase.co`, `images.unsplash.com`,
+`**.vnecdn.net`, `**.fbcdn.net`, `lookaside.fbsbx.com`.
+Ảnh định dạng đầu ra: AVIF, WebP.
 
-```
-1790989938582_80028..._b0354884ebaa4bd42c23c11e421cc0fb.jpg  →  doi-tac-01.jpg
-1790990011789_80028..._dfae3d90478d411e220639249353908f.jpg  →  doi-tac-02.jpg
-...
-1790990759538_80028..._125c8d84c60df5ea62526ae81f1098af.jpg  →  doi-tac-08.jpg
+> Quy tắc: ưu tiên **upload vào Storage** để ảnh ổn định, lâu dài. Link ngoài chỉ dùng
+> khi chưa kịp tải lên; nhớ đặt quyền "ai có đường liên kết cũng xem được".
 
-logo /logo dài/logodai.png               →  logo-cau.png        (còn "logo " có khoảng trắng thừa → đổi)
-logo /logo không có chữ/logokhongcochu.png →  logo-vong-tron.png
-```
+## 8.4. Crop ảnh
 
-Thứ tự file `doi-tac-01..10` phải khớp với phân nhóm ở
-[appendix/nhom-doi-tac.md](./appendix/nhom-doi-tac.md).
+- `components/admin/ImageCropper.tsx` dùng **react-easy-crop**.
+- Dùng cho: logo ngang (tỉ lệ rộng), logo vuông, favicon (1:1), avatar (1:1), ảnh bìa bài.
+- Kết quả crop được xuất ra blob rồi upload lên Storage.
 
-## 8.4. Quy tắc nén
+## 8.5. Asset trong repo
 
-| Loại | Chiều rộng mục tiêu | Định dạng | Chất lượng |
-|---|---|---|---|
-| Hero/banner ngang | 1920px | WebP / AVIF | 80 |
-| Ảnh section | 1280px | WebP | 80 |
-| Ảnh bìa bài | 1200px (4:3) | WebP | 80 |
-| Logo | 512px | PNG (giữ trong suốt) | — |
-| Logo đối tác | 320px | WebP/PNG | 90 |
-| Chân dung | 640px (vuông) | WebP | 80 |
-
-Dụng cụ: script `scripts/optimize-images.mjs` (sharp) — quét `assets/` và nén vào `public/img/`.
-
-## 8.5. Trong Supabase Storage
-
-```
-Bucket: site-assets        (public đọc)
-├─ hero/hero-01.webp
-├─ logo/logo-cau.webp
-├─ logo/logo-vong-tron.png
-├─ decoration/cay-quat-banner.webp
-├─ partners/doi-tac-01.webp ... doi-tac-10.webp
-└─ team/avatar-01.webp
-```
-
-Quyền bucket: `SELECT` cho mọi người, `INSERT/UPDATE/DELETE` chỉ cho người đã đăng nhập
-(đồng thời kiểm tra `role = 'admin'` ở tầng giao diện).
-
-## 8.6. Chuyển link Google Drive
-
-Người dùng dán 1 trong 4 kiểu link:
-
-| Link dán vào | Chuyển thành |
+| Đường dẫn | Nội dung |
 |---|---|
-| `https://drive.google.com/file/d/ID/view?usp=sharing` | `https://lh3.googleusercontent.com/d/ID=w1200` |
-| `https://drive.google.com/open?id=ID` | `https://lh3.googleusercontent.com/d/ID=w1200` |
-| `https://drive.google.com/uc?id=ID` | `https://lh3.googleusercontent.com/d/ID=w1200` |
-| `https://i.imgur.com/xxxx.jpg` | giữ nguyên |
+| `public/images/brand/logo-cau.png` | Logo ngang fallback |
+| `public/images/brand/logo-vong-tron.png` | Logo vuông fallback (favicon, avatar) |
+| `public/images/partners/` | Logo đối tác (10 file) |
+| `public/images/tet-2027/mascots/` | 10 linh vật (SVG chibi + PNG 3D) |
+| `public/images/tet-2027/logo-tet-ngang-trang.svg` | Logo dự án bản chữ kem (dùng trong loader) |
+| `public/images/tet-2027/hoa-mai-vang-5-canh.svg`, `hoa-dao-hong-5-canh.svg`, `long-den-do-2027.svg`, `bao-li-xi-2027.svg`, `goc-khung-hoa-van-tet.svg`, `pattern-song-vang-tet-seamless.svg`, `badge-tet-2027-dinh-mui.svg` | Hoa văn Tết |
+| `public/images/tet-2027/falling-petal.webp`, `falling-flower.webp`, `falling-bud.webp`, `falling-star.webp` | Hoa lá rơi |
+| `public/images/tet-2027/flower-corner-left.webp`, `flower-corner-right.webp`, `bhx_lunar-gift-pattern-desktop.svg`, `bhx_lunar-gift-apricot-branch.svg`, `deco-star.png` | Góc hoa, nền hoạ tiết quà Tết, cành mai, sao trang trí |
+| `public/images/tet-2027/phao-hoa-cau.png`, `phao-hoa-duoi-lua.png`, `phao-hoa-vang-do.svg` | Pháo hoa |
+| `public/images/tet-2027/icon-2027.png` | Icon Tết (công tắc trong ThemeSwitcher) |
 
-Lưu ý quan trọng cho người dùng: file Drive phải đặt
-**"Ai có đường liên kết cũng xem được"**, nếu không ảnh sẽ trắng.
-CMS có cảnh báo khi phát hiện link Drive chưa chuyển được.
+Tổng dung lượng `public/images/tet-2027/` ≈ 568 KB; `brand/` ≈ 88 KB; `partners/` ≈ 308 KB.
 
-## 8.7. alt text
+Thư mục gốc tài nguyên (ngoài repo):
+`/Users/thanhbinh/Documents/CBO SAT CANH/tai nguyen ngay tet/`,
+`/Users/thanhbinh/Documents/CBO SAT CANH/logo-tet/` (6 SVG logo Tết),
+`/Users/thanhbinh/Documents/CBO SAT CANH/logo /`, `.../đối tác/`.
 
-- Mọi ảnh bắt buộc có `alt` khi lưu trong CMS (cảnh báo nếu để trống).
-- Ảnh trang trí thuần → `alt = ""` (để trình đọc màn hình bỏ qua).
-- Logo → `alt = "Logo CLB Thanh Niên Sát Cánh"` / `alt = "Logo <tên đối tác>"`.
+> Không cần nén lại ảnh Tết trong `public/` — đã tối ưu sẵn; chỉ nén khi lấy từ thư mục
+> gốc (kích thước gốc có thể 5000px+).
 
-## 8.8. Tích hợp với `next/image`
+## 8.6. Quy tắc đặt tên
 
-- Khai báo `remotePatterns` cho `lh3.googleusercontent.com`, `i.imgur.com`,
-  `drive.google.com`, `zepcevn.com` (nếu có), và domain Supabase Storage.
-- Hero dùng `priority` + `sizes="100vw"`.
-- Ảnh bài dùng `sizes="(max-width: 768px) 100vw, 66vw"`.
-- Không dùng `next/image` cho ảnh trong markdown render nội bộ (dùng thẻ `<img>`
-  có `loading="lazy"` để tránh lỗi cấu hình).
+- Tên không dấu, không khoảng trắng, dùng gạch ngang: `doi-tac-01.jpg`,
+  `logo-tet-ngang-trang.svg`, `hoa-mai-vang-5-canh.svg`.
+- Ảnh nội dung upload qua CMS giữ tên gốc đã làm sạch, có tiền tố thư mục theo loại.
+- Logo đối tác giữ thứ tự khớp nhóm đối tác (`partner_groups` / `partners.sort_order`).
+
+## 8.7. Tối ưu khi hiển thị
+
+- Ảnh nội dung dùng `next/image` với `sizes` phù hợp; ảnh trang trí Tết có thể dùng `alt`
+  rỗng (trang trí thuần).
+- Ảnh bìa ≤ 300 KB; kích thước khuyến nghị:
+  - Hero/banner ngang: 1920px, WebP/AVIF, chất lượng 80.
+  - Ảnh section: 1280px.
+  - Ảnh bìa bài: 1200px (4:3).
+  - Logo: 512px PNG (giữ trong suốt).
+  - Logo đối tác: 320px WebP/PNG.
+  - Chân dung/avatar: 640px vuông WebP.

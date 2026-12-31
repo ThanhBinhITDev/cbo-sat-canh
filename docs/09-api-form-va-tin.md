@@ -1,121 +1,181 @@
-# 09 — API, FORM LIÊN HỆ VÀ GOOGLE SHEETS
+# 09 — API, FORM VÀ ĐĂNG KÝ NHẬN TIN
 
-## 9.1. Các endpoint
+Mọi Route Handler khai báo `export const runtime = "nodejs"` (trừ `/api/search` sử dụng
+mặc định Node). Không có API công khai nào trả dữ liệu nội bộ; mọi API admin đều kiểm
+phiên.
 
-| Method | Đường dẫn | Vai trò | Việc làm |
+## 9.1. Danh sách API hiện có
+
+| Phương thức | Đường dẫn | Ai gọi | Mục đích |
 |---|---|---|---|
-| `POST` | `/api/contact` | Khách (anon) | Lưu câu hỏi → đẩy Google Sheets |
-| `GET` | `/api/contact` | admin, editor, collaborator | Danh sách câu hỏi (phân trang, lọc) |
-| `PATCH` | `/api/contact/:id` | admin, editor | Đổi trạng thái, ghi người trả lời |
-| `POST` | `/api/newsletter` | Khách (anon) | Đăng ký nhận tin |
-| `GET` | `/api/newsletter` | admin, collaborator | Danh sách |
-| `DELETE` | `/api/newsletter/:id` | admin | Xoá đăng ký |
-| `GET` | `/api/theme` | Mọi người | Lấy theme hiện tại |
-| `POST` | `/api/posts` | admin, editor | Tạo bài |
-| `PATCH` | `/api/posts/:id` | admin, editor | Sửa bài |
-| `DELETE` | `/api/posts/:id` | admin | Xoá bài |
+| `POST` | `/api/contact` | Khách | Gửi câu hỏi từ form liên hệ |
+| `POST` | `/api/newsletter` | Khách | Đăng ký nhận tin |
+| `POST` | `/api/card-requests` | Khách | Gửi đơn tạo thẻ nhân viên |
+| `GET` | `/api/search?q=` | Khách | Tìm bài viết (tối đa 6) |
+| `GET` | `/api/og?title=&description=&category=&site=` | Truy cập công khai / mạng xã hội | Ảnh chia sẻ 1200×630 |
+| `GET` | `/api/admin/newsletter-csv` | `admin`, `collaborator` | Xuất CSV đăng ký nhận tin |
 
-Mọi endpoint ghi dữ liệu bắt buộc kiểm tra `Authorization` phiên Supabase
-và vai trò — không dựa vào mỗi giao diện.
+## 9.2. Rate limit
 
-## 9.2. Form liên hệ — chi tiết
+`lib/rate-limit.ts` — bộ đếm trong bộ nhớ tiến trình, khoá theo IP
+(`x-forwarded-for` đầu tiên, hoặc `x-real-ip`, mặc định `unknown`).
+`cleanupRateLimits()` chạy đầu mỗi request để xoá bucket hết hạn.
 
-### Dữ liệu nhận
+| API | Giới hạn | Cửa sổ |
+|---|---|---|
+| `/api/contact` | 3 lượt | 10 phút |
+| `/api/newsletter` | 5 lượt | 10 phút |
+| `/api/card-requests` | 4 lượt | 10 phút |
 
-```jsonc
+Vượt giới hạn → HTTP `429` kèm thông điệp tiếng Việt nêu số giây cần chờ
+(`retryAfterSec`).
+
+> Ghi chú triển khai: bộ đếm chỉ nằm trong 1 instance Vercel Serverless. Nếu chạy nhiều
+> region/pod, nên chuyển sang Upstash/KV mà không đổi chữ ký hàm.
+
+## 9.3. `POST /api/contact`
+
+Nguồn: `app/api/contact/route.ts`.
+
+**Thân yêu cầu (JSON)**
+
+```json
 {
   "name": "Nguyễn Văn A",
-  "phone": "0912345678",
-  "email": "a@example.com",          // tùy chọn
-  "service_interest": "prep",         // prep | pep | arv | test | other
-  "message": "Tôi muốn tư vấn về PrEP",
-  "website": ""                       // honeypot, phải rỗng
+  "phone": "0901234567",
+  "email": "a@example.com",
+  "service_interest": "hiv",
+  "message": "Nội dung câu hỏi từ 10 đến 2000 ký tự",
+  "website": ""
 }
 ```
 
-### Kiểm tra trước khi ghi
+**Kiểm dữ liệu**
 
-1. `name` 2–100 ký tự; `phone` khớp `^0\d{9,10}$`; `message` 10–2000 ký tự.
-2. Honeypot `website` phải rỗng (bot thường điền ô ẩn).
-3. Rate limit theo IP: tối đa 3 lần / 10 phút.
-4. Chuyển hướng, mã hóa văn bản (không HTML) để tránh chèn script.
+| Trường | Quy tắc | Lỗi trả về |
+|---|---|---|
+| `name` | 2–100 ký tự | `Vui lòng nhập họ và tên hợp lệ.` |
+| `phone` | bỏ khoảng trắng/dấu `.`/`-`/`()`; khớp `^0\d{9,10}$` | `Số điện thoại chưa hợp lệ.` |
+| `email` | rỗng hoặc đúng định dạng | `Email chưa đúng định dạng.` |
+| `service_interest` | phải thuộc `SERVICE_OPTIONS`, sai → `other` | — |
+| `message` | 10–2000 ký tự | `Nội dung câu hỏi cần từ 10 đến 2000 ký tự.` |
+| `website` | honeypot: có giá trị → trả `{ ok: true }` im lặng | — |
 
-### Luồng
+**Xử lý**
 
-```
-validate → INSERT contact_messages → trả Sheets → trả { ok: true }
-                     │                     │
-                     │ không chặn          │ lỗi → log + giữ bản Supabase
-                     ▼                     ▼
-                 (bản chính)          (bản sao)
-```
+1. Làm sạch HTML: bỏ thẻ `<...>`, gộp khoảng trắng.
+2. Ghi `contact_messages` (`source: "website"`) bằng `createAdminClient()`.
+3. Nếu đã ghi thành công → gửi bản sao Google Sheets (`sendContactToSheet`, lỗi không
+   chặn phản hồi).
+4. Trả `{ ok: true, stored: true }`.
 
-> Quy tắc: **Supabase là bản chính.** Sheets chỉ là bản sao để nhân viên tiện theo dõi.
-> Nếu Apps Script lỗi, câu hỏi không bị mất.
+Thiếu service-role → chỉ log cảnh báo, trả `{ ok: true, stored: false }`.
+Lỗi insert → HTTP 400 *"Không gửi được câu hỏi. Vui lòng thử lại hoặc gọi hotline."*
 
-### Phản hồi cho khách
+**Bản sao Google Sheets**
 
-- Thành công → bảng xanh: *"Đã gửi. Chúng tôi sẽ liên hệ với bạn sớm nhất."*
-- Rate limit → *"Bạn gửi quá nhanh. Vui lòng thử lại sau ít phút."*
-- Lỗi khác → *"Có lỗi xảy ra. Vui lòng thử lại hoặc gọi 0967.206.095."*
-  (không lộ chi tiết kỹ thuật)
+- Biến môi trường: `GOOGLE_SHEETS_WEBHOOK` (URL Apps Script Web App),
+  `GOOGLE_SHEETS_SECRET`.
+- `lib/sheets.ts`: `sendContactToSheet()`, `sendNewsletterToSheet()` — gửi không chờ
+  (`void`), lỗi được log, không ảnh hưởng API chính.
 
-## 9.3. Google Apps Script
+## 9.4. `POST /api/newsletter`
 
-Người dùng dán đoạn sau vào **Extensions → Apps Script** của file Google Sheets,
-rồi **Deploy → Web app** và lấy URL `exec`.
+**Thân yêu cầu**
 
-```javascript
-function doPost(e) {
-  const sheet = SpreadsheetApp.getActiveSpreadsheet()
-    .getSheetByName('Form');
-  const b = JSON.parse(e.postData.contents);
-  sheet.appendRow([
-    new Date(),
-    b.name, b.phone, b.email || '', b.service_interest, b.message
-  ]);
-  return ContentService
-    .createTextOutput(JSON.stringify({ ok: true }))
-    .setMimeType(ContentService.MimeType.JSON);
-}
+```json
+{ "email": "a@example.com", "name": "Nguyễn Văn A", "source": "footer", "website": "" }
 ```
 
-Cấu hình Web app:
+- Rate limit 5/10 phút mỗi IP.
+- Honeypot `website` → trả `{ ok: true }` nếu có giá trị.
+- `email` chuẩn hoá chữ thường, ≤ 254 ký tự, đúng định dạng.
+- `name` cắt 100 ký tự, `source` cắt 50 ký tự (mặc định `footer`).
+- Trùng email → trả `{ ok: true, duplicate: true }` (không lỗi, không ghi thêm).
+- Ghi bảng `newsletters (email, name, source)`; gửi bản sao Sheets.
+- Trả `{ ok: true, duplicate: false }`.
 
-- *Execute as*: **Me**
-- *Who has access*: **Anyone**
-- Lấy URL `https://script.google.com/macros/s/<ID>/exec` →
-  đặt vào biến `GOOGLE_SHEETS_WEBHOOK` trong `.env.local`.
+Nguồn form: `NewsletterForm` ở footer, section CTA, trang chủ.
 
-Cột của sheet `Form`: `Thời gian | Họ tên | SĐT | Email | Dịch vụ | Nội dung`.
+## 9.5. `GET /api/search?q=`
 
-Nếu muốn chặn site lạ gọi vào script, kiểm tra header `Origin` hoặc một khoá bí mật
-trong query string (`?k=<GOOGLE_SHEETS_SECRET>`).
+- Nguồn: `app/api/search/route.ts`.
+- `q` cắt 100 ký tự; rỗng → `{ items: [] }`.
+- Gọi `getPosts({ q, limit: 6 })`.
+- Trả `{ items: [{ slug, title, category }] }`.
 
-## 9.4. Newsletter
+Dùng cho `SearchModal` (command palette) trên header.
 
-- Tương tự form: ghi `newsletters` + đẩy 2 cột (`Thời gian`, `Email`)
-  sang sheet `Newsletter`.
-- Email trùng → trả `{ ok: true, duplicate: true }` (không báo lỗi lộ thông tin).
-- Nút Huỷ đăng ký: link `api/newsletter/unsubscribe?email=...` trong mail sau.
+## 9.6. `GET /api/og`
 
-## 9.5. Chống spam
+- Nguồn: `app/api/og/route.tsx`, `next/og` `ImageResponse`.
+- Kích thước 1200×630, PNG.
+- Tham số: `title` (≤ 140), `description` (≤ 200), `category` (≤ 40), `site` (≤ 60).
+- Dùng font Be Vietnam Pro trong `assets/fonts/` và logo `public/images/brand/logo-vong-tron.png`.
+- Màu lấy theo theme hiện tại (`normalizeTheme`).
+- Cache: `public, immutable, max-age=86400, s-maxage=604800`.
 
-| Biện pháp | Mức |
+## 9.7. `POST /api/card-requests`
+
+Nguồn: `app/api/card-requests/route.ts`. Dùng bởi `/gui-the`.
+
+**Kiểm dữ liệu**
+
+| Điều kiện | Thông điệp lỗi |
 |---|---|
-| Honeypot field | Ô ẩn, bot tự điền |
-| Rate limit theo IP | 3 lần / 10 phút cho form liên hệ; 5 lần / 10 phút cho newsletter |
-| Giới hạn độ dài | Ngay ở server, không tin client |
-| Turnstile / hCaptcha | Giai đoạn 2 nếu spam tăng |
-| Loại bỏ URL trong message | Chặn link quảng cáo |
+| Rate limit 4/10 phút | `Bạn gửi quá nhanh. Vui lòng thử lại sau N giây.` |
+| Honeypot `website` có giá trị | `{ ok: true }` im lặng |
+| `clientKey` hợp lệ (`isValidClientKey`) | `Không xác định được thiết bị gửi. Vui lòng tải lại trang.` |
+| `fullName` ≥ 2 ký tự (≤ 150) | `Vui lòng nhập họ và tên hợp lệ.` |
+| `cardStyle` hợp lệ (`isCardStyle`) | `Kiểu thẻ không hợp lệ.` |
+| `size` hợp lệ (`isCardSize`) | `Kích thước thẻ không hợp lệ.` |
+| `paletteKey` hợp lệ (`isCardPaletteKey`) | `Bảng màu không hợp lệ.` |
+| `card_public_enabled` = true | `Trang tạo thẻ đang tạm ngưng. Vui lòng thử lại sau.` (403) |
+| `logoKey` thuộc logo hệ thống | `Logo phải chọn từ cấu hình giao diện của hệ thống.` |
+| Turnstile (khi có cấu hình) | `Vui lòng xác nhận bạn không phải robot.` / xác thực thất bại |
 
-## 9.6. Ghi log
+**Turnstile**
 
-Mọi request ghi vào Supabase `audit_log` hoặc log của Vercel:
+- Chỉ bật khi có `TURNSTILE_SITE_KEY` hoặc `TURNSTILE_SECRET_KEY`; nếu chỉ có một trong
+  hai → HTTP 503 *"Hệ thống bảo vệ spam chưa sẵn sàng."*
+- `verifyTurnstile(token, ip)` gọi `challenges.cloudflare.com/turnstile/v0/siteverify`.
 
-```
-[2026-10-06T10:00:00Z] POST /api/contact 200 ip=... service=prep
-[2026-10-06T10:00:01Z] sheets webhook 200
-```
+**Lưu trữ**
 
-Không bao giờ ghi nội dung nhạy cảm (số CCCD, thông tin bệnh) — form không có ô đó.
+- `uploadCardAvatar()`: ảnh avatar dạng data URL, tối đa **10 MB**
+  (`MAX_CARD_AVATAR_BYTES`); có thể truyền `avatarUrl` http(s).
+- Tìm bản ghi cũ theo `client_key`, rồi `employee_code`, rồi `full_name` (khi `client_key` null)
+  → cập nhật thay vì tạo trùng.
+- Ghi `card_requests` với `status: "pending"`, `reviewed_*` để null.
+- Xoá avatar cũ nếu đã thay ảnh mới.
+- `revalidatePath("/admin/the-nhan-vien/in")`.
+- Trả `{ ok: true, id, updated }`.
+
+**Tham số hợp lệ** (`lib/card/model.ts`, `lib/card/config.ts`):
+`cardStyle` ∈ `executive | member`; `size` theo `isCardSize`; `paletteKey` ∈
+`cbo | green | brown | purple`; `motif` ∈ các kiểu trang trí (`circles` mặc định,
+`wave`, … do `isCardMotif` quyết định); `logoKey` ∈ `isCardLogoKey`.
+Nguồn kiểm `card_public_enabled` qua `lib/card/config.ts` → `normalizeCardPublicEnabled`.
+
+## 9.8. `GET /api/admin/newsletter-csv`
+
+Nguồn: `app/api/admin/newsletter-csv/route.ts`.
+
+- Gọi `requireRole(["admin", "collaborator"])` → `AuthError` → 401 (`unauthenticated`)
+  hoặc 403 (`forbidden`).
+- Supabase chưa cấu hình → 503.
+- Cột: `email, ho_ten, nguon, dang_hoat_dong, ngay_dang_ky` (tiếng Việt, có BOM UTF-8 để
+  Excel hiển thị đúng).
+- Mọi ô được bọc trong dấu `"`, nhân đôi `"` bên trong, và ký tự đầu `= + - @` bị chèn
+  `'` phía trước để không bị Excel hiểu là công thức.
+- Tên tệp: `newsletter-cbo-sat-canh-YYYY-MM-DD.csv`.
+- `Content-Disposition: attachment`, `Cache-Control: no-store`.
+
+## 9.9. Quy tắc chung cho API
+
+1. Mọi đầu vào công khai phải validate phía server, kể cả khi đã validate phía client.
+2. Lỗi nội bộ chỉ log server; phản hồi cho khách dùng câu tiếng Việt thân thiện.
+3. Form liên hệ và newsletter luôn kèm honeypot `website` ẩn.
+4. Không trả thông tin chi tiết DB hay stack trace.
+5. Bật Turnstile cho form tạo thẻ là bắt buộc khi chạy thật (đăng ký key Cloudflare).
+6. API admin dùng `requireRole` (không chỉ dựa vào `proxy.ts`).

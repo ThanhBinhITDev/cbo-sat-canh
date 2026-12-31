@@ -1,253 +1,181 @@
 # 04 — CƠ SỞ DỮ LIỆU (SUPABASE)
 
-Ngôn ngữ: PostgreSQL. Toàn bộ định nghĩa nằm trong `supabase/migrations/`.
+PostgreSQL. Định nghĩa nằm trong `supabase/migrations/` (**29 file**).
+Mọi bảng đều bật **RLS**; các hàm kiểm tra vai trò chạy `SECURITY DEFINER`.
 
-## 4.1. Sơ đồ quan hệ
+## 4.1. Sơ đồ quan hệ (rút gọn)
 
 ```
-auth.users ──1:1──► profiles
-                        │
-posts.author_id ────────┤
-                        │
-site_settings   (độc lập, key/value)
-services        (độc lập)
-partner_groups  (độc lập)
-partners        (độc lập, group → partner_groups.key)
-team_members    (độc lập)
-media           (độc lập)
-contact_messages (độc lập, có staff_id → profiles)
-newsletters     (độc lập)
+auth.users ──1:1──► profiles ──many:1──► positions ──many:1──► position_groups
+                       │
+                       ├──1:1──► member_cards
+                       ├──1:n──► member_posts ──► member_post_likes
+                       │                    └──► member_post_comments
+                       ├──1:n──► notifications
+                       ├──1:n──► contribution_ledger
+                       ├──1:n──► profile_medals ──► medals
+                       ├──1:n──► task_assignees ──► tasks ──► task_updates
+                       │                              ├──► task_attachments
+                       │                              └──► task_categories
+                       ├──1:n──► project_members ──► projects
+                       └──1:n──► event_attendees ──► events ──► event_registrations
+
+posts            (author_id → profiles)
+site_settings    (key/value jsonb, updated_by → profiles)
+services · partner_groups ← partners · team_members · hero_slides · media
+contact_messages (staff_id → profiles) · newsletters
+account_requests · card_requests · card_themes · audit_log
 ```
 
-## 4.2. Các bảng
+## 4.2. Nhóm bảng
 
-### `profiles` — tài khoản người quản trị
+### Hệ thống & tài khoản
 
-| Cột | Kiểu | Ràng buộc |
+| Bảng | Cột chính | Ghi chú |
 |---|---|---|
-| `id` | uuid | PK, FK → `auth.users.id` ON DELETE CASCADE |
-| `full_name` | text | NOT NULL |
-| `email` | text | NOT NULL, UNIQUE |
-| `role` | text | NOT NULL, CHECK IN (`admin`, `editor`, `collaborator`), DEFAULT `editor` |
-| `avatar_url` | text | |
-| `is_active` | boolean | DEFAULT true |
-| `created_at` | timestamptz | DEFAULT now() |
-| `updated_at` | timestamptz | DEFAULT now() |
+| `profiles` | `id` (PK, FK auth.users), `full_name`, `username`, `email`, `role`, `avatar_url`, `bio`, `phone`, `facebook_url`, `zalo_url`, `position_id`, `is_active`, `can_manage_tasks` | `role` ∈ `admin`/`editor`/`collaborator`; `handle_new_user()` tạo dòng khi có user mới (`is_active = false`) |
+| `positions` | `id`, `key`, `name`, `group_id`, `card_style` (`executive`/`member`), `sort_order`, `is_active` | Chức vụ, gắn với nhóm quyền |
+| `position_groups` | `id`, `key`, `name`, `description`, `role`, `can_manage_tasks`, `permissions text[]`, `sort_order`, `is_active` | Nhóm quyền: vai trò hệ thống + bộ quyền chi tiết |
+| `account_requests` | thông tin người tự đăng ký + trạng thái | Duyệt ở `/admin/dang-ky` |
+| `audit_log` | hành động quản trị | |
+| `site_settings` | `key` (PK), `value` jsonb, `updated_at`, `updated_by` | Xem §4.3 |
 
-Trigger: khi tạo user trong `auth.users` → tự tạo dòng `profiles`.
+### Nội dung công khai
 
-### `posts` — bài viết, tin tức, hoạt động
-
-| Cột | Kiểu | Ràng buộc |
-|---|---|---|
-| `id` | uuid | PK, DEFAULT gen_random_uuid() |
-| `slug` | text | NOT NULL, UNIQUE |
-| `title` | text | NOT NULL |
-| `excerpt` | text | tóm tắt cho thẻ danh sách |
-| `content_md` | text | nội dung markdown |
-| `cover_url` | text | ảnh bìa (URL ngoài) |
-| `category` | text | CHECK IN (`tin-tuc`, `hoat-dong`) |
-| `status` | text | CHECK IN (`draft`, `published`), DEFAULT `draft` |
-| `author_id` | uuid | FK → profiles.id, ON DELETE SET NULL |
-| `is_featured` | boolean | DEFAULT false — hiện ở trang chủ |
-| `meta_title` | text | SEO |
-| `meta_description` | text | SEO |
-| `published_at` | timestamptz | |
-| `created_at` | timestamptz | DEFAULT now() |
-| `updated_at` | timestamptz | DEFAULT now() |
-
-Index: `(status, published_at DESC)`, `(category)`, GIN full-text trên `title + excerpt + content_md`.
-
-### `services` — dịch vụ
-
-| Cột | Kiểu | Ràng buộc |
-|---|---|---|
-| `id` | uuid | PK |
-| `title` | text | NOT NULL |
-| `slug` | text | UNIQUE |
-| `description` | text | |
-| `icon` | text | tên icon lucide |
-| `color` | text | mã màu riêng cho card |
-| `sort_order` | int | DEFAULT 0 |
-| `is_active` | boolean | DEFAULT true |
-
-4 bản ghi mặc định: Xét nghiệm nhanh HIV/STIs · PrEP · PEP · Chuyển gửi điều trị ARV.
-
-### `partner_groups` — nhóm đối tác
-
-| Cột | Kiểu | Ràng buộc |
-|---|---|---|
-| `key` | text | PK (khóa kỹ thuật, tự sinh từ tên khi thêm; không đổi khi sửa) |
-| `label` | text | NOT NULL — tên hiển thị ở tab trang quản trị |
-| `title` | text | NOT NULL — tiêu đề hiển thị ở trang khách |
-| `subtitle` | text | dòng phụ bên cạnh tiêu đề (tuỳ chọn) |
-| `sort_order` | int | DEFAULT 0 |
-| `is_active` | boolean | DEFAULT true — ẩn trên trang khách khi false |
-
-Seed 3 nhóm: `strategic` · `clinic` · `network`. Admin thêm/sửa/xoá ở `/admin/doi-tac`
-(nhóm còn đối tác thì không xoá được).
-
-### `partners` — đối tác
-
-| Cột | Kiểu | Ràng buộc |
-|---|---|---|
-| `id` | uuid | PK |
-| `name` | text | NOT NULL |
-| `group` | text | DEFAULT `strategic` — tham chiếu `partner_groups.key` (app kiểm tra khi lưu) |
-| `logo_url` | text | |
-| `website_url` | text | |
-| `sort_order` | int | DEFAULT 0 |
-| `is_active` | boolean | DEFAULT true |
-
-Nhóm do admin quản lý trong `partner_groups`; dữ liệu mẫu: `strategic` (6),
-`clinic` (3), `network` (1).
-
-### `team_members` — đội ngũ
-
-| Cột | Kiểu | Ràng buộc |
-|---|---|---|
-| `id` | uuid | PK |
-| `full_name` | text | NOT NULL |
-| `position` | text | chức danh |
-| `avatar_url` | text | |
-| `bio` | text | |
-| `sort_order` | int | DEFAULT 0 |
-| `is_active` | boolean | DEFAULT true |
-
-### `site_settings` — nội dung tĩnh & thiết lập
-
-| Cột | Kiểu | Ràng buộc |
-|---|---|---|
-| `key` | text | PK (ví dụ: `theme`, `hero`, `about`, `vision`, `mission`, `values`, `contact`, `footer`, `map`, `seo`) |
-| `value` | jsonb | NOT NULL |
-| `updated_at` | timestamptz | |
-| `updated_by` | uuid | FK → profiles.id |
-
-Cấu trúc `value` của một số key:
-
-```jsonc
-// key = 'theme'
-{ "primary": "#279CD7", "dark": "#1C4592", "ink": "#454C56",
-  "surface": "#FFFFFF", "muted": "#F5F8FA", "accent": "#FFB020",
-  "radius": 16, "fontScale": 1 }
-
-// key = 'hero'
-{ "title": "...", "subtitle": "...", "image": "<public url>",
-  "cta_label": "Nhận tư vấn", "cta_href": "/lien-he" }
-
-// key = 'contact'
-{ "hotline": ["0967.206.095", "0396.433.095"],
-  "email": "satcanhkg68@gmail.com",
-  "fanpage": "CLB THANH NIÊN SÁT CÁNH",
-  "fanpage_url": "https://facebook.com/...",
-  "zalo": "0967206095",
-  "address": "...", "maps_embed": "<iframe src=...>" }
-```
-
-### `media` — ảnh không phải bài viết
-
-| Cột | Kiểu | Ràng buộc |
-|---|---|---|
-| `id` | uuid | PK |
-| `kind` | text | CHECK IN (`hero`, `banner`, `decoration`, `logo`, `avatar`, `other`) |
-| `storage_path` | text | đường dẫn trong Supabase Storage (NULL nếu là URL ngoài) |
-| `public_url` | text | URL hiển thị |
-| `alt` | text | văn bản thay thế ảnh |
-| `uploaded_by` | uuid | FK → profiles.id |
-| `created_at` | timestamptz | |
-
-Bucket Storage: `site-assets` (công khai đọc, ghi chỉ cho người đã đăng nhập).
-
-### `contact_messages` — câu hỏi từ form
-
-| Cột | Kiểu | Ràng buộc |
-|---|---|---|
-| `id` | uuid | PK |
-| `name` | text | NOT NULL |
-| `phone` | text | NOT NULL |
-| `email` | text | |
-| `service_interest` | text | |
-| `message` | text | NOT NULL |
-| `status` | text | CHECK IN (`new`, `replied`, `archived`), DEFAULT `new` |
-| `source` | text | DEFAULT `website` |
-| `handled_by` | uuid | FK → profiles.id |
-| `created_at` | timestamptz | |
-
-### `newsletters` — đăng ký nhận tin
-
-| Cột | Kiểu | Ràng buộc |
-|---|---|---|
-| `id` | uuid | PK |
-| `email` | text | NOT NULL, UNIQUE |
-| `name` | text | |
-| `source` | text | DEFAULT `footer` |
-| `is_active` | boolean | DEFAULT true |
-| `created_at` | timestamptz | |
-
-### `audit_log` — lịch sử thao tác (giai đoạn 2)
-
-| Cột | Kiểu |
+| Bảng | Cột chính |
 |---|---|
-| `id` | uuid PK |
-| `actor_id` | uuid FK profiles |
-| `action` | text |
-| `table_name` | text |
-| `record_id` | uuid |
-| `payload` | jsonb |
-| `created_at` | timestamptz |
+| `posts` | `slug`, `title`, `excerpt`, `content_md`, `content_html`, `cover_url`, `category` (`tin-tuc`/`hoat-dong`), `status` (`draft`/`published`), `author_id`, `is_featured`, `meta_title`, `meta_description`, `published_at` |
+| `services` | `title`, `description`, `icon`, `sort_order`, `is_active` |
+| `partner_groups` | `key`, `label`, `title`, `subtitle`, `sort_order`, `is_active` — seed sẵn `strategic`, `clinic`, `network` |
+| `partners` | `name`, `group`, `logo_url`, `website_url`, `sort_order`, `is_active` (UNIQUE `group, sort_order` theo migration cuối) |
+| `team_members` | `full_name`, `position`, `avatar_url`, `bio`, `sort_order`, `is_active` |
+| `hero_slides` | Slide trang chủ + trạng thái bật/tắt |
+| `media` | Ảnh đã tải lên / dán URL (`kind`, `alt`, `url`) |
 
-## 4.3. Chức năng phụ
+### Liên hệ & đăng ký
 
-- `updated_at` trigger cho mọi bảng có cột này.
-- View `v_unread_messages` đếm câu hỏi chưa trả lời (dùng cho dashboard).
-- Function `is_admin()`, `is_editor()`, `is_staff()` trả về vai trò của phiên hiện tại,
-  dùng lại trong chính sách RLS.
+| Bảng | Cột chính |
+|---|---|
+| `contact_messages` | `name`, `phone`, `email`, `service_interest`, `message`, `status`, `staff_id` |
+| `newsletters` | `email` (UNIQUE), `name`, `source`, `is_active`, `created_at` |
 
-## 4.4. Chính sách RLS (tóm tắt)
+### Thẻ nhân viên
 
-| Bảng | SELECT (đọc) | INSERT | UPDATE | DELETE |
-|---|---|---|---|---|
-| `profiles` | bản thân mình / admin | trigger tạo user | admin | admin |
-| `posts` | `published` (ai cũng đọc) | admin, editor | admin, editor | admin |
-| `services` | `is_active` | admin | admin | admin |
-| `partner_groups` | `is_active` | admin | admin | admin |
-| `partners` | `is_active` | admin | admin | admin |
-| `team_members` | `is_active` | admin | admin | admin |
-| `site_settings` | ai cũng đọc | admin | admin | admin |
-| `media` | ai cũng đọc | đã đăng nhập | admin | admin |
-| `contact_messages` | admin, editor, collaborator | anon (qua API) | admin, editor | admin |
-| `newsletters` | admin, collaborator | anon (qua API) | admin | admin |
+| Bảng | Cột chính |
+|---|---|
+| `member_cards` | `profile_id` (PK, FK profiles), `display_name`, `position`, `department`, `employee_code`, `phone`, `joined_on` — mỗi người đọc/sửa thẻ của mình, admin sửa tất cả |
+| `card_themes` | Mẫu trang trí/màu thẻ |
+| `card_requests` | `full_name`, `position`, `employee_code`, `avatar_url`, `logo_key`, `card_style`, `palette_key` (`cbo`/`green`/`brown`/`purple`), `size`, `motif`, `client_key`, `status` (`pending`/`approved`/`printed`/`rejected`), `review_note`, `reviewed_by`, `reviewed_at` — chỉ admin đọc/sửa |
 
-Chi tiết ở [10-phan-quyen-va-bao-mat.md](./10-phan-quyen-va-bao-mat.md).
+### Cộng tác (nhiệm vụ – dự án – hoạt động – thành tích)
 
-## 4.5. Dữ liệu seed
+| Bảng | Cột chính |
+|---|---|
+| `task_categories` | Danh mục nhiệm vụ |
+| `tasks` | `title`, `description`, `category_id`, `project_id`, `created_by`, `priority` (`low`/`normal`/`high`/`urgent`), `status` (`assigned`/`accepted`/`in_progress`/`submitted`/`needs_revision`/`completed`/`cancelled`), `start_date`, `due_date`, `acceptance_criteria`, `points_estimated`, `internal_note`, `completed_at` |
+| `task_assignees` | Người nhận việc + vai trò (`lead`/`member`/`support`) |
+| `task_updates` | Báo cáo tiến độ, phản hồi duyệt |
+| `task_attachments` | Tệp đính kèm (bucket `internal-docs`) |
+| `projects` | `name`, `code`, `status` enum (`planning`/`active`/`on_hold`/`completed`/`cancelled`), `start_date`, `end_date`, `leader_id`, `cover_url`, `description`, `internal_note` |
+| `project_members` | `project_id`, `profile_id`, `role` (`lead`/`member`/`support`), `status` (`active`/`inactive`) |
+| `events` | `name`, `code`, `project_id`, `status` (`draft`/`published`/`cancelled`/`completed`), `type` (`meeting`/`workshop`/`outreach`/`training`/`other`), `start_at`, `end_at`, `location`, `capacity`, `cover_url`, `organizer_id` |
+| `event_attendees` | `event_id`, `profile_id`, `status` (`invited`/`confirmed`/`declined`/`attended`/`no_show`), `checked_in_at`, `note` |
+| `event_registrations` | Khách đăng ký tham gia: `full_name`, `phone`, `email`, `status` (`registered`/`confirmed`/`attended`/`declined`/`cancelled`) |
+| `contribution_ledger` | Sổ điểm đóng góp: `profile_id`, `task_id`, `source`, `points`, `note` |
+| `medals` | `key`, `name`, `description`, `tier` (`bronze`/`silver`/`gold`/`platinum`), `threshold_points`, `sort_order`, `is_active` |
+| `profile_medals` | `profile_id`, `medal_id`, `awarded_by`, `note`, `awarded_at` (UNIQUE `profile_id, medal_id`) |
 
-Chạy một lần sau khi tạo database — mở Supabase **SQL Editor** (hoặc MCP Supabase) và chạy theo thứ tự:
+### Mạng xã hội nội bộ (`/feed`)
 
-1. `supabase/migrations/20261006000001_init.sql` — schema, trigger, RLS, storage bucket
-2. `supabase/migrations/20261006010000_username-login.sql` — đăng nhập bằng username
-3. `supabase/migrations/20261008000000_partner_groups.sql` — bảng `partner_groups`, bỏ CHECK cố định trên `partners.group`
-4. `supabase/seed.sql` — 4 dịch vụ, 3 nhóm đối tác, 10 đối tác, nội dung tĩnh, 3 bài viết mẫu
+| Bảng | Cột chính |
+|---|---|
+| `member_posts` | `author_id`, `body`, `images` jsonb, `visibility` (`members`), `is_pinned`, `deleted_at` |
+| `member_post_likes` | Ai đã thích bài |
+| `member_post_comments` | Bình luận |
+| `notifications` | Thông báo người dùng |
 
-Tài khoản `admin` đầu tiên: Supabase **Authentication → Users → Add user**
-(thêm user_metadata `full_name`, mật khẩu ≥ 8 ký tự) rồi ở SQL Editor chạy
+## 4.3. `site_settings` (key / jsonb)
 
-```sql
--- trigger tạo profile với is_active=false (fail-closed) nên phải bật kèm
-update public.profiles
-   set role = 'admin', is_active = true
- where email = 'ban@email.com';
+| Khoá | Nội dung |
+|---|---|
+| `theme` | Hệ màu toàn site (có `version`) |
+| `site` | Tên tổ chức |
+| `brand` | `logoWide`, `logoSquare`, `faviconLight`, `faviconDark` |
+| `header` | Menu, nút CTA, địa chỉ |
+| `hero`, `about`, `vision`, `mission`, `values` | Nội dung trang chủ |
+| `contact`, `map`, `footer`, `seo` | Liên hệ, bản đồ, footer, SEO |
+| `loader` | `enabled`, `variant` (`classic`/`tet`), `imageUrl`, `background`, `minDurationMs`, `oncePerSession`, `showText`, `text` |
+| `toast` | Cấu hình thông báo nổi |
+| `card_print`, `card_public` | Cấu hình in thẻ, bật/tắt trang tạo thẻ công khai |
+
+Đọc qua `getSettings()` trong `lib/settings.ts` — **cache 60 giây** (`TTL_MS = 60_000`).
+Ghi qua server action, sau đó `revalidatePath`.
+
+## 4.4. Storage
+
+| Bucket | Quyền | Dùng cho |
+|---|---|---|
+| `site-assets` | public | Ảnh nội dung, logo (`brand/`), avatar (`avatars/<user-id>/`), ảnh trang chủ, ảnh thẻ |
+| `internal-docs` | **private** | Tài liệu nội bộ, tệp đính kèm nhiệm vụ — chỉ `can_manage_collab()` đọc/ghi |
+
+## 4.5. Hàm, trigger và view
+
+| Đối tượng | Việc làm |
+|---|---|
+| `app_role()` | Vai trò của người dùng hiện tại |
+| `is_admin()`, `is_editor()`, `is_staff()` | Kiểm tra vai trò; dùng trong policy |
+| `can_manage_collab()` | `admin` hoặc hồ sơ có `can_manage_tasks` |
+| `is_project_lead()`, `is_project_member()`, `is_task_assignee()` | Quyền trong dự án/nhiệm vụ |
+| `handle_new_user()` + trigger `on_auth_user_created` | Tự tạo `profiles` khi có user mới |
+| `profiles_guard_sensitive()` | Chặn người dùng tự sửa `role`, `is_active`, `can_manage_tasks` |
+| `resolve_login_identifier(text)` | Cho phép đăng nhập bằng email **hoặc** username |
+| `set_updated_at()` | Trigger cập nhật `updated_at` |
+| `collab_transition_task(...)` | Chuyển trạng thái nhiệm vụ (nhận, nộp, duyệt…), cộng điểm |
+| `collab_leaderboard()`, `collab_totals()`, `collab_members()`, `member_directory()`, `member_profile(uuid)` | Dữ liệu bảng xếp hạng, danh bạ, hồ sơ (chạy `SECURITY DEFINER`) |
+| `admin_usage_stats()`, `quota_status()` | Dung lượng bảng / hạn mức gói free |
+| `v_unread_messages` | Số câu hỏi liên hệ chưa xử lý |
+| `public_authors` | View tối thiểu (id, tên, avatar) cho bài viết |
+| ~~`public_positions`~~ | View cũ đã xoá ở migration `20261025120000` |
+
+## 4.6. Migration (29 file, theo thứ tự)
+
+```
+20261006000001_init.sql
+20261006010000_username-login.sql
+20261008000000_partner_groups.sql
+20261008010000_admin_usage_stats.sql
+20261008030000_quota_status.sql
+20261009000000_avatar_storage_policies.sql
+20261010000000_hero_slides.sql
+20261015042823_add_content_html_to_posts.sql
+20261015043641_public_authors_view.sql
+20261017172841_collab_foundation.sql
+20261017172937_collab_helper_grants.sql
+20261018000000_collab_storage_policies.sql
+20261018010000_collab_points_medals.sql
+20261019000000_collab_projects_events.sql
+20261019100000_internal_docs_bucket_policies.sql
+20261024000000_member_cards.sql
+20261024120000_positions_and_card_sizes.sql
+20261024180000_signup_profile_internal_news.sql
+20261025120000_drop_public_positions_view.sql
+20261025130000_signup_own_password.sql
+20261025140000_signup_insert_service_role.sql
+20261026000000_social_network.sql
+20261026002000_card_themes.sql
+20261130000000_card_requests.sql
+20261130010000_card_requests_client_key.sql
+20261130020000_card_requests_card_size.sql
+20261201000000_card_motif.sql
+20261202000000_card_motif_more.sql
+20261203000000_partner_sort_order_unique.sql
 ```
 
-> ⚠️ **Vô hiệu hoá đăng ký công khai**: Dashboard → *Authentication → Sign In / Up*
-> → bỏ chọn *Allow new users to sign up*. Trigger tạo profile với quyền thấp nhất
-> và `is_active = false` (đăng ký công khai không vào được `/admin`), nhưng nên
-> tắt hẳn để tránh rác dữ liệu. Mọi tài khoản quản trị chỉ sinh ra qua
-> trang **Tài khoản** (`/admin/tai-khoan`) hoặc Dashboard.
+Chạy migration:
 
-- 4 `services`
-- 3 `partner_groups` (strategic / clinic / network)
-- 10 `partners` (chia 3 nhóm, logo đã đổi tên file)
-- Nội dung `site_settings`: giới thiệu, tầm nhìn, sứ mệnh, giá trị, liên hệ, theme mặc định
-- 1 tài khoản `admin` đầu tiên (tạo qua Supabase Dashboard hoặc seed có tham số email)
-- Các bài viết mẫu: 2 tin tức, 1 hoạt động
+```bash
+supabase link --project-ref <PROJECT_REF>
+supabase db push
+```
+
+> `supabase/seed.sql` chứa dữ liệu khởi tạo (nhóm đối tác, dịch vụ mẫu…).

@@ -1,118 +1,77 @@
-# 12 — LỘ TRÌNH TRIỂN KHAI
+# 12 — TRẠNG THÁI HIỆN TẠI & VIỆC CÒN LẠI
 
-## Giai đoạn 0 — Chuẩn bị (cần kết nối Supabase)
+Cập nhật theo mã nguồn nhánh `main`, commit mới nhất `e7b92d3` (2026-12-31).
+Tổng cộng 82 commit từ 2026-10-06.
 
-| # | Việc | Kết quả |
+## 12.1. Đã xong
+
+| Nhóm | Nội dung | Trạng thái |
 |---|---|---|
-| 0.1 | Kết nối MCP Supabase | Truy cập database từ phiên làm việc |
-| 0.2 | Tạo repo GitHub, commit tài liệu | Repo có sẵn bản mô tả |
-| 0.3 | Nạp thông tin `.env.local` | Dự án chạy được `npm run dev` |
-| 0.4 | Thu thập danh sách cần cung cấp | Xong [13-danh-sach-can-cung-cap.md](./13-danh-sach-can-cung-cap.md) |
+| Khung dự án | Next.js 16 App Router, TypeScript, Tailwind v4, Supabase, `proxy.ts` | ✅ |
+| Trang khách | `/`, `/tin-tuc`, `/tin-tuc/[slug]`, `/lien-he`, `/dang-ky`, `/dang-nhap`, `/tao-the`, `/gui-the` | ✅ |
+| Trang chủ | 13 khối theo `app/page.tsx`, gồm hero, dịch vụ, tin nổi bật, đối tác, đội ngũ, bản đồ, CTA | ✅ |
+| Form liên hệ | `/api/contact`: validate, honeypot, rate limit 3/10 phút, ghi Supabase + bản sao Google Sheets | ✅ |
+| Newsletter | `/api/newsletter`: 5/10 phút, chống trùng email, bản sao Sheets | ✅ |
+| SEO | Metadata động, `metadataBase`, ảnh OG `/api/og` | ✅ (chưa có sitemap/robots) |
+| CMS `/admin` | 14 nhóm / 26 mục menu + trang ngoài menu, **56 `page.tsx`** | ✅ |
+| Phân quyền | 3 vai trò, `position_groups`, `canManageCollab`, `requireRole`, RLS 92 policy | ✅ |
+| Storage | `site-assets` (public), `internal-docs` (private, 10 MB) | ✅ |
+| Mạng xã hội nội bộ | `/feed` và 12 trang con (bảng tin, hồ sơ, thành viên, nhiệm vụ, dự án, hoạt động, tài liệu, tin nội bộ, thông báo, xếp hạng, huy chương, thẻ, việc của tôi) | ✅ |
+| Thẻ nhân viên | `/tao-the`, `/gui-the` (Turnstile), duyệt & in ở `/admin/the-nhan-vien/in`, 20 bảng màu + 15 kiểu trang trí | ✅ |
+| Hệ màu động | 3 lớp, `THEME_VERSION = 2`, 6 preset, `ThemeSwitcher` + đổi màu cộng tác trong admin/feed | ✅ |
+| Giao diện Tết 2027 | `DEFAULT_THEME` đỏ – vàng, hoa lá rơi, 10 linh vật, lời chúc ngẫu nhiên, logo Tết 6 biến thể | ✅ |
+| Loader Tết | `TetLoader` (logo + "Đang tải…"), chọn classic/tết trong `/admin/giao-dien` | ✅ |
+| Icon Facebook | SVG trong `Footer` và `/lien-he` (commit `e7b92d3`) | ✅ |
+| Đối tác | Trang sửa riêng, sửa hàng loạt, upload + crop logo, thứ tự không trùng | ✅ |
+| Tài liệu | Bộ `docs/01`–`13` + phụ lục, `README.md` | ✅ |
 
-## Giai đoạn 1 — Khung dự án
+## 12.2. Đang có nhưng cần lưu ý
 
-| # | Việc | Kiểm chứng |
-|---|---|---|
-| 1.1 | `create-next-app` (TS, Tailwind, App Router) | `npm run dev` chạy |
-| 1.2 | Cấu hình font Be Vietnam Pro, biến màu mặc định | Trang trống hiện đúng màu |
-| 1.3 | Kết nối Supabase (client, server, middleware) | `npm run build` không lỗi |
-| 1.4 | Tạo migration đầu tiên (10 bảng + RLS) | Chạy thành công trên Supabase |
-| 1.5 | Seed nội dung từ Word + 10 logo đối tác | Bảng có dữ liệu |
-
-## Giai đoạn 2 — Trang khách
-
-| # | Việc | Kiểm chứng |
-|---|---|---|
-| 2.1 | Header + Footer + nút nổi liên hệ | Responsive 360/768/1280 |
-| 2.2 | Hero + Giới thiệu + Tầm nhìn/Sứ mệnh/Giá trị | Chữ lấy từ database |
-| 2.3 | Section Dịch vụ (4 card) | Đổi tên dịch vụ trong CMS → trang đổi theo |
-| 2.4 | Section Tin tức nổi bật | Lấy 3 bài `is_featured` |
-| 2.5 | Section Đối tác (3 nhóm, slider) | 10 logo hiển thị đủ |
-| 2.6 | Section Đội ngũ (carousel) | Kéo được trên mobile |
-| 2.7 | Section CTA + Bản đồ + Footer | Maps nhúng hiển thị |
-
-## Giai đoạn 3 — Bài viết & SEO
-
-| # | Việc | Kiểm chứng |
-|---|---|---|
-| 3.1 | Trang `/tin-tuc` (lọc, phân trang) | Lọc theo danh mục đúng |
-| 3.2 | Trang `/tin-tuc/[slug]` render markdown | Ảnh trong bài hiển thị |
-| 3.3 | SEO: metadata, OG, sitemap, robots, JSON-LD | Kiểm tra bằng validator |
-| 3.4 | Trang 404 | Hiện gợi ý bài viết liên quan |
-
-## Giai đoạn 4 — Form & Newsletter
-
-| # | Việc | Kiểm chứng |
-|---|---|---|
-| 4.1 | `/api/contact` (validate + honeypot + rate limit) | Gửi 6 lần liên tiếp bị chặn ở lần 4 |
-| 4.2 | Ghi `contact_messages` | Dòng hiện trong Supabase |
-| 4.3 | Đẩy Google Sheets qua Apps Script | Dòng mới hiện trong sheet |
-| 4.4 | Form `/lien-he` + trạng thái gửi | Thông báo đúng từng trường hợp |
-| 4.5 | Newsletter (footer + CTA) | Email trùng được xử lý khéo |
-
-## Giai đoạn 5 — Hệ màu động
-
-| # | Việc | Kiểm chứng |
-|---|---|---|
-| 5.1 | Biến CSS từ `site_settings.theme` phía server | Không nhấp nháy khi tải |
-| 5.2 | Bảng màu trong admin `/admin/giao-dien` | Lưu → trang khách đổi màu |
-| 5.3 | Nút chỉnh màu cho khách + `localStorage` | Đổi màu, reload vẫn giữ |
-| 5.4 | Nút "Khôi phục mặc định" | Về lại màu admin |
-| 5.5 | Kiểm tra tương phản màu | ≥ 4.5:1 |
-
-## Giai đoạn 6 — Trang quản trị
-
-| # | Việc | Kiểm chứng |
-|---|---|---|
-| 6.1 | `/admin/login` + middleware | Chưa đăng nhập bị đá ra |
-| 6.2 | Bố cục admin (sidebar, header, toast) | Chạy tốt trên mobile |
-| 6.3 | Dashboard | 4 thẻ số liệu đúng |
-| 6.4 | CRUD Bài viết (editor markdown) | Đăng 1 bài → hiện ở `/tin-tuc` |
-| 6.5 | CRUD Dịch vụ / Đối tác / Đội ngũ | Kéo-thả sắp xếp hoạt động |
-| 6.6 | Nội dung tĩnh (giới thiệu, tầm nhìn…) | Sửa → trang khách đổi |
-| 6.7 | Quản lý ảnh (upload Supabase Storage) | Ảnh hiện ngay sau khi tải |
-| 6.8 | Câu hỏi liên hệ | Đánh dấu đã trả lời |
-| 6.9 | Newsletter (xem, xuất CSV) | File CSV mở được |
-| 6.10 | Tài khoản & vai trò (chỉ admin) | Đổi vai trò có hiệu lực ngay |
-| 6.11 | Phân quyền 3 lớp | Kiểm tra theo [10 §10.7](./10-phan-quyen-va-bao-mat.md) |
-
-## Giai đoạn 7 — Nghiệm thu & Triển khai
-
-| # | Việc | Kiểm chứng |
-|---|---|---|
-| 7.1 | `npm run lint` + `npm run typecheck` | Không lỗi |
-| 7.2 | `npm run build` | Build xanh |
-| 7.3 | Kiểm thử thủ công theo checklist | Xong checklist bên dưới |
-| 7.4 | Nén toàn bộ ảnh (`npm run images`) | Không ảnh > 300KB |
-| 7.5 | Push GitHub → Vercel Preview | Site Preview chạy |
-| 7.6 | Ghép domain, cấu hình env Production | Site thật chạy HTTPS |
-| 7.7 | Bàn giao + hướng dẫn admin | Khách sửa được bài không cần lập trình viên |
-
-## Checklist nghiệm thu
-
-- [ ] Trang chủ hiển thị đủ 10 section
-- [ ] Mobile 360px: không tràn ngang, menu mở được
-- [ ] Gọi hotline bằng nút trên điện thoại
-- [ ] Form liên hệ ghi vào Supabase **và** Google Sheets
-- [ ] Đăng 1 bài viết → hiện ở `/tin-tuc` và có link SEO
-- [ ] Admin sửa màu → mở tab ẩn danh thấy màu mới
-- [ ] Khách chỉnh màu → reload vẫn giữ, bấm khôi phục thì về mặc định
-- [ ] `editor` không thấy / không vào được màn hình Giao diện và Tài khoản
-- [ ] `collaborator` xem được câu hỏi nhưng không sửa được bài
-- [ ] Tải ảnh banner lên CMS → trang chủ hiển thị
-- [ ] Lighthouse Performance ≥ 85 trên trang chủ
-- [ ] Không có biến bí mật nào trong mã đã commit
-
-## Ước lượng thời gian
-
-| Giai đoạn | Thời gian |
+| Hạng mục | Ghi chú |
 |---|---|
-| 0 — Chuẩn bị | 0.5 ngày |
-| 1 — Khung dự án | 0.5 ngày |
-| 2 — Trang khách | 1.5 ngày |
-| 3 — Bài viết & SEO | 0.5 ngày |
-| 4 — Form & Newsletter | 0.5 ngày |
-| 5 — Hệ màu động | 0.5 ngày |
-| 6 — Trang quản trị | 2 ngày |
-| 7 — Nghiệm thu & deploy | 1 ngày |
-| **Tổng** | **≈ 7 ngày làm việc** |
+| `PROBE_NO_AUTH` / `PROBE_USER` | Còn trong mã, chỉ tác dụng ngoài production; nên gỡ khi bàn giao |
+| `sitemap.xml`, `robots.txt` | Chưa có trong thư mục `public/` |
+| Turnstile | Mới áp cho `/gui-the`; form liên hệ chưa bật |
+| Rate limit | Trong bộ nhớ (1 instance); chưa chuyển KV |
+| Trang mặc định `robots.txt` | Đang dựa vào thuộc tính mặc định của Next/Vercel |
+| Ảnh SEO trên bài viết | Dùng `/api/og` theo tiêu đề; ảnh bìa thật chưa truyền qua tham số |
+
+## 12.3. Việc còn lại
+
+| # | Việc | Ưu tiên |
+|---|---|---|
+| 1 | Gỡ `PROBE_NO_AUTH` + `PROBE_USER` khỏi `lib/auth.ts` và `lib/supabase/update-session.ts` | Cao |
+| 2 | Thêm `public/robots.txt` + `app/sitemap.ts` (hoặc `public/sitemap.xml`) | Trung bình |
+| 3 | Cấu hình `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` trên Vercel (và bật cho form liên hệ) | Cao |
+| 4 | Thêm `GOOGLE_SHEETS_WEBHOOK` + `GOOGLE_SHEETS_SECRET` nếu muốn sao lưu Sheets | Trung bình |
+| 5 | Đổi `NEXT_PUBLIC_SITE_URL` trên Vercel thành `https://satcanh.angiang.vn` | Cao |
+| 6 | Chạy `supabase db push` lên project thật (nếu migration chưa đồng bộ) | Cao |
+| 7 | Rà Lighthouse trang chủ (mục tiêu ≥ 85) | Trung bình |
+| 8 | Ôn lại chữ ký "Tết Đinh Mùi 2027" sau Tết → trả theme xanh nếu cần | Sau Tết |
+| 9 | Thêm ảnh hoạt động thực tế & chân dung ban điều hành ([13](./13-danh-sach-can-cung-cap.md)) | Trung bình |
+
+## 12.4. Checklist nghiệm thu
+
+- [x] Trang chủ hiển thị đủ các khối
+- [x] Mobile 360px không tràn ngang, menu trượt mở được
+- [x] Gọi hotline bằng nút nổi
+- [x] Form liên hệ ghi vào Supabase (Sheets cần webhook)
+- [x] Đăng bài → hiện ở `/tin-tuc`, có link SEO
+- [x] Admin đổi màu → khách mở tab ẩn danh thấy màu mới
+- [x] Khách chỉnh màu → reload vẫn giữ; "Khôi phục mặc định" về màu admin
+- [x] `editor` không vào được `/admin/giao-dien`, `/admin/tai-khoan`
+- [x] `collaborator` xem câu hỏi liên hệ, không sửa bài
+- [x] Tải ảnh banner lên CMS → trang chủ hiển thị
+- [ ] Lighthouse Performance ≥ 85 (chưa đo lại)
+- [x] Không có bí mật trong mã đã commit
+
+## 12.5. Mốc lịch sử
+
+| Ngày | Mốc |
+|---|---|
+| 2026-10-06 | Scaffold Next.js 16 + tài liệu dự án đầu tiên |
+| 2026-10-06 | Trang khách đầu tiên + API form & newsletter |
+| 2026-10 | CMS, phân quyền 3 lớp, thẻ nhân viên, `/feed` |
+| 2026-11 | Hệ màu động, đối tác, Turnstile, tối ưu thẻ |
+| 2026-12 | Giao diện Tết 2027, logo Tết, loader Tết, sửa icon Facebook |
+| 2026-12-31 | Cập nhật toàn bộ README + `docs/01`–`13` theo hiện trạng |

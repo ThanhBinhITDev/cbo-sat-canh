@@ -1,20 +1,25 @@
 # 02 — YÊU CẦU CHI TIẾT
 
-Nguồn: file `THÔNG TIN LÀM  Website.docx` + trao đổi với khách hàng.
-Bản gốc trích xuất tại [appendix/noi-dung-tu-docx.txt](./appendix/noi-dung-tu-docx.txt).
+Nguồn: file `THÔNG TIN LÀM  Website.docx`, trao đổi với khách hàng và yêu cầu bổ sung
+trong quá trình phát triển. Bản gốc trích xuất:
+[appendix/noi-dung-tu-docx.txt](./appendix/noi-dung-tu-docx.txt).
 
-## 2.1. Nội dung bắt buộc (lấy nguyên từ Word)
+## 2.1. Nội dung bắt buộc (lấy từ Word)
 
 ### Giới thiệu tổ chức
 
-> Câu lạc bộ Thanh Niên Trẻ Sát Cánh Cộng Đồng được thành lập ngày 04/12/2022, hoạt động trong
+> Tổ chức dựa vào cộng đồng CBO Sát Cánh được thành lập ngày 04/12/2022, hoạt động trong
 > lĩnh vực y tế cộng đồng và thiện nguyện xã hội. Với tinh thần sẻ chia, trách nhiệm và nhân ái,
-> CLB Thanh Niên Sát Cánh luôn nỗ lực kết nối nguồn lực, đồng hành cùng cộng đồng trong công tác chăm sóc
+> CBO Sát Cánh luôn nỗ lực kết nối nguồn lực, đồng hành cùng cộng đồng trong công tác chăm sóc
 > sức khỏe, phòng chống HIV/AIDS, hỗ trợ những người có hoàn cảnh khó khăn và lan tỏa những giá
 > trị tích cực đến xã hội.
->
-> CLB Thanh Niên Sát Cánh tin rằng mỗi hành động yêu thương, dù nhỏ bé, đều có thể tạo nên những thay đổi
+
+> CBO Sát Cánh tin rằng mỗi hành động yêu thương, dù nhỏ bé, đều có thể tạo nên những thay đổi
 > ý nghĩa cho cộng đồng.
+
+> Tên trong văn bản gốc ghi "Câu lạc bộ Thanh Niên Trẻ Sát Cánh Cộng Đồng". Tên chuẩn hiện
+> tại là **Tổ chức dựa vào cộng đồng CBO Sát Cánh**; admin đổi được trong CMS
+> (`site_settings.site`), mặc định lấy từ `lib/site.ts`.
 
 ### Tầm nhìn
 
@@ -31,6 +36,8 @@ Bản gốc trích xuất tại [appendix/noi-dung-tu-docx.txt](./appendix/noi-d
 
 1. Lắng nghe, đồng hành
 2. Quan tâm, thấu hiểu
+3. Sẻ chia, trách nhiệm
+4. Nhân ái, không kỳ thị
 
 ### Dịch vụ
 
@@ -45,111 +52,49 @@ Bản gốc trích xuất tại [appendix/noi-dung-tu-docx.txt](./appendix/noi-d
 
 | Loại | Giá trị |
 |---|---|
-| Fanpage | CLB THANH NIÊN SÁT CÁNH |
+| Fanpage | CBO SÁT CÁNH — `https://www.facebook.com/satcanhkg68` |
 | Hotline | 0967.206.095 – 0396.433.095 |
 | Email | satcanhkg68@gmail.com |
 
-### Đối tác (3 nhóm, xem [appendix/nhom-doi-tac.md](./appendix/nhom-doi-tac.md))
+### Đối tác (3 nhóm — xem [appendix/nhom-doi-tac.md](./appendix/nhom-doi-tac.md))
 
-1. **ĐỐI TÁC CHIẾN LƯỢC CHÍNH** — phụ đề "Nền tảng thành công của CLB THANH NIÊN SÁT CÁNH" — 6 logo
+1. **ĐỐI TÁC CHIẾN LƯỢC CHÍNH** — 6 logo
 2. **PHÒNG KHÁM NHÀ MÌNH** — 3 logo
 3. **MẠNG LƯỚI CBO ĐỒNG BẰNG SÔNG CỬU LONG** — 1 logo
 
-## 2.2. Yêu cầu bổ sung do khách hàng đề xuất
+Hiện các nhóm đối tác quản lý động trong bảng `partner_groups`, logo trong `partners`
+(có `sort_order`, `is_active`, tùy chọn `group_key`). Admin sửa hàng loạt tại
+`/admin/doi-tac/hang-loat`.
 
-### Yêu cầu 1 — Form cho khách hỏi thêm
+## 2.2. Yêu cầu bổ sung đã triển khai
 
-Trong Word có câu: *"Mình làm kiểu này đc ko, cho khách muốn hỏi thêm về thông tin"*
-kèm một ảnh mẫu form.
-
-**Quyết định:** làm form với các trường
-
-| Trường | Bắt buộc | Kiểu |
-|---|---|---|
-| Họ và tên | Có | Text |
-| Số điện thoại | Có | Tel, 10-11 số |
-| Email | Không | Email |
-| Dịch vụ quan tâm | Có | Dropdown: Xét nghiệm nhanh HIV/STIs · PrEP · PEP · Chuyển gửi điều trị ARV · Hợp tác / Đề xuất khác |
-| Nội dung câu hỏi | Có | Textarea |
-
-Kèm nút chuyển tiếp nhanh sang **Messenger Facebook** và **Zalo** để khách nhắn trực tiếp.
-
-### Yêu cầu 2 — Công nghệ
-
-Đã chốt: **Next.js + Tailwind CSS**, cơ sở dữ liệu **Supabase**, deploy **Vercel**.
-
-### Yêu cầu 3 — Form gửi đi đâu
-
-Đã chốt: **Lưu vào Google Sheets**.
-Bản sao lưu tại Supabase để hiển thị trong trang quản trị.
-
-### Yêu cầu 4 — Trang quản trị CMS
-
-> *"Tôi muốn trang này có cơ sở dữ liệu để thành một trang admin CMS có thể tuỳ chỉnh mọi
-> chức năng, csdl tôi muốn dùng Supabase và deploy bằng Vercel."*
-
-**Màn hình quản trị (đã chốt)**
-
-1. Bài viết & Tin tức
-2. Dịch vụ + Đối tác + Đội ngũ
-3. Banner / Ảnh trang chủ + nội dung tĩnh (tầm nhìn, sứ mệnh, liên hệ)
-4. Newsletter + form liên hệ (xem và theo dõi)
-
-### Yêu cầu 5 — Vai trò người dùng
-
-Ba vai trò, không chỉ một admin:
-
-| Vai trò | Quyền |
+| Yêu cầu | Hiện trạng |
 |---|---|
-| `admin` | Toàn quyền: mọi nội dung, thiết lập, tài khoản |
-| `editor` | Chỉ viết/sửa bài viết, tin tức, ảnh bài viết |
-| `collaborator` | Chỉ xem bảng câu hỏi liên hệ và danh sách đăng ký nhận tin |
+| Form khách hỏi thêm | `POST /api/contact` → Supabase + Google Sheets; form ở `/lien-he` và trang chủ |
+| Đăng ký nhận tin | `POST /api/newsletter`; xuất CSV ở `/api/admin/newsletter-csv` |
+| CMS tự sửa nội dung | `/admin/noi-dung`, `/admin/bai-viet`, `/admin/slider`… |
+| Hệ màu động | `/admin/giao-dien`; khách tự chọn màu ở `ThemeSwitcher` |
+| Đối tác | Ba nhóm, slider logo |
+| Logo | Upload + crop (react-easy-crop), lưu `site-assets/brand/` |
+| Đổi tên tổ chức | Admin nhập ở `/admin/giao-dien` → Thương hiệu; tự cập nhật toàn site |
+| Giao diện Tết 2027 | Bộ màu đỏ – vàng, hoa lá rơi, linh vật, loader Tết, logo Tết |
+| Loader Tết | Admin chọn `classic` / `tet`, có logo dự án, dòng "Đang tải…" |
+| Thẻ nhân viên | `/tao-the`, `/gui-the` + quản trị `/admin/the-nhan-vien` |
+| Thành viên & mạng xã hội nội bộ | `/dang-ky`, `/dang-nhap`, `/feed` |
+| Nhiệm vụ – dự án – hoạt động | Có trong `/feed` và CMS `/admin/nhiem-vu`, `/du-an`, `/hoat-dong` |
+| Huy chương – đóng góp – xếp hạng | `/admin/huy-chuong`, `/admin/dong-gop`, `/feed/xep-hang` |
+| Tài liệu nội bộ | Bucket private `internal-docs`, quản lý `/admin/tai-lieu` |
+| Thông báo nội bộ | `notifications`, `/feed/thong-bao`, `/admin/thong-bao` |
+| Icon Facebook chuẩn | `FacebookIcon` SVG trong `components/site/BrandIcons.tsx`, dùng ở Footer và `/lien-he` |
 
-### Yêu cầu 6 — Hệ màu tùy chỉnh
+## 2.3. Yêu cầu phi chức năng
 
-> *"Bộ màu nhận diện: `#279CD7`, `#1C4592`, `#454C56`. Mặc định là bộ này, nhưng trang cần
-> chỉnh được giao diện màu sắc. Khách thì lưu trên máy họ, còn admin thì chỉnh lưu ở cơ sở dữ
-> liệu áp dụng cho tất cả user."*
-
-**Ba lớp màu:**
-
-1. **Mặc định** — bảng màu nhận diện, nằm trong mã nguồn.
-2. **Toàn cục (admin)** — admin đổi màu trong CMS, lưu vào Supabase, áp dụng cho mọi khách.
-3. **Cá nhân (khách)** — khách tự chỉnh, lưu trong `localStorage`, chỉ áp dụng trên máy người đó.
-
-Chi tiết ở [07-he-mau-giao-dien.md](./07-he-mau-giao-dien.md).
-
-### Yêu cầu 7 — Nơi lưu ảnh
-
-> *"Riêng các ảnh không phải bài viết thì lưu ở cơ sở dữ liệu hoặc bộ nhớ Supabase, admin có thể
-> tuỳ chỉnh ảnh đó thông qua trang admin CMS."*
-
-**Chia hai loại:**
-
-| Loại ảnh | Nơi lưu | Cách admin thêm |
-|---|---|---|
-| Ảnh bìa bài viết, ảnh trong bài | URL bên ngoài (Google Drive, dịch vụ lấy link) | Dán link vào ô |
-| Hero, banner, logo, ảnh trang trí, ảnh đội ngũ | **Supabase Storage** | Kéo-thả trong CMS |
-
-Chi tiết ở [08-anh-va-noi-dung.md](./08-anh-va-noi-dung.md).
-
-### Yêu cầu 8 — Mục bổ sung trên trang
-
-Đã chốt thêm:
-
-- Tin tức / Hoạt động
-- Đội ngũ (Ban điều hành)
-- Đăng ký nhận tin (Newsletter)
-- Bài viết (blog) — nền tảng cho CMS
-- Bản đồ / Địa chỉ hoạt động
-
-## 2.3. Câu hỏi còn mở
-
-| # | Câu hỏi | Cần ai trả lời | Ảnh hưởng |
-|---|---|---|---|
-| 1 | Địa chỉ / các điểm hoạt động để nhúng Google Maps? | Khách hàng | Mục Bản đồ |
-| 2 | Đường link Fanpage và link Zalo? | Khách hàng | Nút liên hệ nhanh |
-| 3 | Danh sách email admin đầu tiên? | Khách hàng | Tạo tài khoản CMS |
-| 4 | URL Supabase, anon key, service role key? | Khách hàng | Kết nối database |
-| 5 | Tên file Google Sheets và tên sheet nhận form? | Khách hàng | Kết nối Apps Script |
-| 6 | Nội dung chi tiết trong ảnh mẫu form? | Khách hàng | Câu hỏi 1 đã chốt phần lớn |
+| Hạng mục | Yêu cầu |
+|---|---|
+| Responsive | 360px, 768px, 1024px, 1280px, 1920px |
+| Tốc độ | LCP < 2.5s trên 4G; ảnh bìa ≤ 300KB |
+| SEO | Một H1 mỗi trang; title < 60 ký tự; description < 160 ký tự; OG 1200×630 |
+| Truy cập | Tương phản ≥ 4.5:1, thao tác được bằng bàn phím, ảnh có `alt` |
+| Bảo mật | Honeypot + rate limit + Turnstile; sanitize HTML; RLS |
+| Ngôn ngữ | Tiếng Việt, dấu đầy đủ |
+| Trình duyệt | Chrome, Edge, Safari, Firefox (2 phiên bản gần nhất); Safari iOS, Chrome Android |
