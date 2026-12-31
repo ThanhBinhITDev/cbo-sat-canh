@@ -13,6 +13,7 @@ import {
   TrendingUp,
   MousePointerClick,
   FileText as FileTextIcon,
+  Globe,
 } from "lucide-react";
 import { Flash, PageHeader, Panel, PanelHead, EmptyState } from "@/components/admin/ui";
 import { ErrorState } from "@/components/admin/States";
@@ -99,7 +100,7 @@ export default async function AdminDashboard({
         <ErrorState message={stats.message} detail={stats.detail} />
       ) : (
         <>
-          {/* 7 thẻ KPI trang trí */}
+          {/* 8 thẻ KPI trang trí */}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <DecorStatCard
               icon={<Eye size={20} />}
@@ -156,6 +157,14 @@ export default async function AdminDashboard({
               hint={views ? `${views.pages} trang được xem` : "Chưa có dữ liệu"}
               href="/admin/phan-tich"
               tone="red"
+            />
+            <DecorStatCard
+              icon={<Globe size={20} />}
+              label="Nguồn truy cập"
+              value={views ? views.sourcesCount : 0}
+              hint={views ? "nguồn trong 30 ngày" : "Chưa có dữ liệu"}
+              href="/admin/phan-tich"
+              tone="indigo"
             />
           </div>
 
