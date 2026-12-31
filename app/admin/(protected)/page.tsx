@@ -11,6 +11,8 @@ import {
   HardDrive,
   Eye,
   TrendingUp,
+  MousePointerClick,
+  FileText as FileTextIcon,
 } from "lucide-react";
 import { Flash, PageHeader, Panel, PanelHead, EmptyState } from "@/components/admin/ui";
 import { ErrorState } from "@/components/admin/States";
@@ -20,7 +22,8 @@ import {
   QuestionsChart,
   PostsDonut,
   TopPagesChart,
-} from "@/components/admin/AdminCharts";
+  } from "@/components/admin/AdminCharts";
+import SourcesPanel from "@/components/admin/SourcesPanel";
 import {
   checkTables,
   getDashboardStats,
@@ -129,6 +132,30 @@ export default async function AdminDashboard({
               href="/admin/newsletter"
               accent="bg-emerald-50 text-emerald-600"
             />
+            <StatCard
+              icon={<FileText size={20} />}
+              label="Bài đã xuất bản"
+              value={stats.value.published}
+              hint={`${stats.value.drafts} bản nháp`}
+              href="/admin/bai-viet"
+              accent="bg-sky-50 text-sky-600"
+            />
+            <StatCard
+              icon={<FileTextIcon size={20} />}
+              label="Bài nháp"
+              value={stats.value.drafts}
+              hint="Chưa hiển thị trên web"
+              href="/admin/bai-viet"
+              accent="bg-orange-50 text-orange-600"
+            />
+            <StatCard
+              icon={<MousePointerClick size={20} />}
+              label="Khách 30 ngày"
+              value={views ? views.last30Visitors : 0}
+              hint={views ? `${views.pages} trang được xem` : "Chưa có dữ liệu"}
+              href="/admin/phan-tich"
+              accent="bg-rose-50 text-rose-600"
+            />
           </div>
 
           {/* Biểu đồ lớn: truy cập + cơ cấu bài viết */}
@@ -212,6 +239,24 @@ export default async function AdminDashboard({
               </div>
             </Panel>
           </div>
+
+          {/* Biểu đồ hàng 3: nguồn khách */}
+          <Panel>
+            <PanelHead
+              title="Khách đến từ đâu"
+              subtitle="Nguồn truy cập 30 ngày gần nhất"
+            />
+            <div className="p-4">
+              {views && views.sources.length > 0 ? (
+                <SourcesPanel data={views.sources} />
+              ) : (
+                <EmptyState
+                  title="Chưa có dữ liệu nguồn"
+                  description="Nguồn truy cập sẽ hiện khi khách tới từ Google, Facebook, Zalo…"
+                />
+              )}
+            </div>
+          </Panel>
 
           <UsagePanel usage={usage} />
 

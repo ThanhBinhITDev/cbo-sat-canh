@@ -58,7 +58,7 @@ export function VisitsChart({
   data: { day: string; views: number; visitors: number }[];
 }) {
   return (
-    <div className="h-[260px] w-full">
+    <div className="h-[230px] w-full">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
           <defs>
@@ -181,6 +181,151 @@ export function PostsDonut({
         <span className="text-2xl font-extrabold text-primary-dark">{total}</span>
         <span className="text-[11px] text-gray-500">bài viết</span>
       </div>
+    </div>
+  );
+}
+
+/** Cột ngang: nguồn truy cập (Google, Facebook, Zalo...). */
+export function SourcesChart({
+  data,
+}: {
+  data: { key: string; label: string; views: number }[];
+}) {
+  const total = data.reduce((s, d) => s + d.views, 0) || 1;
+  return (
+    <div className="h-[230px] w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart
+          data={data}
+          layout="vertical"
+          margin={{ top: 4, right: 52, left: 8, bottom: 0 }}
+        >
+          <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" horizontal={false} />
+          <XAxis type="number" hide allowDecimals={false} />
+          <YAxis
+            type="category"
+            dataKey="label"
+            width={190}
+            tick={{ fontSize: 11, fill: "#374151" }}
+            axisLine={false}
+            tickLine={false}
+            tickFormatter={(v) => (String(v).length > 24 ? `${String(v).slice(0, 23)}…` : String(v))}
+          />
+          <Tooltip
+            contentStyle={tooltipStyle}
+            formatter={(v: unknown, _n: unknown, item: unknown) => {
+              const views = Number(v);
+              const pct = Math.round((views / total) * 100);
+              const label = (item as { payload?: { label?: string } })?.payload?.label ?? "";
+              return [`${views} lượt (${pct}%)`, label];
+            }}
+          />
+          <Bar dataKey="views" name="Lượt xem" fill="#279cd7" radius={[0, 6, 6, 0]} maxBarSize={18} />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+/** Cột đứng: nguồn truy cập, dạng cột dọc. */
+export function SourcesColumns({
+  data,
+}: {
+  data: { key: string; label: string; views: number }[];
+}) {
+  const short = (label: string) =>
+    label
+      .replace("Truy cập trực tiếp (không rõ nguồn)", "Trực tiếp")
+      .replace("Máy tìm kiếm khác (Bing, Yahoo…)", "Tìm kiếm khác")
+      .replace("Trang nội bộ website", "Nội bộ");
+  return (
+    <div className="h-[230px] w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
+          <XAxis
+            dataKey="label"
+            tickFormatter={(v) => short(String(v))}
+            tick={{ fontSize: 10, fill: "#374151" }}
+            axisLine={false}
+            tickLine={false}
+            interval={0}
+            height={44}
+            angle={-18}
+            textAnchor="end"
+          />
+          <YAxis
+            tick={{ fontSize: 11, fill: "#6b7280" }}
+            axisLine={false}
+            tickLine={false}
+            allowDecimals={false}
+            width={44}
+          />
+          <Tooltip contentStyle={tooltipStyle} />
+          <Bar dataKey="views" name="Lượt xem" radius={[6, 6, 0, 0]} maxBarSize={46}>
+            {data.map((_, i) => (
+              <Cell key={i} fill={COLORS[i % COLORS.length]} />
+            ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+/** Vòng tròn: nguồn truy cập. */
+export function SourcesDonut({
+  data,
+}: {
+  data: { key: string; label: string; views: number }[];
+}) {
+  const total = data.reduce((s, d) => s + d.views, 0);
+  return (
+    <div className="flex h-[230px] w-full flex-col items-center justify-center gap-2">
+      <div className="relative h-[170px] w-[170px] shrink-0">
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie
+              data={data}
+              dataKey="views"
+              nameKey="label"
+              innerRadius={50}
+              outerRadius={76}
+              paddingAngle={2}
+              stroke="#fff"
+              strokeWidth={2}
+            >
+              {data.map((_, i) => (
+                <Cell key={i} fill={COLORS[i % COLORS.length]} />
+              ))}
+            </Pie>
+            <Tooltip
+              contentStyle={tooltipStyle}
+              formatter={(v: unknown) => {
+                const views = Number(v);
+                const pct = total ? Math.round((views / total) * 100) : 0;
+                return [`${views} lượt (${pct}%)`, "Lượt xem"];
+              }}
+            />
+          </PieChart>
+        </ResponsiveContainer>
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+          <span className="text-xl font-extrabold text-primary-dark">{total}</span>
+          <span className="text-[11px] text-gray-500">lượt</span>
+        </div>
+      </div>
+      <ul className="grid w-full gap-1.5 text-xs">
+        {data.map((d, i) => (
+          <li key={d.key} className="flex items-center gap-2">
+            <span
+              className="h-2.5 w-2.5 shrink-0 rounded-sm"
+              style={{ background: COLORS[i % COLORS.length] }}
+            />
+            <span className="text-gray-600">{d.label}</span>
+            <span className="font-semibold text-gray-900">{d.views}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

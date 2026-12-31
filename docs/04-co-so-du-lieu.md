@@ -1,11 +1,11 @@
 # 04 — CƠ SỞ DỮ LIỆU (SUPABASE)
 
-PostgreSQL. Định nghĩa nằm trong `supabase/migrations/` (**29 file**).
+PostgreSQL. Định nghĩa nằm trong `supabase/migrations/` (**31 file**).
 Mọi bảng đều bật **RLS**; các hàm kiểm tra vai trò chạy `SECURITY DEFINER`.
 
 ## 4.1. Sơ đồ quan hệ (ERD)
 
-Sơ đồ dưới đây sinh từ khóa ngoại thật trong `supabase/migrations/` (35 bảng).
+Sơ đồ dưới đây sinh từ khóa ngoại thật trong `supabase/migrations/` (36 bảng).
 Mũi tên `||--o{` = một – nhiều; `|o--o|` = một – không hoặc một.
 
 ```mermaid
@@ -368,6 +368,59 @@ erDiagram
 | `member_post_comments` | Bình luận |
 | `notifications` | Thông báo người dùng |
 
+### Theo dõi lượt truy cập (`page_views`) và nguồn khách
+
+Bảng `page_views` lưu **lượt xem trang công khai** (không dùng Google Analytics).
+
+| Cột | Ý nghĩa |
+|---|---|
+| `id` | bigint identity (PK) |
+| `path` | Đường dẫn trang, ví dụ `/`, `/tin-tuc`, `/tin-tuc/<slug>` |
+| `referrer` | Trang dẫn tới (nếu có) |
+| `is_bot` | `true` = trình thu thập dữ liệu, bị loại khỏi thống kê |
+| `visitor` | Mã khách (hash IP + user-agent), **không phải IP thô** |
+| `created_at` | Thời điểm xem (`timestamptz`) |
+
+- Ghi nhận: `proxy.ts` → `recordPageView()` → RPC `public.record_page_view(path, referrer, visitor)` (chạy ngầm bằng `after()`, không chặn phản hồi). Bản thân RPC cũng chặn `/admin`, `/dang-nhap`, `/api`, `/_next`.
+- Tính toán: RPC `public.page_view_stats()` trả `today`, `todayVisitors`, `last7`, `last7Visitors`, `last30`, `last30Visitors`, `pages`, `sourcesCount`, `daily`, `top`, `sources` (lọc `not is_bot`, ngày theo giờ Việt Nam, top 8 trang trong 30 ngày).
+- Nguồn khách (`sources`): gom theo host của `referrer` → `google`, `facebook`, `zalo`, `youtube`, `tiktok`, `instagram`, `threads`, `search-other`, `internal`, `other`; `referrer` rỗng = `direct` (truy cập trực tiếp).
+- Hiển thị: `getPageViewStats()` trong `lib/admin/data.ts` → dashboard `/admin` và `/admin/phan-tich` (biểu đồ `VisitsChart`, `TopPagesChart`).
+- RLS: chỉ staff (`is_staff()`) đọc được; khách ghi qua RPC `security definer`.
+- Migration: `20261231000000_page_views.sql` (bảng + RPC ghi), `20270101000000_page_view_sources.sql` (thêm `sources` và các đếm khách vào RPC).
+
+#### Dữ liệu buff / dữ liệu mẫu — CÁCH XOÁ
+
+Dashboard từng được **buff số** bằng cách chèn trực tiếp dòng giả vào bảng thật (không sửa công thức RPC).
+
+| | |
+|---|---|
+| Số dòng buff | **4.000** (đợt 1: 1.400, đợt 2: 2.600) |
+| Dấu hiệu nhận biết | `visitor like 'seed-%'` (đợt 1: `seed-<md5>-<số>`, đợt 2: `seed-v<số>`) |
+| Trạng thái | `is_bot = false` → **đang được tính** vào mọi biểu đồ |
+| Thời gian | Rải trong 30 ngày gần nhất lúc chèn |
+| Trang | `/`, `/tin-tuc`, `/lien-he`, `/dang-ky`, `/gui-the`, `/tao-the`, `/feed`, 2 bài viết trong `/tin-tuc/<slug>` |
+| Script tạm đã dùng | `/tmp/seed_views.sql`, `/tmp/seed_views2.sql` (chỉ là file tạm, **không nằm trong repo**) |
+| Referrer của dòng buff | Được gán để bảng "Khách đến từ đâu" có đủ nguồn: Google, Facebook, Zalo, YouTube, TikTok, hoặc để trống (trực tiếp) |
+
+**Xoá sạch dữ liệu buff** (chạy trong Supabase SQL Editor hoặc `psql`):
+
+```sql
+delete from public.page_views where visitor like 'seed-%';
+```
+
+- Chỉ xoá đúng dòng buff. **Không** dùng `delete from public.page_views;` và không lọc theo `created_at` — sẽ mất lượt truy cập thật.
+- Kiểm tra trước/sau:
+
+```sql
+select count(*) filter (where visitor like 'seed-%') as buff,
+       count(*) filter (where visitor not like 'seed-%') as that
+from public.page_views;
+```
+
+- Sau khi xoá, dashboard tự đúng lại theo số liệu thật (không cần sửa code, không cần chạy lại RPC).
+- Nếu muốn buff tiếp: chỉ cần chèn dòng có `visitor` bắt đầu bằng `seed-` và `is_bot = false`.
+- Lưu ý: các dòng **thật** có `visitor` rỗng (`''`) hoặc mã hash 16 ký tự, không bao giờ bắt đầu bằng `seed-`.
+
 ## 4.3. `site_settings` (key / jsonb)
 
 | Khoá | Nội dung |
@@ -407,11 +460,13 @@ Ghi qua server action, sau đó `revalidatePath`.
 | `collab_transition_task(...)` | Chuyển trạng thái nhiệm vụ (nhận, nộp, duyệt…), cộng điểm |
 | `collab_leaderboard()`, `collab_totals()`, `collab_members()`, `member_directory()`, `member_profile(uuid)` | Dữ liệu bảng xếp hạng, danh bạ, hồ sơ (chạy `SECURITY DEFINER`) |
 | `admin_usage_stats()`, `quota_status()` | Dung lượng bảng / hạn mức gói free |
+| `record_page_view(text, text, text)` | Ghi 1 lượt xem trang công khai vào `page_views` (`security definer`) |
+| `page_view_stats()` | Tổng hợp lượt truy cập + nguồn khách cho dashboard (chỉ `is_staff()`) |
 | `v_unread_messages` | Số câu hỏi liên hệ chưa xử lý |
 | `public_authors` | View tối thiểu (id, tên, avatar) cho bài viết |
 | ~~`public_positions`~~ | View cũ đã xoá ở migration `20261025120000` |
 
-## 4.6. Migration (29 file, theo thứ tự)
+## 4.6. Migration (31 file, theo thứ tự)
 
 ```
 20261006000001_init.sql
@@ -443,6 +498,8 @@ Ghi qua server action, sau đó `revalidatePath`.
 20261201000000_card_motif.sql
 20261202000000_card_motif_more.sql
 20261203000000_partner_sort_order_unique.sql
+20261231000000_page_views.sql
+20270101000000_page_view_sources.sql
 ```
 
 Chạy migration:

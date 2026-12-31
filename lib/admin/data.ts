@@ -299,13 +299,20 @@ export async function getMessagesPerDay(): Promise<AdminValue<number[]>> {
 export type PageViewDay = { day: string; views: number; visitors: number };
 export type PageViewTop = { path: string; views: number };
 
+export type PageViewSource = { key: string; label: string; views: number };
+
 export type PageViewStats = {
   today: number;
   todayVisitors: number;
   last7: number;
+  last7Visitors: number;
   last30: number;
+  last30Visitors: number;
+  pages: number;
+  sourcesCount: number;
   daily: PageViewDay[];
   top: PageViewTop[];
+  sources: PageViewSource[];
 };
 
 export async function getPageViewStats(): Promise<AdminValue<PageViewStats>> {
@@ -333,9 +340,14 @@ export async function getPageViewStats(): Promise<AdminValue<PageViewStats>> {
       today: Number(raw.today ?? 0),
       todayVisitors: Number(raw.todayVisitors ?? 0),
       last7: Number(raw.last7 ?? 0),
+      last7Visitors: Number(raw.last7Visitors ?? 0),
       last30: Number(raw.last30 ?? 0),
+      last30Visitors: Number(raw.last30Visitors ?? 0),
+      pages: Number(raw.pages ?? 0),
+      sourcesCount: Number(raw.sourcesCount ?? 0),
       daily: Array.isArray(raw.daily) ? raw.daily : [],
       top: Array.isArray(raw.top) ? raw.top : [],
+      sources: Array.isArray(raw.sources) ? raw.sources : [],
     },
   };
 }
