@@ -281,16 +281,16 @@ export function SourcesDonut({
 }) {
   const total = data.reduce((s, d) => s + d.views, 0);
   return (
-    <div className="flex h-[230px] w-full flex-col items-center justify-center gap-2">
-      <div className="relative h-[170px] w-[170px] shrink-0">
+    <div className="flex min-h-[230px] w-full flex-col items-center justify-center gap-4 sm:flex-row">
+      <div className="relative h-[150px] w-[150px] shrink-0">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
               data={data}
               dataKey="views"
               nameKey="label"
-              innerRadius={50}
-              outerRadius={76}
+              innerRadius={44}
+              outerRadius={68}
               paddingAngle={2}
               stroke="#fff"
               strokeWidth={2}
@@ -310,19 +310,23 @@ export function SourcesDonut({
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-xl font-extrabold text-primary-dark">{total}</span>
+          <span className="text-lg font-extrabold text-primary-dark sm:text-xl">{total}</span>
           <span className="text-[11px] text-gray-500">lượt</span>
         </div>
       </div>
-      <ul className="grid w-full gap-1.5 text-xs">
+      <ul className="grid w-full min-w-0 flex-1 gap-1.5 text-xs">
         {data.map((d, i) => (
           <li key={d.key} className="flex items-center gap-2">
             <span
               className="h-2.5 w-2.5 shrink-0 rounded-sm"
               style={{ background: COLORS[i % COLORS.length] }}
             />
-            <span className="text-gray-600">{d.label}</span>
-            <span className="font-semibold text-gray-900">{d.views}</span>
+            <span className="min-w-0 truncate text-gray-600" title={d.label}>
+              {d.label.replace(/\s*\(.*?\)\s*/g, " ").trim()}
+            </span>
+            <span className="ml-auto shrink-0 font-semibold text-gray-900">
+              {d.views.toLocaleString("vi-VN")}
+            </span>
           </li>
         ))}
       </ul>

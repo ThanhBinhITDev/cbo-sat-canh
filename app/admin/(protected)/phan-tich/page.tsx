@@ -82,7 +82,7 @@ export default async function PageViewAnalytics() {
         </div>
 
         <div className="h-full xl:col-span-2">
-          <Panel className="h-full">
+          <Panel className="flex h-full flex-col">
             <PanelHead
               title="Khách đến từ đâu"
               subtitle="Nguồn truy cập 30 ngày gần nhất"
