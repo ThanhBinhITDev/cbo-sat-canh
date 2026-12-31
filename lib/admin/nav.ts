@@ -22,6 +22,7 @@ export const ADMIN_NAV: NavGroup[] = [
     label: "Tổng quan",
     items: [
       { href: "/admin", label: "Dashboard", roles: ["admin", "editor", "collaborator"], exact: true },
+      { href: "/admin/phan-tich", label: "Phân tích truy cập", roles: ["admin", "editor", "collaborator"], exact: true },
     ],
   },
   {

@@ -1,0 +1,186 @@
+/* ------------------------------------------------------------------ *
+ * Giao diện quản trị theo phong cách TailAdmin
+ * Chỉ áp cho khu vực .admin-shell — không ảnh hưởng giao diện khách.
+ * Màu vẫn đọc từ --brand-* để đổi bộ màu là đổi theo.
+ * ------------------------------------------------------------------ */
+
+.admin-shell {
+  --adm-bg: #f9fafb;
+  --adm-card: #ffffff;
+  --adm-border: #e5e7eb;
+  --adm-border-strong: #d1d5db;
+  --adm-text: #111827;
+  --adm-muted: #6b7280;
+  --adm-muted-soft: #9ca3af;
+  --adm-head: #f9fafb;
+  --adm-hover: #f3f4f6;
+  --adm-radius: 12px;
+}
+
+.admin-shell .card {
+  background: var(--adm-card);
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius);
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.05);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.admin-shell .card-hover:hover {
+  border-color: var(--adm-border-strong);
+  box-shadow: 0 4px 14px -4px rgb(16 24 40 / 0.12);
+  transform: none;
+}
+
+.admin-shell h1,
+.admin-shell h2,
+.admin-shell h3,
+.admin-shell h4 {
+  color: var(--adm-text);
+  letter-spacing: -0.01em;
+}
+
+.admin-shell .field-label,
+.admin-shell .label {
+  color: #374151;
+  font-weight: 500;
+  font-size: 0.8125rem;
+}
+
+.admin-shell .hint {
+  color: var(--adm-muted);
+}
+
+.admin-shell .input,
+.admin-shell .select,
+.admin-shell .textarea {
+  background: #fff;
+  border: 1px solid var(--adm-border);
+  border-radius: 8px;
+  padding: 0.55rem 0.8rem;
+  font-size: 0.875rem;
+  color: var(--adm-text);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.admin-shell .input:focus,
+.admin-shell .select:focus,
+.admin-shell .textarea:focus {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--brand-primary) 18%, transparent);
+}
+
+.admin-shell .input::placeholder,
+.admin-shell .textarea::placeholder {
+  color: var(--adm-muted-soft);
+}
+
+/* Bảng kiểu TailAdmin */
+.admin-shell .table-admin {
+  font-size: 0.875rem;
+}
+
+.admin-shell .table-admin thead th {
+  text-align: left;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--adm-muted);
+  padding: 0.7rem 1rem;
+  background: var(--adm-head);
+  border-bottom: 1px solid var(--adm-border);
+  white-space: nowrap;
+}
+
+.admin-shell .table-admin tbody td {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--adm-border);
+  vertical-align: middle;
+  color: var(--adm-text);
+}
+
+.admin-shell .table-admin tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.admin-shell .table-admin tbody tr:hover {
+  background: var(--adm-hover);
+}
+
+.admin-shell .tbl-scroll th:first-child,
+.admin-shell .tbl-scroll td:first-child {
+  background: var(--adm-card);
+}
+.admin-shell .tbl-scroll thead th:first-child {
+  background: var(--adm-head);
+}
+.admin-shell .tbl-scroll tbody tr:hover td:first-child {
+  background: var(--adm-hover);
+}
+
+/* Badge mềm kiểu TailAdmin */
+.admin-shell .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.admin-shell .badge-green {
+  background: #ecfdf3;
+  color: #027a48;
+}
+.admin-shell .badge-yellow {
+  background: #fffaeb;
+  color: #b54708;
+}
+.admin-shell .badge-blue {
+  background: #eff8ff;
+  color: #175cd3;
+}
+.admin-shell .badge-gray {
+  background: #f2f4f7;
+  color: #344054;
+}
+.admin-shell .badge-red {
+  background: #fef3f2;
+  color: #b42318;
+}
+
+/* Cảnh báo */
+.admin-shell .alert-error,
+.admin-shell .alert-ok,
+.admin-shell .alert-warn {
+  border-radius: 10px;
+  font-weight: 500;
+  font-size: 0.8125rem;
+}
+
+/* Nút trong admin gọn hơn */
+.admin-shell .btn {
+  border-radius: 8px;
+  font-weight: 600;
+  padding: 0.55rem 1rem;
+  font-size: 0.875rem;
+}
+.admin-shell .btn-ghost:hover {
+  background: var(--adm-hover);
+  border-color: var(--adm-border-strong);
+  color: var(--adm-text);
+}
+
+/* Thanh cuộn tối trong sidebar */
+.admin-shell aside nav::-webkit-scrollbar-thumb {
+  background: #374151;
+}
+
+/* Card panel head đồng bộ */
+.admin-shell .card > .border-b {
+  border-color: var(--adm-border);
+}

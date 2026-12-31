@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "sweetalert2/dist/sweetalert2.min.css";
+@import "./admin-shell.css";
 
 /* ------------------------------------------------------------------ *
  * Hệ màu nhận diện Tổ chức dựa vào cộng đồng CBO Sát Cánh

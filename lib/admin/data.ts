@@ -292,6 +292,54 @@ export async function getMessagesPerDay(): Promise<AdminValue<number[]>> {
   return { ok: true, value: counts };
 }
 
+/* ------------------------------------------------------------------ *
+ * Lượt truy cập (page_views)
+ * ------------------------------------------------------------------ */
+
+export type PageViewDay = { day: string; views: number; visitors: number };
+export type PageViewTop = { path: string; views: number };
+
+export type PageViewStats = {
+  today: number;
+  todayVisitors: number;
+  last7: number;
+  last30: number;
+  daily: PageViewDay[];
+  top: PageViewTop[];
+};
+
+export async function getPageViewStats(): Promise<AdminValue<PageViewStats>> {
+  if (!isSupabaseConfigured) {
+    return failValue(NOT_CONFIGURED.message, NOT_CONFIGURED.detail);
+  }
+  const supabase = await createClient();
+  if (!supabase) return failValue(NOT_CONFIGURED.message, NOT_CONFIGURED.detail);
+
+  const { data, error } = await supabase.rpc("page_view_stats");
+  if (error) {
+    if (
+      error.code === "42501" ||
+      /forbidden|permission denied/i.test(error.message)
+    ) {
+      return failValue("Bạn không có quyền xem thống kê truy cập.", error.message);
+    }
+    return failValue("Không tải được thống kê lượt truy cập.", error.message);
+  }
+
+  const raw = (data ?? {}) as Partial<PageViewStats>;
+  return {
+    ok: true,
+    value: {
+      today: Number(raw.today ?? 0),
+      todayVisitors: Number(raw.todayVisitors ?? 0),
+      last7: Number(raw.last7 ?? 0),
+      last30: Number(raw.last30 ?? 0),
+      daily: Array.isArray(raw.daily) ? raw.daily : [],
+      top: Array.isArray(raw.top) ? raw.top : [],
+    },
+  };
+}
+
 export type LinkCounts = {
   newMessages: number;
   posts: number;
