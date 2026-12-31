@@ -32,6 +32,18 @@ function fmtDay(day: string): string {
   return `${d}/${m}`;
 }
 
+/** Nhãn thân thiện cho đường dẫn: "/" → "Trang chủ". */
+function prettyPath(path: string): string {
+  if (path === "/") return "Trang chủ";
+  if (path === "/tin-tuc") return "Tin tức";
+  if (path === "/lien-he") return "Liên hệ";
+  if (path === "/dang-ky") return "Đăng ký";
+  if (path === "/gui-the") return "Gửi thẻ";
+  if (path === "/tao-the") return "Tạo thẻ";
+  if (path.startsWith("/tin-tuc/")) return `Bài: ${path.slice("/tin-tuc/".length)}`;
+  return path;
+}
+
 const tooltipStyle = {
   borderRadius: 10,
   border: "1px solid #e5e7eb",
@@ -183,7 +195,7 @@ export function TopPagesChart({
     <div className="h-[260px] w-full">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
-          data={data}
+          data={data.map((d) => ({ ...d, label: prettyPath(d.path) }))}
           layout="vertical"
           margin={{ top: 4, right: 16, left: 8, bottom: 0 }}
         >
@@ -197,8 +209,8 @@ export function TopPagesChart({
           />
           <YAxis
             type="category"
-            dataKey="path"
-            width={130}
+            dataKey="label"
+            width={150}
             tick={{ fontSize: 11, fill: "#374151" }}
             axisLine={false}
             tickLine={false}
