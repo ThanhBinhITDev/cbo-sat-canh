@@ -131,8 +131,12 @@ export default function TetLoader({ fading = false, text = "" }: Props) {
           <img key={mascot} src={mascot} alt="" aria-hidden className="tet-loader-mascot" />
         </div>
 
-        <h2 className="tet-loader-title">Xuân Đinh Mùi 2027</h2>
-        <p className="tet-loader-sub">An Khang · Thịnh Vượng · Sát Cánh</p>
+        <img
+          src="/images/tet-2027/logo-tet-ngang-trang.svg"
+          alt=""
+          aria-hidden
+          className="tet-loader-logo"
+        />
 
         <div className="tet-loader-bar" aria-hidden>
           <span />
