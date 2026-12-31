@@ -2,7 +2,6 @@ import { PageHeader, Panel, PanelHead, EmptyState } from "@/components/admin/ui"
 import { ErrorState } from "@/components/admin/States";
 import { VisitsChart, TopPagesChart } from "@/components/admin/AdminCharts";
 import SourcesPanel from "@/components/admin/SourcesPanel";
-import SourceCards from "@/components/admin/SourceCards";
 import { DecorStatCard } from "@/components/admin/StatCard";
 import { getPageViewStats } from "@/lib/admin/data";
 import { Eye, Users, TrendingUp, CalendarDays, FileText, Globe } from "lucide-react";
@@ -51,18 +50,6 @@ export default async function PageViewAnalytics() {
         <DecorStatCard icon={<Globe size={20} />} label="Nguồn truy cập" value={stats.sources.length} hint={`${sourcesTotal} lượt có nguồn`} tone="indigo" href="/admin/phan-tich" />
         <DecorStatCard icon={<TrendingUp size={20} />} label="Trung bình/ngày" value={avgPerDay} hint="lượt xem" tone="pink" href="/admin/phan-tich" />
       </div>
-
-      {stats.sources.length > 0 && (
-        <Panel>
-          <PanelHead
-            title="Khách truy cập từ đâu"
-            subtitle="Từng nguồn một thẻ — 30 ngày gần nhất"
-          />
-          <div className="p-4">
-            <SourceCards data={stats.sources} />
-          </div>
-        </Panel>
-      )}
 
       <div className="grid items-stretch gap-4 xl:grid-cols-5">
         <div className="h-full xl:col-span-3">

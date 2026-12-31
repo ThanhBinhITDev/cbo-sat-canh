@@ -24,7 +24,6 @@ import {
   TopPagesChart,
   } from "@/components/admin/AdminCharts";
 import SourcesPanel from "@/components/admin/SourcesPanel";
-import SourceCards from "@/components/admin/SourceCards";
 import { DecorStatCard } from "@/components/admin/StatCard";
 import {
   checkTables,
@@ -241,19 +240,6 @@ export default async function AdminDashboard({
               </div>
             </Panel>
           </div>
-
-          {/* Thẻ từng nguồn khách */}
-          {views && views.sources.length > 0 && (
-            <Panel>
-              <PanelHead
-                title="Khách truy cập từ đâu"
-                subtitle="Từng nguồn một thẻ — 30 ngày gần nhất"
-              />
-              <div className="p-4">
-                <SourceCards data={views.sources} />
-              </div>
-            </Panel>
-          )}
 
           {/* Biểu đồ hàng 3: nguồn khách */}
           <Panel>
