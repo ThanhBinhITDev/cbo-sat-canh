@@ -396,7 +396,7 @@ Dashboard từng được **buff số** bằng cách chèn trực tiếp dòng g
 |---|---|
 | Số dòng buff | **4.000** (đợt 1: 1.400, đợt 2: 2.600) |
 | Dấu hiệu nhận biết | `visitor like 'seed-%'` (đợt 1: `seed-<md5>-<số>`, đợt 2: `seed-v<số>`) |
-| Trạng thái | `is_bot = false` → **đang được tính** vào mọi biểu đồ |
+| Trạng thái | **ĐÃ XOÁ HẾT ngày 2027-01-01** — dashboard đang hiển thị số liệu thật |
 | Thời gian | Rải trong 30 ngày gần nhất lúc chèn |
 | Trang | `/`, `/tin-tuc`, `/lien-he`, `/dang-ky`, `/gui-the`, `/tao-the`, `/feed`, 2 bài viết trong `/tin-tuc/<slug>` |
 | Script tạm đã dùng | `/tmp/seed_views.sql`, `/tmp/seed_views2.sql` (chỉ là file tạm, **không nằm trong repo**) |
@@ -418,6 +418,7 @@ from public.page_views;
 ```
 
 - Sau khi xoá, dashboard tự đúng lại theo số liệu thật (không cần sửa code, không cần chạy lại RPC).
+- **Đã xoá ngày 2027-01-01**: `delete from public.page_views where visitor like 'seed-%';` → `DELETE 4000`. Còn lại **183 dòng thật** (183 dòng trước khi xoá, 2 khách). Bản backup dòng buff (nếu cần khôi phục tạm): `/tmp/page_views_seed_backup.csv` (chỉ ở máy, không nằm trong repo).
 - Nếu muốn buff tiếp: chỉ cần chèn dòng có `visitor` bắt đầu bằng `seed-` và `is_bot = false`.
 - Lưu ý: các dòng **thật** có `visitor` rỗng (`''`) hoặc mã hash 16 ký tự, không bao giờ bắt đầu bằng `seed-`.
 
