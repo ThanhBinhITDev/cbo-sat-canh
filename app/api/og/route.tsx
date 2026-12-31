@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { getSettings } from "@/lib/settings";
 import { normalizeTheme, DEFAULT_THEME } from "@/lib/theme";
-import { SITE_NAME } from "@/lib/env";
+import { normalizeSite } from "@/lib/site";
 
 export const runtime = "nodejs";
 
@@ -29,12 +29,13 @@ function clip(text: string, max: number) {
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
-  const title = clip(searchParams.get("title") || SITE_NAME, 140);
+  const settings = await getSettings().catch(() => null);
+  const siteInfo = normalizeSite(settings?.site);
+  const title = clip(searchParams.get("title") || siteInfo.name, 140);
   const description = clip(searchParams.get("description") || "", 200);
   const category = clip(searchParams.get("category") || "", 40);
-  const site = clip(searchParams.get("site") || SITE_NAME, 60);
+  const site = clip(searchParams.get("site") || siteInfo.name, 60);
 
-  const settings = await getSettings().catch(() => null);
   const theme = settings
     ? normalizeTheme((settings as Record<string, unknown>).theme)
     : DEFAULT_THEME;

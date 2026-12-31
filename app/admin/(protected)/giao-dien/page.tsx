@@ -2,6 +2,7 @@ import { Palette, MonitorSmartphone } from "lucide-react";
 import { Flash, PageHeader } from "@/components/admin/ui";
 import ThemeEditor from "@/components/admin/ThemeEditor";
 import BrandSettings from "@/components/admin/BrandSettings";
+import SiteSettings from "@/components/admin/SiteSettings";
 import CardPrintSettings from "@/components/admin/CardPrintSettings";
 import CardPublicSettings from "@/components/admin/CardPublicSettings";
 import LoaderSettings from "@/components/admin/LoaderSettings";
@@ -9,6 +10,7 @@ import ToastSettings from "@/components/admin/ToastSettings";
 import { getSettings } from "@/lib/settings";
 import { normalizeTheme } from "@/lib/theme";
 import { normalizeBrand } from "@/lib/brand";
+import { normalizeSite } from "@/lib/site";
 import {
   normalizeCardPrintSettings,
   normalizeCardPublicEnabled,
@@ -23,6 +25,7 @@ export default async function ThemeAdminPage({
   const settings = await getSettings();
   const theme = normalizeTheme(settings.theme);
   const brand = normalizeBrand(settings.brand);
+  const site = normalizeSite(settings.site);
   const loader = normalizeLoader(settings.loader);
   const toastCfg = normalizeToast(settings.toast);
   const cardPrint = normalizeCardPrintSettings(settings.card_print);
@@ -55,6 +58,8 @@ export default async function ThemeAdminPage({
 
       <BrandSettings key={JSON.stringify(brand)} initial={brand} />
       <div className="mt-5" />
+      <SiteSettings key={site.name} initial={site} />
+      <div className="mt-5" />
       <CardPublicSettings key={String(cardPublicEnabled)} initial={cardPublicEnabled} />
       <div className="mt-5" />
       <CardPrintSettings
@@ -66,7 +71,7 @@ export default async function ThemeAdminPage({
       <div className="mt-5" />
       <ToastSettings key={JSON.stringify(toastCfg)} initial={toastCfg} />
       <div className="mt-5" />
-      <ThemeEditor initial={theme} />
+      <ThemeEditor initial={theme} siteName={site.name} />
     </>
   );
 }

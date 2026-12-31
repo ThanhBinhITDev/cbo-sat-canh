@@ -13,7 +13,6 @@ import PostAuthor from "@/components/site/PostAuthor";
 import { getPostBySlug, getPosts } from "@/lib/content";
 import { getContent, absoluteUrl } from "@/lib/settings";
 import { CATEGORY_LABELS } from "@/lib/types";
-import { SITE_NAME } from "@/lib/env";
 import { cleanPostHtml, htmlToText } from "@/lib/sanitize";
 import { ogImageUrl } from "@/lib/og";
 import CopyLinkButton from "@/components/site/CopyLinkButton";
@@ -31,11 +30,12 @@ export async function generateMetadata({
   const post = await getPostBySlug(slug);
   if (!post) return { title: "Không tìm thấy bài viết" };
 
+  const { site } = await getContent();
   const title = post.meta_title || post.title;
   const description =
     post.meta_description ||
     post.excerpt ||
-    `${SITE_NAME} — tin tức và hoạt động cộng đồng`;
+    `${site.name} — tin tức và hoạt động cộng đồng`;
 
   // Có ảnh bìa → dùng ảnh thật; không có → sinh ảnh động kèm tiêu đề + mô tả.
   const imageUrl = post.cover_url
@@ -54,7 +54,7 @@ export async function generateMetadata({
     openGraph: {
       type: "article",
       locale: "vi_VN",
-      siteName: SITE_NAME,
+      siteName: site.name,
       title,
       description,
       url: absoluteUrl(`/tin-tuc/${post.slug}`),
@@ -97,7 +97,7 @@ export default async function PostPage({ params }: PageProps<"/tin-tuc/[slug]">)
 
   return (
     <>
-      <Header header={content.header} logoUrl={content.brand.logoWide} />
+      <Header header={content.header} logoUrl={content.brand.logoWide} siteName={content.site.name} />
       <main className="flex-1 pt-0">
         <div
           className="border-b border-line"
@@ -218,6 +218,7 @@ export default async function PostPage({ params }: PageProps<"/tin-tuc/[slug]">)
       <Footer
         contact={content.contact}
         logoUrl={content.brand.logoWide}
+        siteName={content.site.name}
         slogan={content.footer.slogan}
         copyright={content.footer.copyright}
         address={content.contact.address}

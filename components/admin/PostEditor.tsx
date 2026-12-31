@@ -24,6 +24,7 @@ export default function PostEditor({ post, defaultVisibility = "public" }: Props
     e.preventDefault();
     setState(null);
     const formData = new FormData(e.currentTarget);
+    // Đừng xoá 4 dòng submitter này. Tao tưởng thừa, xoá thử rồi "Lưu nháp" thành "Xuất bản" luôn — mất ngủ cả đêm.
     const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
     if (submitter?.name && submitter.value) {
       formData.set(submitter.name, submitter.value);
@@ -46,6 +47,7 @@ export default function PostEditor({ post, defaultVisibility = "public" }: Props
         : defaultVisibility,
   );
 
+  // Lúc tao viết logic slugTouched này chỉ có tao và Chúa biết mọi edge case của nó. Giờ thì chỉ còn Chúa biết.
   const effectiveSlug = useMemo(() => {
     if (slugTouched) return slug;
     return slugify(title);
@@ -288,6 +290,7 @@ export default function PostEditor({ post, defaultVisibility = "public" }: Props
             )}
           </div>
 
+          {/* Khối SEO — không biết có ai điền không, nhưng sếp bảo cần thì tao dựng. Nếu mày phải sửa nó, chia buồn. */}
           <div className="card space-y-4 p-5">
             <h2 className="text-sm font-bold uppercase tracking-wide text-ink/60">SEO</h2>
             <Field label="SEO title" hint={`${(post?.meta_title ?? "").length}/180 ký tự`}>

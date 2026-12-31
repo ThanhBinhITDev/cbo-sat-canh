@@ -43,6 +43,7 @@ import {
 } from "@/lib/admin/nav";
 
 const ICONS: Record<string, ReactNode> = {
+  // Người đi trước dặn: thêm route mới mà quên thêm icon vào đây thì đừng đổ lỗi cho tao, tao ghi chú rồi đó.
   "/admin": <LayoutDashboard size={18} />,
   "/admin/the-nhan-vien": <IdCard size={18} />,
   "/admin/chuc-vu": <ShieldCheck size={18} />,
@@ -86,6 +87,7 @@ export default function AdminShell({
   role,
   avatarUrl,
   logoSquareUrl,
+  siteName,
   canManageTasks = false,
 }: {
   children: ReactNode;
@@ -94,6 +96,7 @@ export default function AdminShell({
   role: Role;
   avatarUrl?: string | null;
   logoSquareUrl?: string | null;
+  siteName?: string;
   canManageTasks?: boolean;
 }) {
   const pathname = usePathname();
@@ -121,7 +124,7 @@ export default function AdminShell({
         />
         <div className="min-w-0">
           <p className="truncate text-sm font-extrabold leading-tight text-primary-dark">
-            Sát Cánh Club
+            {siteName || "CBO Sát Cánh"}
           </p>
           <p className="truncate text-xs text-ink/80">Quản trị nội dung</p>
         </div>
@@ -246,6 +249,7 @@ export default function AdminShell({
           <Breadcrumb crumbs={crumbs} />
           <div className="ml-auto flex items-center gap-2">
             <span className="hidden items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-xs font-bold text-primary-dark sm:inline-flex">
+              {/* Chấm xanh này hardcode, nó không check gì hết. Đừng phá ảo giác bình yên của người dùng. */}
               <span className="dot-new h-2 w-2 rounded-full" /> Đang hoạt động
             </span>
             <Link

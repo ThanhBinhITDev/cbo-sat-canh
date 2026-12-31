@@ -4,9 +4,9 @@ import { useState, type CSSProperties, type FormEvent } from "react";
 import { RotateCcw, Palette, CheckCircle2 } from "lucide-react";
 import { saveTheme } from "@/lib/admin/actions";
 import { submitWithToast } from "@/lib/admin/submit-with-toast";
-import { DEFAULT_THEME, THEME_PRESETS, type Theme } from "@/lib/theme";
+import { CLASSIC_THEME, DEFAULT_THEME, THEME_PRESETS, type Theme } from "@/lib/theme";
 
-type Props = { initial: Theme };
+type Props = { initial: Theme; siteName?: string };
 
 const COLORS: { key: keyof Theme; label: string; hint: string }[] = [
   { key: "primary", label: "Màu chính", hint: "Nút bấm, link, tiêu đề nhấn" },
@@ -18,7 +18,7 @@ const COLORS: { key: keyof Theme; label: string; hint: string }[] = [
   { key: "line", label: "Màu viền", hint: "Đường phân cách" },
 ];
 
-export default function ThemeEditor({ initial }: Props) {
+export default function ThemeEditor({ initial, siteName }: Props) {
   const [theme, setTheme] = useState<Theme>(() => ({ ...DEFAULT_THEME, ...initial }));
   const set = <K extends keyof Theme>(key: K, value: Theme[K]) => {
     setTheme((prev) => ({ ...prev, [key]: value }));
@@ -141,7 +141,14 @@ export default function ThemeEditor({ initial }: Props) {
               onClick={() => setTheme({ ...DEFAULT_THEME })}
               className="btn btn-ghost py-2.5 text-sm"
             >
-              <RotateCcw size={16} /> Khôi phục màu nhận diện
+              <RotateCcw size={16} /> Màu Tết 2027
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme({ ...CLASSIC_THEME })}
+              className="btn btn-ghost py-2.5 text-sm"
+            >
+              <RotateCcw size={16} /> Khôi phục màu xanh gốc
             </button>
           </div>
         </div>
@@ -158,7 +165,7 @@ export default function ThemeEditor({ initial }: Props) {
           <div style={previewStyle} className="bg-[var(--brand-surface)] p-5">
             <div className="rounded-[var(--brand-radius)] bg-[var(--brand-muted)] p-4">
               <p className="text-sm font-bold text-[var(--brand-dark)]">
-                Sát Cánh Club
+                {siteName || "CBO Sát Cánh"}
               </p>
               <p className="mt-1 text-sm text-[var(--brand-ink)]">
                 Mỗi hành động yêu thương đều có thể tạo nên thay đổi ý nghĩa.

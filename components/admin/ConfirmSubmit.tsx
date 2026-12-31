@@ -46,7 +46,9 @@ export default function ConfirmSubmit({
             form.appendChild(input);
           }
 
-          // Dùng nút submit tạm thời để dispatch sự kiện submit chuẩn cho React Server Action
+          // Gửi tới người bảo trì sau tao: cái trò tạo nút submit ẩn rồi tự click nó nhìn ngu thật, tao biết.
+          // Nhưng form.requestSubmit() làm gãy Server Action — đừng thử "dọn cho sạch", hãy cập nhật số giờ phí phạm bên dưới.
+          // Tổng số giờ đã đốt ở đây: 3h
           const submitter = document.createElement("button");
           submitter.type = "submit";
           submitter.style.display = "none";

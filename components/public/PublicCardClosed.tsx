@@ -10,7 +10,7 @@ type Content = Awaited<ReturnType<typeof getContent>>;
 export default function PublicCardClosed({ content }: { content: Content }) {
   return (
     <>
-      <Header header={content.header} logoUrl={content.brand.logoWide} />
+      <Header header={content.header} logoUrl={content.brand.logoWide} siteName={content.site.name} />
       <main className="flex-1">
         <div className="border-b border-line" style={{ background: "var(--brand-muted)" }}>
           <div className="container-site py-16 text-center">
@@ -42,6 +42,7 @@ export default function PublicCardClosed({ content }: { content: Content }) {
       <Footer
         contact={content.contact}
         logoUrl={content.brand.logoWide}
+        siteName={content.site.name}
         slogan={content.footer.slogan}
         copyright={content.footer.copyright}
         address={content.contact.address}

@@ -1,11 +1,6 @@
 import QRCode from "qrcode";
-import {
-  CARD_MM,
-  CARD_ORG_BRAND,
-  CARD_ORG_LABEL,
-  CARD_SIZES,
-  type CardView,
-} from "./model";
+import { CARD_MM, CARD_SIZES, type CardView } from "./model";
+import { DEFAULT_SITE_NAME } from "@/lib/site";
 
 /* ------------------------------------------------------------------ *
  * Thẻ nhân viên dọc — 2 cỡ (54×86 mm và 72×102 mm), 2 kiểu
@@ -164,6 +159,72 @@ function fitFontSize(
     size -= 1;
   }
   return size;
+}
+
+/** Tên tổ chức admin đặt trong /admin/giao-dien (layout gắn data-site-name). */
+export function readCardOrgName(): string {
+  if (typeof document === "undefined") return DEFAULT_SITE_NAME;
+  const dom = document.documentElement.dataset.siteName;
+  return (dom || "").trim() || DEFAULT_SITE_NAME;
+}
+
+/** Chữ viết tắt hiển thị khi chưa có ảnh logo (ưu tiên từ viết hoa trong tên, vd "CBO"). */
+function orgMark(name: string): string {
+  const words = name.split(/\s+/).filter(Boolean);
+  const caps = words.filter((w) => w.length >= 2 && w === w.toUpperCase() && w !== w.toLowerCase());
+  if (caps.length) return caps.join(" ").slice(0, 12);
+  if (words.length === 1) return words[0].slice(0, 3).toUpperCase();
+  return words
+    .slice(0, 3)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
+}
+
+/** Chọn cỡ chữ + ngắt dòng tên tổ chức (thường 1–2 dòng) cho vừa bề rộng thẻ. */
+function layoutOrgLines(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  start: number,
+  min: number,
+  weight: string,
+  family: string,
+  maxLines: number,
+): { lines: string[]; size: number } {
+  let size = start;
+  ctx.font = `${weight} ${size}px ${family}`;
+  let lines = wrapLines(ctx, text, maxWidth, maxLines);
+  while (size > min && lines.join(" ") !== text) {
+    size -= 1;
+    ctx.font = `${weight} ${size}px ${family}`;
+    lines = wrapLines(ctx, text, maxWidth, maxLines);
+  }
+  return { lines, size };
+}
+
+/** Vẽ các dòng tên tổ chức căn giữa; trả về toạ độ y dưới cùng đã dùng. */
+function drawOrgLines(
+  ctx: CanvasRenderingContext2D,
+  lines: string[],
+  size: number,
+  cx: number,
+  startY: number,
+  color: string,
+): number {
+  ctx.fillStyle = color;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  let y = startY;
+  for (const line of lines) {
+    const m = ctx.measureText(line);
+    const asc = m.actualBoundingBoxAscent || size * 0.8;
+    const desc = m.actualBoundingBoxDescent || size * 0.2;
+    y += asc;
+    ctx.fillText(line, cx, y);
+    y += desc + Math.round(size * 0.16);
+  }
+  return y - Math.round(size * 0.16);
 }
 
 /** Cắt ảnh theo khung (cover) — không méo tỉ lệ. */
@@ -603,54 +664,40 @@ export async function drawCard(
     ctx.fillStyle = view.style === "executive" ? "#FFFFFF" : theme.primary;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = `800 ${Math.round(dh * 0.44)}px ${family}`;
-    ctx.fillText("TNSC", W / 2, cursor + dh / 2);
+    const mark = orgMark(readCardOrgName());
+    const markSize = fitFontSize(
+      ctx,
+      mark,
+      dw * 0.82,
+      Math.round(dh * 0.44),
+      Math.round(dh * 0.2),
+      "800",
+      family,
+    );
+    ctx.font = `800 ${markSize}px ${family}`;
+    ctx.fillText(mark, W / 2, cursor + dh / 2);
     cursor += dh;
   }
 
-  /* ---------------- 2. Tên tổ chức (2 dòng) ---------------- */
+  /* ---------------- 2. Tên tổ chức (lấy từ cấu hình admin) ---------------- */
   ctx.textAlign = "center";
   const orgSize = Math.max(12, Math.round(W * 0.034));
   cursor += Math.round(H * 0.02);
-  setLetterSpacing(ctx, "0.3px");
-  const labelSize = fitFontSize(
+  setLetterSpacing(ctx, "0px");
+  const org = layoutOrgLines(
     ctx,
-    CARD_ORG_LABEL,
-    innerW,
-    orgSize,
-    Math.round(orgSize * 0.7),
-    "600",
-    family,
-  );
-  const brandText = CARD_ORG_BRAND.toUpperCase();
-  const brandSize = fitFontSize(
-    ctx,
-    brandText,
+    readCardOrgName().toUpperCase(),
     innerW,
     Math.round(orgSize * 1.14),
-    Math.round(orgSize * 0.78),
+    Math.round(orgSize * 0.66),
     "800",
     family,
+    2,
   );
-  // Đặt theo baseline thật để dấu tiếng Việt không đè nhau.
+  ctx.font = `800 ${org.size}px ${family}`;
   ctx.textBaseline = "alphabetic";
-  ctx.font = `600 ${labelSize}px ${family}`;
-  const lf = ctx.measureText(CARD_ORG_LABEL);
-  const lfAsc = lf.actualBoundingBoxAscent || labelSize * 0.8;
-  const lfDesc = lf.actualBoundingBoxDescent || labelSize * 0.2;
-  const labelBaseline = cursor + lfAsc;
-  ctx.fillStyle = P.headerLabel;
-  ctx.fillText(CARD_ORG_LABEL, W / 2, labelBaseline);
-  ctx.font = `800 ${brandSize}px ${family}`;
-  const bf = ctx.measureText(brandText);
-  const bfAsc = bf.actualBoundingBoxAscent || brandSize * 0.8;
-  const bfDesc = bf.actualBoundingBoxDescent || brandSize * 0.2;
-  const brandGap = Math.round(orgSize * 0.4);
-  const brandBaseline = labelBaseline + lfDesc + brandGap + bfAsc;
-  ctx.fillStyle = P.headerBrand;
-  ctx.fillText(brandText, W / 2, brandBaseline);
-  cursor = brandBaseline + bfDesc + Math.round(orgSize * 0.45);
-  setLetterSpacing(ctx, "0px");
+  cursor = drawOrgLines(ctx, org.lines, org.size, W / 2, cursor, P.headerBrand);
+  cursor += Math.round(orgSize * 0.45);
   ctx.textBaseline = "top";
 
   /* ---------------- 3. Ảnh đại diện ---------------- */
@@ -839,47 +886,30 @@ export async function drawCardBack(
   const orgSize = Math.max(12, Math.round(W * 0.03));
   cursor += Math.round(orgSize * 1.1);
   ctx.textAlign = "center";
-  setLetterSpacing(ctx, "0.6px");
-  const labelSize = fitFontSize(
+  setLetterSpacing(ctx, "0px");
+  const org = layoutOrgLines(
     ctx,
-    CARD_ORG_LABEL,
-    innerW,
-    Math.round(orgSize * 0.78),
-    Math.round(orgSize * 0.5),
-    "500",
-    family,
-  );
-  const brandText = CARD_ORG_BRAND.toUpperCase();
-  const brandSize = fitFontSize(
-    ctx,
-    brandText,
+    readCardOrgName().toUpperCase(),
     innerW,
     Math.round(orgSize * 1.27),
-    Math.round(orgSize * 0.72),
+    Math.round(orgSize * 0.68),
     "800",
     family,
+    2,
   );
-  // Đặt theo baseline thật để dấu tiếng Việt không đè nhau.
+  ctx.font = `800 ${org.size}px ${family}`;
   ctx.textBaseline = "alphabetic";
-  ctx.font = `500 ${labelSize}px ${family}`;
-  const lf = ctx.measureText(CARD_ORG_LABEL);
-  const lfAsc = lf.actualBoundingBoxAscent || labelSize * 0.8;
-  const lfDesc = lf.actualBoundingBoxDescent || labelSize * 0.2;
-  const labelBaseline = cursor + lfAsc;
-  ctx.fillStyle = dark ? "rgba(255,255,255,0.7)" : P.headerLabel;
-  ctx.fillText(CARD_ORG_LABEL, W / 2, labelBaseline);
-  ctx.font = `800 ${brandSize}px ${family}`;
-  const bf = ctx.measureText(brandText);
-  const bfAsc = bf.actualBoundingBoxAscent || brandSize * 0.8;
-  const bfDesc = bf.actualBoundingBoxDescent || brandSize * 0.2;
-  const brandGap = Math.round(orgSize * 0.42);
-  const brandBaseline = labelBaseline + lfDesc + brandGap + bfAsc;
-  ctx.fillStyle = dark ? "#FFFFFF" : P.headerBrand;
-  ctx.fillText(brandText, W / 2, brandBaseline);
-  cursor = brandBaseline + bfDesc + Math.round(orgSize * 0.28);
+  cursor = drawOrgLines(
+    ctx,
+    org.lines,
+    org.size,
+    W / 2,
+    cursor,
+    dark ? "#FFFFFF" : P.headerBrand,
+  );
+  cursor += Math.round(orgSize * 0.28);
 
-  cursor += Math.round(brandSize * 0.9);
-  setLetterSpacing(ctx, "0px");
+  cursor += Math.round(org.size * 0.9);
   ctx.textBaseline = "top";
 
   const guideTitleSize = Math.round(W * 0.024);

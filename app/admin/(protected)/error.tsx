@@ -3,7 +3,10 @@
 import { useEffect } from "react";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 
-/** Bắt lỗi bất ngờ trong khu quản trị để hiện thông báo thay vì trang trắng. */
+/**
+ * Bắt lỗi bất ngờ trong khu quản trị để hiện thông báo thay vì trang trắng.
+ * Dành cho dev đến sau: tao đã cố hết sức để lỗi không lọt tới đây. Phần còn lại giao cho mày và Chúa.
+ */
 export default function AdminError({
   error,
   reset,
@@ -12,6 +15,7 @@ export default function AdminError({
   reset: () => void;
 }) {
   useEffect(() => {
+    // Nhìn thấy dòng này trong console nghĩa là có chuyện rồi đó. Đừng hoảng, đổ tại cache trước.
     console.error("[admin] lỗi không xử lý:", error);
   }, [error]);
 

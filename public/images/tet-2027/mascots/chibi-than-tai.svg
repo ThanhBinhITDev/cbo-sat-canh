@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 240" fill="none">
+  <defs>
+    <linearGradient id="ttRed" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E61C34"/>
+      <stop offset="100%" stop-color="#96081A"/>
+    </linearGradient>
+    <linearGradient id="ttGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF099"/>
+      <stop offset="55%" stop-color="#FFC300"/>
+      <stop offset="100%" stop-color="#D98200"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="110" cy="222" rx="56" ry="9" fill="#7A0A1A" opacity="0.18"/>
+  <!-- Mũ cánh chuồn Thần Tài -->
+  <ellipse cx="40" cy="64" rx="26" ry="11" fill="url(#ttRed)" stroke="#5B2A1E" stroke-width="3"/>
+  <ellipse cx="180" cy="64" rx="26" ry="11" fill="url(#ttRed)" stroke="#5B2A1E" stroke-width="3"/>
+  <path d="M64 74 C68 34, 152 34, 156 74 Z" fill="url(#ttRed)" stroke="#5B2A1E" stroke-width="3.5"/>
+  <rect x="60" y="64" width="100" height="14" rx="7" fill="url(#ttGold)" stroke="#5B2A1E" stroke-width="3"/>
+  <circle cx="110" cy="52" r="10" fill="url(#ttGold)" stroke="#5B2A1E" stroke-width="2.5"/>
+  <!-- Áo quan đỏ viền vàng -->
+  <path d="M56 150 C52 184, 56 208, 68 216 L152 216 C164 208, 168 184, 164 150 Z" fill="url(#ttRed)" stroke="#5B2A1E" stroke-width="3.5"/>
+  <rect x="60" y="182" width="100" height="12" rx="4" fill="url(#ttGold)" stroke="#5B2A1E" stroke-width="2.5"/>
+  <rect x="98" y="179" width="24" height="18" rx="4" fill="#FFF3C4" stroke="#5B2A1E" stroke-width="2.5"/>
+  <!-- Mặt tròn phúc hậu -->
+  <circle cx="110" cy="112" r="46" fill="#FFE0C2" stroke="#5B2A1E" stroke-width="3.5"/>
+  <!-- Mắt cười phúc hậu -->
+  <path d="M84 108 Q92 98 100 108" stroke="#3B1A14" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M120 108 Q128 98 136 108" stroke="#3B1A14" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <ellipse cx="78" cy="118" rx="9" ry="5.5" fill="#FF8FA3" opacity="0.65"/>
+  <ellipse cx="142" cy="118" rx="9" ry="5.5" fill="#FF8FA3" opacity="0.65"/>
+  <!-- Râu trắng mềm -->
+  <path d="M74 128 C74 156, 94 166, 110 166 C126 166, 146 156, 146 128 C134 138, 122 132, 110 138 C98 132, 86 138, 74 128 Z" fill="#FFFFFF" stroke="#5B2A1E" stroke-width="3"/>
+  <path d="M98 128 Q110 138 122 128" stroke="#C8102E" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <!-- Thỏi vàng Kim Nguyên Bảo trên tay -->
+  <g transform="translate(72, 152)">
+    <path d="M10 18 C16 4, 60 4, 66 18 Z" fill="#FFE680" stroke="#5B2A1E" stroke-width="2.5"/>
+    <path d="M0 16 C12 24, 64 24, 76 16 L66 36 C52 42, 24 42, 10 36 Z" fill="url(#ttGold)" stroke="#5B2A1E" stroke-width="3" stroke-linejoin="round"/>
+  </g>
+  <circle cx="72" cy="182" r="10" fill="#FFE0C2" stroke="#5B2A1E" stroke-width="3"/>
+  <circle cx="148" cy="182" r="10" fill="#FFE0C2" stroke="#5B2A1E" stroke-width="3"/>
+  <!-- Tia sáng vàng -->
+  <path d="M174 124 L177 131 L184 134 L177 137 L174 144 L171 137 L164 134 L171 131 Z" fill="#FFD166"/>
+  <path d="M44 120 L46 126 L52 128 L46 130 L44 136 L42 130 L36 128 L42 126 Z" fill="#FFD166"/>
+</svg>

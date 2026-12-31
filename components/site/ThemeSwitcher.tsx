@@ -2,12 +2,22 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { Palette, RotateCcw, Check } from "lucide-react";
-import { DEFAULT_THEME, THEME_PRESETS, type Theme } from "@/lib/theme";
+import { Palette, RotateCcw, Check, Sparkles } from "lucide-react";
+import {
+  DEFAULT_THEME,
+  THEME_PRESETS,
+  THEME_VERSION,
+  type Theme,
+} from "@/lib/theme";
+import {
+  readTetEnabled,
+  setTetEnabled,
+  subscribeTetEnabled,
+} from "@/lib/tet";
 
 const KEY = "cbosc.theme.override";
 
-const FIELDS: { key: keyof Omit<Theme, "radius" | "fontScale">; label: string }[] = [
+const FIELDS: { key: keyof Omit<Theme, "radius" | "fontScale" | "version">; label: string }[] = [
   { key: "primary", label: "Màu chính" },
   { key: "dark", label: "Màu đậm" },
   { key: "ink", label: "Màu chữ" },
@@ -65,7 +75,7 @@ const subscribeMounted = () => () => {};
 
 type Pos = { right: number; top?: number; bottom?: number };
 
-/** Khách tự chỉnh màu — lưu trên máy họ (localStorage).
+/** Khách tự chỉnh màu & bật/tắt hiệu ứng Tết — lưu trên máy họ (localStorage).
  *  `variant="bar"`: nút gọn trong tầng trên navbar.
  *  `variant="menu"`: nút rộng trong menu trượt (điện thoại).
  *  Bảng điều khiển render qua portal, tự chọn mở xuống hay mở lên cho vừa màn hình. */
@@ -81,7 +91,6 @@ export default function ThemeSwitcher({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  // Giá trị nhị phân: false khi SSR/hydration, true sau khi gắn xong.
   const mounted = useSyncExternalStore(
     subscribeMounted,
     () => true,
@@ -92,6 +101,11 @@ export default function ThemeSwitcher({
     readOverride,
     () => null,
   );
+  const tetEnabled = useSyncExternalStore(
+    subscribeTetEnabled,
+    readTetEnabled,
+    () => true,
+  );
 
   const base = useMemo(
     () => (mounted ? readServerTheme() : { ...DEFAULT_THEME }),
@@ -101,8 +115,10 @@ export default function ThemeSwitcher({
   const storedTheme = useMemo(() => {
     if (!mounted || !overrideRaw) return null;
     try {
-      const parsed = JSON.parse(overrideRaw);
-      if (!parsed || typeof parsed !== "object") return null;
+      const parsed = JSON.parse(overrideRaw) as Record<string, unknown>;
+      if (!parsed || typeof parsed !== "object" || parsed.v !== THEME_VERSION) {
+        return null;
+      }
       return { ...base, ...(parsed as Partial<Theme>) } as Theme;
     } catch {
       return null;
@@ -117,7 +133,7 @@ export default function ThemeSwitcher({
     const vw = document.documentElement.clientWidth;
     const vh = document.documentElement.clientHeight;
     const gap = 8;
-    const estH = Math.min(vh * 0.7, 460) + gap;
+    const estH = Math.min(vh * 0.75, 520) + gap;
     const spaceBelow = vh - r.bottom;
     const openUp = spaceBelow < estH && r.top > spaceBelow;
     setPos({
@@ -166,7 +182,7 @@ export default function ThemeSwitcher({
   };
 
   const save = () => {
-    localStorage.setItem(KEY, JSON.stringify(theme));
+    localStorage.setItem(KEY, JSON.stringify({ ...theme, v: THEME_VERSION }));
     setSaved(true);
     window.setTimeout(() => setSaved(false), 2500);
   };
@@ -187,14 +203,54 @@ export default function ThemeSwitcher({
         style={{
           position: "fixed",
           right: pos.right,
-          zIndex: 50,
+          zIndex: 60,
           ...(pos.top != null ? { top: pos.top } : { bottom: pos.bottom }),
         }}
-        className="max-h-[70vh] w-[19rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border border-line bg-surface p-4 text-ink shadow-2xl"
+        className="max-h-[75vh] w-[20rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border border-line bg-surface p-4 text-ink shadow-2xl"
       >
         <p className="mb-3 text-sm font-bold text-primary-dark">
           Tùy chỉnh giao diện
         </p>
+
+        {/* Công tắc bật/tắt hiệu ứng & linh vật Tết 2027 */}
+        <div className="mb-4 rounded-xl border border-[#f5c542]/60 bg-gradient-to-r from-[#fff6df] to-[#fdebd0] p-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <img
+                src="/images/tet-2027/icon-2027.png"
+                alt=""
+                width={24}
+                height={24}
+                className="h-6 w-6 shrink-0 object-contain"
+              />
+              <div>
+                <p className="flex items-center gap-1 text-xs font-extrabold text-[#8c0d16]">
+                  <Sparkles size={12} className="text-[#d97706]" />
+                  Không khí Tết 2027
+                </p>
+                <p className="text-[0.7rem] leading-tight text-[#6b3428]">
+                  Hoa rơi, lồng đèn & linh vật chúc Tết
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={tetEnabled}
+              aria-label="Bật hoặc tắt hiệu ứng Tết 2027"
+              onClick={() => setTetEnabled(!tetEnabled)}
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
+                tetEnabled ? "bg-[#c8102e]" : "bg-ink/25"
+              }`}
+            >
+              <span
+                className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+                  tetEnabled ? "translate-x-6" : "translate-x-1"
+                }`}
+              />
+            </button>
+          </div>
+        </div>
 
         <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-ink/60">
           Mẫu có sẵn
@@ -298,7 +354,7 @@ export default function ThemeSwitcher({
           className="flex w-full items-center justify-center gap-2 rounded-xl border border-line px-4 py-3 text-sm font-semibold text-ink transition hover:border-primary hover:text-primary-dark"
         >
           <Palette size={17} aria-hidden />
-          <span>Tùy chỉnh màu sắc</span>
+          <span>Tùy chỉnh màu sắc & Tết</span>
         </button>
       ) : (
         <button
@@ -306,8 +362,8 @@ export default function ThemeSwitcher({
           type="button"
           onClick={toggle}
           aria-expanded={open}
-          aria-label="Tùy chỉnh giao diện"
-          title="Tùy chỉnh giao diện"
+          aria-label="Tùy chỉnh giao diện & hiệu ứng Tết"
+          title="Tùy chỉnh giao diện & hiệu ứng Tết"
           style={{
             borderColor: "currentColor",
             backgroundColor: "color-mix(in srgb, currentColor 14%, transparent)",

@@ -4,14 +4,18 @@ import LoginPanel from "@/components/admin/LoginPanel";
 import { getSessionUser } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
 import { normalizeBrand } from "@/lib/brand";
+import { normalizeSite } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Đăng nhập",
-  description: "Đăng nhập khu vực nội bộ của Câu lạc bộ Thanh Niên Trẻ Sát Cánh Cộng Đồng.",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const site = normalizeSite((await getSettings()).site);
+  return {
+    title: "Đăng nhập",
+    description: `Đăng nhập khu vực nội bộ của ${site.name}.`,
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function LoginPage({ searchParams }: PageProps<"/dang-nhap">) {
   const user = await getSessionUser();
@@ -26,7 +30,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/dang-nhap"
     !raw.includes("..")
       ? raw
       : "";
-  const brand = normalizeBrand((await getSettings()).brand);
+  const settings = await getSettings();
+  const brand = normalizeBrand(settings.brand);
+  const site = normalizeSite(settings.site);
 
-  return <LoginPanel logoSquareUrl={brand.logoSquare} redirectTo={den} />;
+  return <LoginPanel logoSquareUrl={brand.logoSquare} redirectTo={den} siteName={site.name} />;
 }

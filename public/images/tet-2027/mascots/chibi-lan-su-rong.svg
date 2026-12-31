@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 240" fill="none">
+  <defs>
+    <linearGradient id="lanRed" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F0243C"/>
+      <stop offset="100%" stop-color="#9E0B1C"/>
+    </linearGradient>
+    <linearGradient id="lanGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFE680"/>
+      <stop offset="100%" stop-color="#F0A500"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="110" cy="222" rx="56" ry="9" fill="#7A0A1A" opacity="0.18"/>
+  <!-- Bờm trắng bông quanh đầu lân -->
+  <g fill="#FFFDF7" stroke="#5B2A1E" stroke-width="3">
+    <circle cx="52" cy="86" r="18"/>
+    <circle cx="168" cy="86" r="18"/>
+    <circle cx="46" cy="118" r="17"/>
+    <circle cx="174" cy="118" r="17"/>
+    <circle cx="64" cy="56" r="16"/>
+    <circle cx="156" cy="56" r="16"/>
+  </g>
+  <!-- Thân múa lân -->
+  <path d="M68 156 C64 188, 68 208, 78 216 L142 216 C152 208, 156 188, 152 156 Z" fill="url(#lanRed)" stroke="#5B2A1E" stroke-width="3.5"/>
+  <path d="M84 156 L110 176 L136 156" fill="url(#lanGold)" stroke="#5B2A1E" stroke-width="2.5"/>
+  <ellipse cx="88" cy="217" rx="14" ry="8" fill="#F0A500" stroke="#5B2A1E" stroke-width="2.5"/>
+  <ellipse cx="132" cy="217" rx="14" ry="8" fill="#F0A500" stroke="#5B2A1E" stroke-width="2.5"/>
+  <!-- Đầu lân đỏ -->
+  <rect x="52" y="48" width="116" height="106" rx="46" fill="url(#lanRed)" stroke="#5B2A1E" stroke-width="3.5"/>
+  <!-- Sừng vàng giữa trán -->
+  <path d="M98 48 L110 20 L122 48 Z" fill="url(#lanGold)" stroke="#5B2A1E" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Họa tiết trán vàng -->
+  <circle cx="110" cy="66" r="11" fill="url(#lanGold)" stroke="#8F0A1B" stroke-width="2"/>
+  <circle cx="110" cy="66" r="5" fill="#E6243C"/>
+  <!-- Mắt lân to long lanh -->
+  <circle cx="84" cy="100" r="15" fill="#FFFFFF" stroke="#5B2A1E" stroke-width="3"/>
+  <circle cx="86" cy="100" r="9" fill="#2A120E"/>
+  <circle cx="82" cy="96" r="3.5" fill="#FFFFFF"/>
+  <circle cx="136" cy="100" r="15" fill="#FFFFFF" stroke="#5B2A1E" stroke-width="3"/>
+  <circle cx="134" cy="100" r="9" fill="#2A120E"/>
+  <circle cx="130" cy="96" r="3.5" fill="#FFFFFF"/>
+  <!-- Lông mày vàng -->
+  <path d="M68 80 Q84 70 98 82" stroke="url(#lanGold)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M122 82 Q136 70 152 80" stroke="url(#lanGold)" stroke-width="6" stroke-linecap="round"/>
+  <!-- Mũi lân vàng tròn -->
+  <ellipse cx="110" cy="116" rx="14" ry="10" fill="url(#lanGold)" stroke="#5B2A1E" stroke-width="2.5"/>
+  <!-- Miệng cười & cuộn chúc Tết -->
+  <path d="M84 134 Q110 152 136 134" fill="#5B0A14" stroke="#5B2A1E" stroke-width="3"/>
+  <!-- Cuộn giấy chúc Tết cầm tay -->
+  <g transform="translate(54, 168)">
+    <rect x="0" y="0" width="112" height="32" rx="7" fill="#FFF8E1" stroke="#5B2A1E" stroke-width="3"/>
+    <rect x="-6" y="-3" width="10" height="38" rx="4" fill="url(#lanGold)" stroke="#5B2A1E" stroke-width="2.5"/>
+    <rect x="108" y="-3" width="10" height="38" rx="4" fill="url(#lanGold)" stroke="#5B2A1E" stroke-width="2.5"/>
+    <text x="56" y="21" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="900" fill="#B80C1F">AN KHANG</text>
+  </g>
+</svg>

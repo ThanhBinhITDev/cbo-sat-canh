@@ -2,7 +2,7 @@
 @import "sweetalert2/dist/sweetalert2.min.css";
 
 /* ------------------------------------------------------------------ *
- * Hệ màu nhận diện CLB Thanh Niên Sát Cánh
+ * Hệ màu nhận diện Tổ chức dựa vào cộng đồng CBO Sát Cánh
  * --brand-*  : biến runtime, server ghi đè khi admin đổi màu,
  *              client ghi đè khi khách tự chỉnh (localStorage)
  * --color-*  : alias cho Tailwind (qua @theme inline) — luôn đọc --brand-*
@@ -740,7 +740,7 @@ select.select option {
 }
 
 /* ------------------------------------------------------------------ *
- * SweetAlert2 - Đồng bộ phong cách CLB Thanh Niên Sát Cánh
+ * SweetAlert2 - Đồng bộ phong cách Tổ chức dựa vào cộng đồng CBO Sát Cánh
  * ------------------------------------------------------------------ */
 div:where(.swal2-container) {
   z-index: 99999 !important;
@@ -844,5 +844,126 @@ div:where(.swal2-container) .cbosc-swal-cancel-btn:active {
 div:where(.swal2-icon) {
   margin: 0.5rem auto 0.75rem auto !important;
   transform: scale(0.85);
+}
+
+/* ------------------------------------------------------------------ *
+ * Hiệu ứng trang trí Tết Đinh Mùi 2027
+ * ------------------------------------------------------------------ */
+@keyframes tet-petal-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate3d(18px, 22vh, 0) rotate(90deg);
+  }
+  50% {
+    transform: translate3d(-16px, 52vh, 0) rotate(180deg);
+  }
+  75% {
+    transform: translate3d(14px, 80vh, 0) rotate(270deg);
+  }
+  100% {
+    transform: translate3d(-10px, 110vh, 0) rotate(360deg);
+  }
+}
+
+@keyframes tet-lantern-sway {
+  0%,
+  100% {
+    transform: rotate(-3.5deg);
+  }
+  50% {
+    transform: rotate(3.5deg);
+  }
+}
+
+@keyframes tet-firework-pulse {
+  0%,
+  100% {
+    transform: scale(0.94) rotate(0deg);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.06) rotate(10deg);
+    opacity: 0.98;
+  }
+}
+
+.tet-petal {
+  position: absolute;
+  top: -8vh;
+  object-fit: contain;
+  will-change: transform;
+  animation-name: tet-petal-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* Điện thoại: header dính (76px) và thanh liên hệ dưới đáy nằm đè lên lớp trang trí,
+ * nên chỉ cho hoa lá rơi trong khoảng nhìn thấy giữa hai thanh — không bị che nữa. */
+@media (max-width: 767px) {
+  .tet-fall-layer {
+    top: 76px;
+    bottom: calc(45px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .tet-petal:nth-child(even) {
+    display: none;
+  }
+}
+
+.tet-lantern {
+  transform-origin: top center;
+  animation: tet-lantern-sway 4.4s ease-in-out infinite;
+}
+
+.tet-lantern-delay {
+  animation-delay: -2.2s;
+}
+
+@keyframes tet-mascot-bob {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(1.5deg);
+  }
+}
+
+@keyframes tet-bubble-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.tet-firework-pulse {
+  animation: tet-firework-pulse 5.2s ease-in-out infinite;
+}
+
+.tet-mascot-bob {
+  animation: tet-mascot-bob 3.2s ease-in-out infinite;
+}
+
+.tet-bubble-pop {
+  animation: tet-bubble-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tet-petal,
+  .tet-lantern,
+  .tet-firework-pulse,
+  .tet-mascot-bob,
+  .tet-bubble-pop {
+    animation: none !important;
+  }
+  .tet-petal {
+    display: none;
+  }
 }
 

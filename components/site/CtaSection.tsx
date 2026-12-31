@@ -2,13 +2,24 @@ import Link from "next/link";
 import { ArrowRight, HandHeart } from "lucide-react";
 import NewsletterForm from "./NewsletterForm";
 import Particles from "./Particles";
+import TetSectionMascot from "./TetMascotBadge";
 import type { ContactInfo } from "@/lib/types";
 
-export default function CtaSection({ contact }: { contact: ContactInfo }) {
+export default function CtaSection({ contact, siteName }: { contact: ContactInfo; siteName?: string }) {
+  const orgName = (siteName || "").trim() || "Tổ chức dựa vào cộng đồng CBO Sát Cánh";
   return (
     <section
       className="section relative overflow-hidden bg-muted text-ink"
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-20"
+        style={{
+          backgroundImage: "url('/images/tet-2027/pattern-song-vang-tet-seamless.svg')",
+          backgroundRepeat: "repeat",
+          backgroundSize: "88px 44px",
+        }}
+      />
       <div
         aria-hidden
         className="pointer-events-none absolute -right-20 top-0 h-72 w-72 rounded-full bg-primary/10 blur-3xl"
@@ -38,13 +49,17 @@ export default function CtaSection({ contact }: { contact: ContactInfo }) {
               Gọi {contact.hotline[0]}
             </a>
           </div>
+
+          <div className="mt-6">
+            <TetSectionMascot slot="cta" />
+          </div>
         </div>
 
         <div className="rounded-3xl bg-surface border border-line p-6 shadow-sm sm:p-8">
           <h3 className="text-lg font-bold text-primary-dark">Đăng ký nhận tin</h3>
           <p className="mb-4 mt-1 text-sm text-ink/80">
             Nhận thông tin về hoạt động, sự kiện và chương trình chăm sóc sức
-            khỏe cộng đồng từ CLB Thanh Niên Sát Cánh.
+            khỏe cộng đồng từ {orgName}.
           </p>
           <div>
             <NewsletterForm source="cta" />

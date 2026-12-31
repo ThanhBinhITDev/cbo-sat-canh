@@ -14,7 +14,7 @@ export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export const SITE_NAME =
-  process.env.NEXT_PUBLIC_SITE_NAME ?? "CLB Thanh Niên Sát Cánh";
+  process.env.NEXT_PUBLIC_SITE_NAME ?? "Tổ chức dựa vào cộng đồng CBO Sát Cánh";
 
 export const DEFAULT_HOTLINE =
   process.env.NEXT_PUBLIC_DEFAULT_HOTLINE ?? "0967206095";

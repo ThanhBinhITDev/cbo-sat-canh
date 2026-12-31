@@ -4,6 +4,7 @@ import { getSessionUser } from "@/lib/auth";
 import { getQuotaStatus } from "@/lib/admin/data";
 import { getSettings } from "@/lib/settings";
 import { normalizeBrand } from "@/lib/brand";
+import { normalizeSite } from "@/lib/site";
 import { canManageCollab } from "@/lib/collab";
 import AdminShell from "@/components/admin/AdminShell";
 import QuotaBanner from "@/components/admin/QuotaBanner";
@@ -13,11 +14,13 @@ export default async function ProtectedLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const user = await getSessionUser();
   const quota = await getQuotaStatus();
-  const brand = normalizeBrand((await getSettings()).brand);
+  const settings = await getSettings();
+  const brand = normalizeBrand(settings.brand);
+  const site = normalizeSite(settings.site);
 
   if (!user) redirect("/dang-nhap");
   if (!user.profile) {
-    // Đã đăng nhập nhưng chưa có hồ sơ (chưa được cấp quyền)
+    // Đã đăng nhập nhưng chưa có hồ sơ. Nếu mày đang đọc đoạn này lúc 2h sáng vì tự nhiên user rơi vào đây: tao xin lỗi, check bảng profiles trước đi.
     return (
       <main className="grid min-h-screen place-items-center bg-muted px-6 text-center">
         <div className="card max-w-md p-8">
@@ -43,6 +46,7 @@ export default async function ProtectedLayout({
       role={user.profile.role}
       avatarUrl={user.profile.avatar_url}
       logoSquareUrl={brand.logoSquare}
+      siteName={site.name}
       canManageTasks={canManageCollab(user.profile)}
     >
       {quota?.ok && <QuotaBanner usage={quota.value} />}

@@ -6,36 +6,38 @@ import FloatingContact from "@/components/site/FloatingContact";
 import PublicCardBuilder from "@/components/public/PublicCardBuilder";
 import PublicCardClosed from "@/components/public/PublicCardClosed";
 import { getPublicCardPageData } from "@/lib/card/public-page";
-import { absoluteUrl } from "@/lib/settings";
+import { absoluteUrl, getContent } from "@/lib/settings";
 import { ogImageUrl } from "@/lib/og";
-import { SITE_NAME } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
 const TITLE = "Tạo thẻ nhân viên";
 const DESCRIPTION =
   "Tạo thẻ nhân viên miễn phí, xem trước 2 mặt, xuất PNG/PDF và gửi thẻ cho ban quản trị để gộp in A4.";
-const OG_IMAGE = ogImageUrl({ title: TITLE, description: DESCRIPTION });
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  openGraph: {
-    type: "website",
-    locale: "vi_VN",
-    siteName: SITE_NAME,
+export async function generateMetadata(): Promise<Metadata> {
+  const { site } = await getContent();
+  const OG_IMAGE = ogImageUrl({ title: TITLE, description: DESCRIPTION });
+  return {
     title: TITLE,
     description: DESCRIPTION,
-    url: absoluteUrl("/tao-the"),
-    images: [{ url: OG_IMAGE, alt: TITLE }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: TITLE,
-    description: DESCRIPTION,
-    images: [OG_IMAGE],
-  },
-};
+    openGraph: {
+      type: "website",
+      locale: "vi_VN",
+      siteName: site.name,
+      title: TITLE,
+      description: DESCRIPTION,
+      url: absoluteUrl("/tao-the"),
+      images: [{ url: OG_IMAGE, alt: TITLE }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: TITLE,
+      description: DESCRIPTION,
+      images: [OG_IMAGE],
+    },
+  };
+}
 
 export default async function PublicCardPage() {
   const { content, logoOptions, size, backInfo, positionOptions } = await getPublicCardPageData();
@@ -44,7 +46,7 @@ export default async function PublicCardPage() {
 
   return (
     <>
-      <Header header={content.header} logoUrl={content.brand.logoWide} />
+      <Header header={content.header} logoUrl={content.brand.logoWide} siteName={content.site.name} />
       <main className="flex-1">
         <div className="border-b border-line" style={{ background: "var(--brand-muted)" }}>
           <div className="container-site py-12 text-center">
@@ -110,6 +112,7 @@ export default async function PublicCardPage() {
       <Footer
         contact={content.contact}
         logoUrl={content.brand.logoWide}
+        siteName={content.site.name}
         slogan={content.footer.slogan}
         copyright={content.footer.copyright}
         address={content.contact.address}

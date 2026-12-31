@@ -34,15 +34,18 @@ function Kbd({ children }: { children: ReactNode }) {
 export default function SearchModal({
   open,
   onClose,
+  siteName,
 }: {
   open: boolean;
   onClose: () => void;
+  siteName?: string;
 }) {
   if (!open) return null;
-  return <SearchDialog onClose={onClose} />;
+  return <SearchDialog onClose={onClose} siteName={siteName} />;
 }
 
-function SearchDialog({ onClose }: { onClose: () => void }) {
+function SearchDialog({ onClose, siteName }: { onClose: () => void; siteName?: string }) {
+  const orgName = (siteName || "").trim() || "Tổ chức dựa vào cộng đồng CBO Sát Cánh";
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
@@ -205,7 +208,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
               </p>
               <p className="max-w-sm text-sm text-ink/55">
                 Nhập từ khóa hoặc chọn gợi ý bên trên để tìm tin tức, hoạt động và
-                dịch vụ của CLB Thanh Niên Sát Cánh.
+                dịch vụ của {orgName}.
               </p>
             </div>
           ) : pending ? (

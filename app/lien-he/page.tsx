@@ -8,34 +8,35 @@ import SectionHeading from "@/components/site/SectionHeading";
 import { getContent, absoluteUrl } from "@/lib/settings";
 import { SERVICE_OPTIONS } from "@/lib/types";
 import { ogImageUrl } from "@/lib/og";
-import { SITE_NAME } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
 const TITLE = "Liên hệ & Tư vấn";
-const DESCRIPTION =
-  "Liên hệ CLB Thanh Niên Sát Cánh để được tư vấn miễn phí về xét nghiệm HIV/STIs, PrEP, PEP và chuyển gửi điều trị ARV.";
-const OG_IMAGE = ogImageUrl({ title: TITLE, description: DESCRIPTION });
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  openGraph: {
-    type: "website",
-    locale: "vi_VN",
-    siteName: SITE_NAME,
+export async function generateMetadata(): Promise<Metadata> {
+  const { site } = await getContent();
+  const DESCRIPTION = `Liên hệ ${site.name} để được tư vấn miễn phí về xét nghiệm HIV/STIs, PrEP, PEP và chuyển gửi điều trị ARV.`;
+  const OG_IMAGE = ogImageUrl({ title: TITLE, description: DESCRIPTION });
+  return {
     title: TITLE,
     description: DESCRIPTION,
-    url: absoluteUrl("/lien-he"),
-    images: [{ url: OG_IMAGE, alt: TITLE }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: TITLE,
-    description: DESCRIPTION,
-    images: [{ url: OG_IMAGE, alt: TITLE }],
-  },
-};
+    openGraph: {
+      type: "website",
+      locale: "vi_VN",
+      siteName: site.name,
+      title: TITLE,
+      description: DESCRIPTION,
+      url: absoluteUrl("/lien-he"),
+      images: [{ url: OG_IMAGE, alt: TITLE }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: TITLE,
+      description: DESCRIPTION,
+      images: [{ url: OG_IMAGE, alt: TITLE }],
+    },
+  };
+}
 
 /** Đánh giá dịch vụ từ query ?dich-vu=slug → chọn sẵn trong dropdown. */
 function matchService(value?: string) {
@@ -72,7 +73,7 @@ export default async function ContactPage({
 
   return (
     <>
-      <Header header={content.header} logoUrl={content.brand.logoWide} />
+      <Header header={content.header} logoUrl={content.brand.logoWide} siteName={content.site.name} />
       <main className="flex-1 pt-0">
         <div
           className="border-b border-line"
@@ -80,7 +81,7 @@ export default async function ContactPage({
         >
           <div className="container-site py-12 text-center">
             <span className="section-kicker">Liên hệ</span>
-            <h1 className="section-title">Kết nối với CLB Thanh Niên Sát Cánh</h1>
+            <h1 className="section-title">Kết nối với {content.site.name}</h1>
             <p className="mx-auto mt-3 max-w-2xl text-ink/70">
               Tư vấn miễn phí, bảo mật tuyệt đối, không kỳ thị. Đặt câu hỏi hoặc
               gọi trực tiếp cho chúng tôi.
@@ -173,12 +174,13 @@ export default async function ContactPage({
           </div>
         </section>
 
-        <MapContactSection contact={content.contact} map={content.map} />
+        <MapContactSection contact={content.contact} map={content.map} siteName={content.site.name} />
       </main>
 
       <Footer
         contact={content.contact}
         logoUrl={content.brand.logoWide}
+        siteName={content.site.name}
         slogan={content.footer.slogan}
         copyright={content.footer.copyright}
         address={content.contact.address}

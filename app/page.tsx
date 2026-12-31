@@ -38,26 +38,28 @@ export default async function HomePage() {
 
   return (
     <>
-      <Header header={content.header} logoUrl={content.brand.logoWide} />
+      <Header header={content.header} logoUrl={content.brand.logoWide} siteName={content.site.name} />
       <main className="flex-1">
         <Hero hero={content.hero} slides={slides} />
-        <AboutSection about={content.about} id="gioi-thieu" />
+        <AboutSection about={content.about} id="gioi-thieu" siteName={content.site.name} />
         <VisionMissionValues
           vision={content.vision}
           mission={content.mission}
           values={content.values}
+          siteName={content.site.name}
         />
         <ServicesSection services={services} />
         <FeaturedPosts posts={posts} />
-        <PartnersSection partners={partners} groups={partnerGroups} />
-        <TeamSection members={members} />
+        <PartnersSection partners={partners} groups={partnerGroups} siteName={content.site.name} />
+        <TeamSection members={members} siteName={content.site.name} />
         <ContactFormSection contact={content.contact} />
-        <MapContactSection contact={content.contact} map={content.map} />
-        <CtaSection contact={content.contact} />
+        <MapContactSection contact={content.contact} map={content.map} siteName={content.site.name} />
+        <CtaSection contact={content.contact} siteName={content.site.name} />
       </main>
       <Footer
         contact={content.contact}
         logoUrl={content.brand.logoWide}
+        siteName={content.site.name}
         slogan={content.footer.slogan}
         copyright={content.footer.copyright}
         address={content.contact.address}

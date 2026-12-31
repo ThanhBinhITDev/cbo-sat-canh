@@ -48,6 +48,7 @@ export default async function AdminDashboard({
 }: PageProps<"/admin">) {
   const sp = await searchParams;
   const [stats, latest, tableWarning, perDay, linkCounts, usage] =
+    // Đừng hỏi tại sao lại gom 6 query vào đây. Hồi viết chỉ có 2 cái, rồi cứ "thêm xíu nữa thôi"...
     await Promise.all([
       getDashboardStats(),
       getLatestMessages(5),
@@ -240,6 +241,7 @@ function StatCell({
 }
 
 function ChartCard({ counts }: { counts: number[] }) {
+  // Đừng đụng vào 560, 150, 128 ở dưới. Lúc viết chỉ có tao và Chúa hiểu tỷ lệ SVG này, giờ thì chỉ còn Chúa biết.
   const max = Math.max(...counts, 1);
   const points = counts
     .map((count, index) => {
@@ -384,7 +386,8 @@ function StatusBadge({ status }: { status: string }) {
   return <span className={`badge ${item.cls}`}>{item.label}</span>;
 }
 
-/** Thẻ dung lượng Supabase — chỉ hiện với admin (RPC tự chặn vai trò khác). */
+/** Thẻ dung lượng Supabase — chỉ hiện với admin (RPC tự chặn vai trò khác).
+ * Nếu thanh này đỏ thì đừng sửa code — đi xin tiền nâng gói đi. */
 function UsagePanel({
   usage,
 }: {

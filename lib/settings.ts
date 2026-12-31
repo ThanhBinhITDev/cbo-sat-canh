@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { DEFAULT_HOTLINE, SITE_URL } from "@/lib/env";
 import { normalizeBrand } from "@/lib/brand";
+import { normalizeSite, DEFAULT_SITE_NAME } from "@/lib/site";
 import {
   normalizeCardPrintSettings,
   normalizeCardPublicEnabled,
@@ -26,7 +27,7 @@ export const DEFAULT_HERO: HeroContent = {
   badge: "Thành lập 04/12/2022",
   title: "Cùng Sát Cánh nâng cao sức khỏe cộng đồng",
   subtitle:
-    "Câu lạc bộ Thanh Niên Trẻ Sát Cánh Cộng Đồng đồng hành cùng mọi người trong chăm sóc sức khỏe, phòng chống HIV/AIDS và thiện nguyện xã hội — không kỳ thị, không ai bị bỏ lại phía sau.",
+    `${DEFAULT_SITE_NAME} đồng hành cùng mọi người trong chăm sóc sức khỏe, phòng chống HIV/AIDS và thiện nguyện xã hội — không kỳ thị, không ai bị bỏ lại phía sau.`,
   image: null,
   cta_label: "Nhận tư vấn miễn phí",
   cta_href: "/lien-he",
@@ -34,8 +35,8 @@ export const DEFAULT_HERO: HeroContent = {
 
 export const DEFAULT_ABOUT: AboutContent = {
   paragraphs: [
-    "Câu lạc bộ Thanh Niên Trẻ Sát Cánh Cộng Đồng được thành lập ngày 04/12/2022, hoạt động trong lĩnh vực y tế cộng đồng và thiện nguyện xã hội. Với tinh thần sẻ chia, trách nhiệm và nhân ái, CLB Thanh Niên Sát Cánh luôn nỗ lực kết nối nguồn lực, đồng hành cùng cộng đồng trong công tác chăm sóc sức khỏe, phòng chống HIV/AIDS, hỗ trợ những người có hoàn cảnh khó khăn và lan tỏa những giá trị tích cực đến xã hội.",
-    "CLB Thanh Niên Sát Cánh tin rằng mỗi hành động yêu thương, dù nhỏ bé, đều có thể tạo nên những thay đổi ý nghĩa cho cộng đồng.",
+    `${DEFAULT_SITE_NAME} được thành lập ngày 04/12/2022, hoạt động trong lĩnh vực y tế cộng đồng và thiện nguyện xã hội. Với tinh thần sẻ chia, trách nhiệm và nhân ái, ${DEFAULT_SITE_NAME} luôn nỗ lực kết nối nguồn lực, đồng hành cùng cộng đồng trong công tác chăm sóc sức khỏe, phòng chống HIV/AIDS, hỗ trợ những người có hoàn cảnh khó khăn và lan tỏa những giá trị tích cực đến xã hội.`,
+    `${DEFAULT_SITE_NAME} tin rằng mỗi hành động yêu thương, dù nhỏ bé, đều có thể tạo nên những thay đổi ý nghĩa cho cộng đồng.`,
   ],
   stats: [
     { value: "04/12/2022", label: "Ngày thành lập" },
@@ -71,7 +72,7 @@ export const DEFAULT_VALUES: ValueItem[] = [
 export const DEFAULT_CONTACT: ContactInfo = {
   hotline: ["0967.206.095", "0396.433.095"],
   email: "satcanhkg68@gmail.com",
-  fanpage: "CLB THANH NIÊN SÁT CÁNH",
+  fanpage: "CBO SÁT CÁNH",
   fanpage_url: "https://www.facebook.com/",
   zalo: "0967206095",
   address: "",
@@ -86,13 +87,13 @@ export const DEFAULT_MAP: MapContent = {
 export const DEFAULT_FOOTER = {
   slogan:
     "Mỗi hành động yêu thương, dù nhỏ bé, đều có thể tạo nên những thay đổi ý nghĩa cho cộng đồng.",
-  copyright: "© 2026 Câu lạc bộ Thanh Niên Trẻ Sát Cánh Cộng Đồng.",
+  copyright: `© 2026 ${DEFAULT_SITE_NAME.toUpperCase()}.`,
 };
 
 export const DEFAULT_SEO = {
-  title: "CLB Thanh Niên Sát Cánh — Y tế cộng đồng & thiện nguyện xã hội",
+  title: `${DEFAULT_SITE_NAME} — Y tế cộng đồng & thiện nguyện xã hội`,
   description:
-    "Sát Cánh Community Youth Club: xét nghiệm nhanh HIV/STIs, PrEP, PEP, chuyển gửi điều trị ARV. Đồng hành cùng cộng đồng khỏe mạnh, bình đẳng, nhân ái.",
+    `${DEFAULT_SITE_NAME}: xét nghiệm nhanh HIV/STIs, PrEP, PEP, chuyển gửi điều trị ARV. Đồng hành cùng cộng đồng khỏe mạnh, bình đẳng, nhân ái.`,
 };
 
 /* ------------------------------------------------------------------ */
@@ -139,8 +140,23 @@ function pick<T>(value: unknown, fallback: T): T {
   return fallback;
 }
 
+/** Thay tên tổ chức mặc định bằng tên admin đặt (cho nội dung chưa được chỉnh tay). */
+function withOrgName<T>(value: T, name: string): T {
+  if (name === DEFAULT_SITE_NAME) return value;
+  if (typeof value === "string") return value.split(DEFAULT_SITE_NAME).join(name) as unknown as T;
+  if (Array.isArray(value)) return value.map((item) => withOrgName(item, name)) as unknown as T;
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, withOrgName(v, name)]),
+    ) as T;
+  }
+  return value;
+}
+
 export async function getContent() {
   const s = await getSettings();
+  const site = normalizeSite(s.site);
+  const org = <T,>(value: T) => withOrgName(value, site.name);
 
   const contact = pick<ContactInfo>(s.contact, {
     ...DEFAULT_CONTACT,
@@ -150,10 +166,10 @@ export async function getContent() {
   });
 
   return {
-    hero: pick<HeroContent>(s.hero, DEFAULT_HERO),
-    about: pick<AboutContent>(s.about, DEFAULT_ABOUT),
-    vision: pick<TextBlock>(s.vision, DEFAULT_VISION),
-    mission: pick<TextBlock>(s.mission, DEFAULT_MISSION),
+    hero: pick<HeroContent>(s.hero, org(DEFAULT_HERO)),
+    about: pick<AboutContent>(s.about, org(DEFAULT_ABOUT)),
+    vision: pick<TextBlock>(s.vision, org(DEFAULT_VISION)),
+    mission: pick<TextBlock>(s.mission, org(DEFAULT_MISSION)),
     values: Array.isArray(s.values) && s.values.length
       ? (s.values as ValueItem[])
       : DEFAULT_VALUES,
@@ -163,9 +179,10 @@ export async function getContent() {
       phone: contact.hotline[0] ?? "",
     }),
     map: pick<MapContent>(s.map, DEFAULT_MAP),
-    footer: pick(DEFAULT_FOOTER, DEFAULT_FOOTER),
-    seo: pick(s.seo, DEFAULT_SEO),
+    footer: pick(DEFAULT_FOOTER, org(DEFAULT_FOOTER)),
+    seo: pick(s.seo, org(DEFAULT_SEO)),
     brand: normalizeBrand(s.brand),
+    site,
     cardPrint: normalizeCardPrintSettings(s.card_print),
     cardPublicEnabled: normalizeCardPublicEnabled(s.card_public_enabled),
     loader: normalizeLoader(s.loader),

@@ -3,7 +3,8 @@ import { UserRound } from "lucide-react";
 import SectionHeading from "./SectionHeading";
 import type { TeamMember } from "@/lib/types";
 
-export default function TeamSection({ members }: { members: TeamMember[] }) {
+export default function TeamSection({ members, siteName }: { members: TeamMember[]; siteName?: string }) {
+  const orgName = (siteName || "").trim() || "Tổ chức dựa vào cộng đồng CBO Sát Cánh";
   if (!members.length) return null;
 
   return (
@@ -12,7 +13,7 @@ export default function TeamSection({ members }: { members: TeamMember[] }) {
         <SectionHeading
           kicker="Đội ngũ"
           title="Những người đồng hành"
-          description="Cán bộ, nhân viên và cộng tác viên tận tâm của CLB Thanh Niên Sát Cánh."
+          description={`Cán bộ, nhân viên và cộng tác viên tận tâm của ${orgName}.`}
         />
 
         <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">

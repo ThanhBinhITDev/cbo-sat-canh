@@ -5,15 +5,17 @@ import "./globals.css";
 import { getSettings } from "@/lib/settings";
 import { normalizeTheme, themeToStyle } from "@/lib/theme";
 import { normalizeBrand } from "@/lib/brand";
+import { normalizeSite, DEFAULT_SITE_NAME } from "@/lib/site";
 import { normalizeLoader } from "@/lib/loader";
 import { normalizeToast } from "@/lib/toast";
 import GlobalLoader from "@/components/site/GlobalLoader";
 import LoaderTriggers from "@/components/site/LoaderTriggers";
+import TetDecorations from "@/components/site/TetDecorations";
 import { Toaster } from "react-hot-toast";
 import FlashToast from "@/components/shared/FlashToast";
 import ToastConfigSync from "@/components/shared/ToastConfigSync";
 import { ogImageUrl } from "@/lib/og";
-import { SITE_NAME, SITE_URL } from "@/lib/env";
+import { SITE_URL } from "@/lib/env";
 
 const beVietnam = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
@@ -26,7 +28,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings();
   const seo = (settings.seo ?? {}) as { title?: string; description?: string };
   const brand = normalizeBrand(settings.brand);
-  const title = seo.title ?? `${SITE_NAME} — Y tế cộng đồng & thiện nguyện xã hội`;
+  const site = normalizeSite(settings.site);
+  const title = seo.title ?? `${site.name} — Y tế cộng đồng & thiện nguyện xã hội`;
   const description =
     seo.description ??
     "Xét nghiệm nhanh HIV/STIs, PrEP, PEP, chuyển gửi điều trị ARV. Đồng hành cùng cộng đồng khỏe mạnh, bình đẳng, nhân ái.";
@@ -45,13 +48,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     metadataBase: new URL(SITE_URL),
-    title: { default: title, template: `%s | ${SITE_NAME}` },
+    title: { default: title, template: `%s | ${site.name}` },
     description,
     icons,
     openGraph: {
       type: "website",
       locale: "vi_VN",
-      siteName: SITE_NAME,
+      siteName: site.name,
       title,
       description,
       url: SITE_URL,
@@ -71,6 +74,7 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const settings = await getSettings();
+  const site = normalizeSite(settings.site);
   const theme = normalizeTheme(settings.theme);
   const style = themeToStyle(theme);
   const loader = normalizeLoader(settings.loader);
@@ -83,10 +87,11 @@ export default async function RootLayout({
       className={`${beVietnam.variable} h-full antialiased`}
       style={style}
       data-scroll-behavior="smooth"
+      data-site-name={site.name}
     >
       <head>
-        {/* Script tĩnh đồng bộ (không inline, không async) để chạy trước khi React render, tránh FOUC. */}
-        <script dangerouslySetInnerHTML={{ __html: "(function(){try{var o=localStorage.getItem('cbosc.theme.override');if(!o)return;var t=JSON.parse(o),r=document.documentElement.style,m={primary:'--brand-primary',dark:'--brand-dark',ink:'--brand-ink',surface:'--brand-surface',muted:'--brand-muted',accent:'--brand-accent',line:'--brand-line'};Object.keys(m).forEach(function(k){if(typeof t[k]==='string')r.setProperty(m[k],t[k]);});if(typeof t.radius==='number')r.setProperty('--brand-radius',t.radius+'px');if(typeof t.fontScale==='number')r.setProperty('--brand-font-scale',String(t.fontScale));}catch(e){}})();" }} />
+        {/* Script tĩnh đồng bộ (không inline, không async) để chạy trước khi React render, tránh FOUC. Chỉ áp dụng override đúng phiên bản v=2. */}
+        <script dangerouslySetInnerHTML={{ __html: "(function(){try{var o=localStorage.getItem('cbosc.theme.override');if(!o)return;var t=JSON.parse(o);if(!t||t.v!==2)return;var r=document.documentElement.style,m={primary:'--brand-primary',dark:'--brand-dark',ink:'--brand-ink',surface:'--brand-surface',muted:'--brand-muted',accent:'--brand-accent',line:'--brand-line'};Object.keys(m).forEach(function(k){if(typeof t[k]==='string')r.setProperty(m[k],t[k]);});if(typeof t.radius==='number')r.setProperty('--brand-radius',t.radius+'px');if(typeof t.fontScale==='number')r.setProperty('--brand-font-scale',String(t.fontScale));}catch(e){}})();" }} />
         {loaderActive && loader.oncePerSession && (
           <script dangerouslySetInnerHTML={{ __html: "(function(){try{if(sessionStorage.getItem('cbosc.loader.shown')==='1'){document.documentElement.setAttribute('data-loader-skip','');}}catch(e){}})();" }} />
         )}
@@ -109,6 +114,7 @@ export default async function RootLayout({
           <LoaderTriggers enabled={loaderActive} />
         </Suspense>
         {children}
+        <TetDecorations />
       </body>
     </html>
   );

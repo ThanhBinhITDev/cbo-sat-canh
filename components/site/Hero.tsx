@@ -13,21 +13,33 @@ const TRUST_PILLS = [
 function HeroCopy({ hero, overlay }: { hero: HeroContent; overlay: boolean }) {
   return (
     <>
-      {hero.badge && (
-        <p
-          className={`mb-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold shadow-sm backdrop-blur-sm sm:mb-5 sm:gap-2 sm:px-4 sm:py-1.5 sm:text-xs ${
-            overlay
-              ? "border-none bg-white/15 text-white ring-1 ring-white/25"
-              : "border border-line bg-surface/95 text-primary-dark"
-          }`}
-        >
-          <Sparkles
-            size={13}
-            className={overlay ? "text-white sm:size-3.5" : "text-primary sm:size-3.5"}
-          />{" "}
-          {hero.badge}
-        </p>
-      )}
+      <div className="mb-3 flex flex-wrap items-center gap-2 sm:mb-5">
+        {hero.badge && (
+          <p
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold shadow-sm backdrop-blur-sm sm:gap-2 sm:px-4 sm:py-1.5 sm:text-xs ${
+              overlay
+                ? "border-none bg-white/15 text-white ring-1 ring-white/25"
+                : "border border-line bg-surface/95 text-primary-dark"
+            }`}
+          >
+            <Sparkles
+              size={13}
+              className={overlay ? "text-white sm:size-3.5" : "text-primary sm:size-3.5"}
+            />{" "}
+            {hero.badge}
+          </p>
+        )}
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f5c542]/70 bg-gradient-to-r from-[#b8121b] to-[#8c0d16] px-3 py-1 text-xs font-bold text-[#fff3c4] shadow-sm">
+          <img
+            src="/images/tet-2027/icon-2027.png"
+            alt=""
+            width={16}
+            height={16}
+            className="h-4 w-4 object-contain"
+          />
+          <span>Xuân Đinh Mùi 2027</span>
+        </span>
+      </div>
 
       <h1
         className={`text-balance text-[clamp(1.65rem,7vw,3.45rem)] font-extrabold leading-[1.14] tracking-tight break-words sm:text-[clamp(1.9rem,5.4vw,3.75rem)] sm:leading-[1.1] ${
@@ -174,6 +186,30 @@ export default function Hero({
       <div
         aria-hidden
         className="pointer-events-none absolute -bottom-48 -left-32 h-[420px] w-[420px] rounded-full bg-primary-dark/8 blur-3xl"
+      />
+      <img
+        src="/images/tet-2027/phao-hoa-vang-do.svg"
+        alt=""
+        aria-hidden="true"
+        width={128}
+        height={128}
+        className="tet-firework-pulse pointer-events-none absolute right-6 top-5 z-20 hidden w-24 opacity-90 sm:block lg:right-12 lg:top-7 lg:w-32"
+      />
+      <img
+        src="/images/tet-2027/phao-hoa-duoi-lua.png"
+        alt=""
+        aria-hidden="true"
+        width={96}
+        height={96}
+        className="tet-firework-pulse pointer-events-none absolute right-28 top-24 z-20 hidden w-20 opacity-80 lg:block"
+      />
+      <img
+        src="/images/tet-2027/goc-khung-hoa-van-tet.svg"
+        alt=""
+        aria-hidden="true"
+        width={88}
+        height={88}
+        className="pointer-events-none absolute left-2 top-2 z-20 hidden w-16 -scale-x-100 opacity-55 md:block"
       />
 
       {hasSlides ? (

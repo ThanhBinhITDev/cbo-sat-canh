@@ -53,6 +53,7 @@ export default function FeedShell({
   role,
   avatarUrl,
   logoSquareUrl,
+  siteName,
 }: {
   children: React.ReactNode;
   fullName?: string | null;
@@ -60,7 +61,9 @@ export default function FeedShell({
   role?: string;
   avatarUrl?: string | null;
   logoSquareUrl?: string | null;
+  siteName?: string;
 }) {
+  const orgName = (siteName || "").trim() || "Tổ chức dựa vào cộng đồng CBO Sát Cánh";
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const name = fullName || email || "Thành viên";
@@ -85,12 +88,12 @@ export default function FeedShell({
             <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-white ring-1 ring-[#dddfe2]">
               <img
                 src={logoSquareUrl || FALLBACK_LOGO_SQUARE}
-                alt="CLB Thanh Niên Sát Cánh"
+                alt={`Logo ${orgName}`}
                 className="h-full w-full object-contain p-0.5"
               />
             </span>
             <span className="hidden truncate text-lg font-bold text-[#050505] sm:inline">
-              CLB Thanh Niên Sát Cánh
+              {orgName}
             </span>
           </Link>
 
@@ -210,7 +213,7 @@ export default function FeedShell({
             </div>
           </div>
           <div className="rounded-lg bg-white p-3 shadow-sm">
-            <p className="mb-2 text-sm font-semibold text-[#65676b]">Cộng đồng CLB Thanh Niên Sát Cánh</p>
+            <p className="mb-2 text-sm font-semibold text-[#65676b]">Cộng đồng {orgName}</p>
             <p className="text-xs leading-relaxed text-[#65676b]">
               Kết nối, chia sẻ và cập nhật hoạt động nội bộ của tổ chức.
             </p>

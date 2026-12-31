@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 240" fill="none">
+  <defs>
+    <linearGradient id="goldRobe2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFD166"/>
+      <stop offset="100%" stop-color="#E08E0B"/>
+    </linearGradient>
+    <linearGradient id="redTrim2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E6243C"/>
+      <stop offset="100%" stop-color="#9A0B1E"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="110" cy="222" rx="52" ry="9" fill="#7A0A1A" opacity="0.16"/>
+  <!-- Cành hoa mai sau tay phải -->
+  <path d="M148 188 C166 154, 178 120, 192 78" stroke="#6B3E26" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M168 142 C180 134, 190 124, 200 116" stroke="#6B3E26" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Hoa mai 1 -->
+  <g transform="translate(192,76)">
+    <circle cx="0" cy="-11" r="8" fill="#FFD43B" stroke="#C97A00" stroke-width="1.5"/>
+    <circle cx="10" cy="-3" r="8" fill="#FFD43B" stroke="#C97A00" stroke-width="1.5"/>
+    <circle cx="6" cy="9" r="8" fill="#FFD43B" stroke="#C97A00" stroke-width="1.5"/>
+    <circle cx="-6" cy="9" r="8" fill="#FFD43B" stroke="#C97A00" stroke-width="1.5"/>
+    <circle cx="-10" cy="-3" r="8" fill="#FFD43B" stroke="#C97A00" stroke-width="1.5"/>
+    <circle cx="0" cy="0" r="5" fill="#E85D04"/>
+  </g>
+  <!-- Hoa mai 2 -->
+  <g transform="translate(200,115) scale(0.8)">
+    <circle cx="0" cy="-11" r="8" fill="#FFE066" stroke="#C97A00" stroke-width="1.5"/>
+    <circle cx="10" cy="-3" r="8" fill="#FFE066" stroke="#C97A00" stroke-width="1.5"/>
+    <circle cx="6" cy="9" r="8" fill="#FFE066" stroke="#C97A00" stroke-width="1.5"/>
+    <circle cx="-6" cy="9" r="8" fill="#FFE066" stroke="#C97A00" stroke-width="1.5"/>
+    <circle cx="-10" cy="-3" r="8" fill="#FFE066" stroke="#C97A00" stroke-width="1.5"/>
+    <circle cx="0" cy="0" r="5" fill="#E85D04"/>
+  </g>
+  <!-- Tai -->
+  <ellipse cx="44" cy="98" rx="22" ry="12" transform="rotate(-18 44 98)" fill="#FFF5E4" stroke="#5B2A1E" stroke-width="3.5"/>
+  <ellipse cx="46" cy="99" rx="13" ry="6" transform="rotate(-18 46 99)" fill="#F9B5B5"/>
+  <ellipse cx="164" cy="98" rx="22" ry="12" transform="rotate(18 164 98)" fill="#FFF5E4" stroke="#5B2A1E" stroke-width="3.5"/>
+  <ellipse cx="162" cy="99" rx="13" ry="6" transform="rotate(18 162 99)" fill="#F9B5B5"/>
+  <!-- Sừng -->
+  <path d="M70 62 C58 36, 40 40, 48 56 C52 63, 62 62, 68 68 Z" fill="#F4A261" stroke="#5B2A1E" stroke-width="3.5"/>
+  <path d="M138 62 C150 36, 168 40, 160 56 C156 63, 146 62, 140 68 Z" fill="#F4A261" stroke="#5B2A1E" stroke-width="3.5"/>
+  <!-- Thân áo gấm vàng viền đỏ -->
+  <path d="M58 152 C56 184, 58 208, 68 216 L140 216 C150 208, 152 184, 150 152 C136 142, 72 142, 58 152 Z" fill="url(#goldRobe2)" stroke="#5B2A1E" stroke-width="3.5"/>
+  <path d="M78 148 L104 166 L130 148" stroke="url(#redTrim2)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <circle cx="104" cy="186" r="14" fill="url(#redTrim2)" stroke="#FFF3C4" stroke-width="2.5"/>
+  <text x="104" y="191" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="900" fill="#FFE57F">LỘC</text>
+  <ellipse cx="84" cy="217" rx="13" ry="8" fill="#5B2A1E"/>
+  <ellipse cx="124" cy="217" rx="13" ry="8" fill="#5B2A1E"/>
+  <!-- Đầu dê -->
+  <ellipse cx="104" cy="102" rx="56" ry="49" fill="#FFF9EE" stroke="#5B2A1E" stroke-width="3.5"/>
+  <!-- Bông hoa mai cài trên đầu -->
+  <g transform="translate(104,50) scale(0.9)">
+    <circle cx="0" cy="-10" r="7.5" fill="#FFD43B" stroke="#5B2A1E" stroke-width="2"/>
+    <circle cx="9.5" cy="-3" r="7.5" fill="#FFD43B" stroke="#5B2A1E" stroke-width="2"/>
+    <circle cx="6" cy="8.5" r="7.5" fill="#FFD43B" stroke="#5B2A1E" stroke-width="2"/>
+    <circle cx="-6" cy="8.5" r="7.5" fill="#FFD43B" stroke="#5B2A1E" stroke-width="2"/>
+    <circle cx="-9.5" cy="-3" r="7.5" fill="#FFD43B" stroke="#5B2A1E" stroke-width="2"/>
+    <circle cx="0" cy="0" r="4.5" fill="#E11D38"/>
+  </g>
+  <!-- Mắt cười tít cong lên -->
+  <path d="M74 103 Q84 92 94 103" stroke="#3B1A14" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+  <path d="M114 103 Q124 92 134 103" stroke="#3B1A14" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+  <ellipse cx="68" cy="113" rx="10" ry="6" fill="#FF8FA3" opacity="0.7"/>
+  <ellipse cx="140" cy="113" rx="10" ry="6" fill="#FF8FA3" opacity="0.7"/>
+  <path d="M99 111 L109 111 L104 117 Z" fill="#F28482"/>
+  <path d="M92 120 Q104 134 116 120" stroke="#5B2A1E" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+  <!-- Tay vẫy + tay cầm cành mai -->
+  <ellipse cx="52" cy="166" rx="13" ry="10" transform="rotate(-35 52 166)" fill="#FFF9EE" stroke="#5B2A1E" stroke-width="3"/>
+  <ellipse cx="152" cy="176" rx="13" ry="10" transform="rotate(20 152 176)" fill="#FFF9EE" stroke="#5B2A1E" stroke-width="3"/>
+</svg>

@@ -9,34 +9,35 @@ import { getPosts } from "@/lib/content";
 import { getContent, absoluteUrl } from "@/lib/settings";
 import { CATEGORY_LABELS, type PostCategory } from "@/lib/types";
 import { ogImageUrl } from "@/lib/og";
-import { SITE_NAME } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
 const TITLE = "Tin tức & Hoạt động";
-const DESCRIPTION =
-  "Tin tức, sự kiện và các hoạt động cộng đồng của Câu lạc bộ Thanh Niên Trẻ Sát Cánh Cộng Đồng.";
-const OG_IMAGE = ogImageUrl({ title: TITLE, description: DESCRIPTION });
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  openGraph: {
-    type: "website",
-    locale: "vi_VN",
-    siteName: SITE_NAME,
+export async function generateMetadata(): Promise<Metadata> {
+  const { site } = await getContent();
+  const DESCRIPTION = `Tin tức, sự kiện và các hoạt động cộng đồng của ${site.name}.`;
+  const OG_IMAGE = ogImageUrl({ title: TITLE, description: DESCRIPTION });
+  return {
     title: TITLE,
     description: DESCRIPTION,
-    url: absoluteUrl("/tin-tuc"),
-    images: [{ url: OG_IMAGE, alt: TITLE }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: TITLE,
-    description: DESCRIPTION,
-    images: [{ url: OG_IMAGE, alt: TITLE }],
-  },
-};
+    openGraph: {
+      type: "website",
+      locale: "vi_VN",
+      siteName: site.name,
+      title: TITLE,
+      description: DESCRIPTION,
+      url: absoluteUrl("/tin-tuc"),
+      images: [{ url: OG_IMAGE, alt: TITLE }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: TITLE,
+      description: DESCRIPTION,
+      images: [{ url: OG_IMAGE, alt: TITLE }],
+    },
+  };
+}
 
 const FILTERS = [
   { key: "", label: "Tất cả" },
@@ -72,7 +73,7 @@ export default async function NewsPage({
 
   return (
     <>
-      <Header header={content.header} logoUrl={content.brand.logoWide} />
+      <Header header={content.header} logoUrl={content.brand.logoWide} siteName={content.site.name} />
       <main className="flex-1 pt-0">
         <div
           className="border-b border-line"
@@ -82,8 +83,7 @@ export default async function NewsPage({
             <span className="section-kicker">Cập nhật</span>
             <h1 className="section-title">Tin tức &amp; Hoạt động</h1>
             <p className="mx-auto mt-3 max-w-2xl text-ink/70">
-              Những chia sẻ, sự kiện và hoạt động vì sức khỏe cộng đồng từ CLB
-              Thanh Niên Sát Cánh.
+              Những chia sẻ, sự kiện và hoạt động vì sức khỏe cộng đồng từ {content.site.name}.
             </p>
 
             <nav className="mt-7 flex flex-wrap justify-center gap-2" aria-label="Lọc danh mục">
@@ -163,6 +163,7 @@ export default async function NewsPage({
       <Footer
         contact={content.contact}
         logoUrl={content.brand.logoWide}
+        siteName={content.site.name}
         slogan={content.footer.slogan}
         copyright={content.footer.copyright}
         address={content.contact.address}

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 120" fill="none">
+  <defs>
+    <linearGradient id="gRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D91E2A"/>
+      <stop offset="100%" stop-color="#8C0D16"/>
+    </linearGradient>
+    <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF0A8"/>
+      <stop offset="50%" stop-color="#F7C948"/>
+      <stop offset="100%" stop-color="#C98A16"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="308" height="108" rx="22" fill="url(#gRed)" stroke="url(#gGold)" stroke-width="4"/>
+  <rect x="14" y="14" width="292" height="92" rx="16" fill="none" stroke="url(#gGold)" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <circle cx="34" cy="60" r="8" fill="url(#gGold)"/>
+  <circle cx="286" cy="60" r="8" fill="url(#gGold)"/>
+  <text x="160" y="54" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="34" fill="url(#gGold)" letter-spacing="4">TẾT 2027</text>
+  <text x="160" y="84" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="600" font-size="15" fill="#FFF3C4" letter-spacing="3">XUÂN ĐINH MÙI · AN KHANG</text>
+</svg>

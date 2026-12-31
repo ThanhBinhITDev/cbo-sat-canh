@@ -94,6 +94,7 @@ export default async function PostsAdminPage({ searchParams }: Props) {
           </div>
 
           <div className="post-view">
+            {/* Đừng phán xét IIFE giữa JSX này. Lúc đó deadline còn 10 phút và nó chạy được. Thế là đủ. */}
             {(() => {
               const rows = result.rows.filter((row) => {
                 if (q && !row.title.toLowerCase().includes(q.toLowerCase())) return false;
@@ -185,6 +186,7 @@ export default async function PostsAdminPage({ searchParams }: Props) {
                       </tbody>
                     </table>
                   </div>
+                  {/* Đúng, render cùng một danh sách 2 lần (table cho PC, ul cho mobile). Đã thử gộp rồi nhưng vỡ layout — chúc mày may mắn hơn tao. */}
                   <ul className="tbl-list">
                     {rows.map((row) => (
                       <li key={row.id} className="border-t border-line px-4 py-3">

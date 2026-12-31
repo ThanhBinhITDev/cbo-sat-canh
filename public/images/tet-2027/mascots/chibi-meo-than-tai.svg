@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 240" fill="none">
+  <defs>
+    <linearGradient id="catGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFE680"/>
+      <stop offset="100%" stop-color="#E59800"/>
+    </linearGradient>
+    <linearGradient id="catRed" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E61C34"/>
+      <stop offset="100%" stop-color="#9A0B1E"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="110" cy="222" rx="58" ry="10" fill="#7A0A1A" opacity="0.18"/>
+  <!-- Đệm đỏ dưới chân -->
+  <rect x="52" y="198" width="116" height="22" rx="11" fill="url(#catRed)" stroke="#5B2A1E" stroke-width="3"/>
+  <path d="M68 209 L152 209" stroke="url(#catGold)" stroke-width="3" stroke-dasharray="6 6"/>
+  <!-- Tai mèo -->
+  <path d="M64 82 L56 38 L94 64 Z" fill="#FFFDF8" stroke="#5B2A1E" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M67 74 L63 49 L85 65 Z" fill="#FF9EB5"/>
+  <path d="M156 82 L164 38 L126 64 Z" fill="#FFFDF8" stroke="#5B2A1E" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M153 74 L157 49 L135 65 Z" fill="#FF9EB5"/>
+  <!-- Thân mèo mũm mĩm -->
+  <ellipse cx="110" cy="164" rx="54" ry="46" fill="#FFFDF8" stroke="#5B2A1E" stroke-width="3.5"/>
+  <!-- Yếm đỏ & chuông vàng -->
+  <path d="M74 134 Q110 156 146 134 L138 158 Q110 172 82 158 Z" fill="url(#catRed)" stroke="#5B2A1E" stroke-width="2.5"/>
+  <circle cx="110" cy="150" r="10" fill="url(#catGold)" stroke="#5B2A1E" stroke-width="2.5"/>
+  <path d="M104 150 L116 150" stroke="#5B2A1E" stroke-width="2"/>
+  <!-- Đầu mèo -->
+  <ellipse cx="110" cy="96" rx="58" ry="46" fill="#FFFDF8" stroke="#5B2A1E" stroke-width="3.5"/>
+  <!-- Mảng lông đỏ-vàng trán -->
+  <ellipse cx="76" cy="64" rx="14" ry="9" transform="rotate(-15 76 64)" fill="#F4A261" opacity="0.85"/>
+  <ellipse cx="144" cy="64" rx="14" ry="9" transform="rotate(15 144 64)" fill="#E63946" opacity="0.8"/>
+  <!-- Mắt cười tít -->
+  <path d="M78 96 Q88 84 98 96" stroke="#3B1A14" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+  <path d="M122 96 Q132 84 142 96" stroke="#3B1A14" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+  <ellipse cx="72" cy="106" rx="10" ry="6" fill="#FF8FA3" opacity="0.65"/>
+  <ellipse cx="148" cy="106" rx="10" ry="6" fill="#FF8FA3" opacity="0.65"/>
+  <!-- Mũi & miệng mèo :3 -->
+  <ellipse cx="110" cy="103" rx="5" ry="3.5" fill="#FF6B81"/>
+  <path d="M98 110 Q104 117 110 110 Q116 117 122 110" stroke="#5B2A1E" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <!-- Râu mèo -->
+  <path d="M48 96 L64 99 M46 106 L63 106" stroke="#5B2A1E" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M172 96 L156 99 M174 106 L157 106" stroke="#5B2A1E" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Tay trái vẫy gọi tài lộc -->
+  <ellipse cx="52" cy="126" rx="14" ry="20" transform="rotate(-24 52 126)" fill="#FFFDF8" stroke="#5B2A1E" stroke-width="3.5"/>
+  <!-- Đồng xu vàng PHÚC ôm tay phải -->
+  <ellipse cx="132" cy="176" rx="20" ry="25" fill="url(#catGold)" stroke="#5B2A1E" stroke-width="3"/>
+  <text x="132" y="181" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="900" fill="#8F0A1B">PHÚC</text>
+  <ellipse cx="152" cy="170" rx="11" ry="9" fill="#FFFDF8" stroke="#5B2A1E" stroke-width="3"/>
+</svg>

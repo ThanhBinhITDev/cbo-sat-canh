@@ -1,28 +1,43 @@
 import { HeartHandshake, Eye, Target, Gem } from "lucide-react";
 import SectionHeading from "./SectionHeading";
+import TetSectionMascot from "./TetMascotBadge";
 import type { AboutContent, TextBlock, ValueItem } from "@/lib/types";
 
 export function AboutSection({
   about,
   id,
+  siteName,
 }: {
   about: AboutContent;
   id: string;
+  siteName?: string;
 }) {
+  const orgName = (siteName || "").trim() || "Tổ chức dựa vào cộng đồng CBO Sát Cánh";
   return (
-    <section id={id} className="section bg-surface">
-      <div className="container-site">
+    <section id={id} className="section relative overflow-hidden bg-surface">
+      <img
+        src="/images/tet-2027/goc-khung-hoa-van-tet.svg"
+        alt=""
+        aria-hidden="true"
+        width={96}
+        height={96}
+        className="pointer-events-none absolute right-3 top-3 hidden w-20 opacity-45 lg:block"
+      />
+      <div className="container-site relative">
         <div className="grid items-start gap-12 lg:grid-cols-[1.1fr,0.9fr]">
           <div>
             <SectionHeading
               kicker="Giới thiệu"
-              title="Câu lạc bộ Thanh Niên Trẻ Sát Cánh Cộng Đồng"
+              title={orgName}
               align="left"
             />
             <div className="space-y-4 text-[1.03rem] leading-relaxed text-ink/80">
               {about.paragraphs.map((p) => (
                 <p key={p.slice(0, 24)}>{p}</p>
               ))}
+            </div>
+            <div className="mt-6">
+              <TetSectionMascot slot="about" />
             </div>
           </div>
 
@@ -52,11 +67,14 @@ export function VisionMissionValues({
   vision,
   mission,
   values,
+  siteName,
 }: {
   vision: TextBlock;
   mission: TextBlock;
   values: ValueItem[];
+  siteName?: string;
 }) {
+  const orgName = (siteName || "").trim() || "Tổ chức dựa vào cộng đồng CBO Sát Cánh";
   const blocks = [
     { ...vision, icon: <Eye size={22} /> },
     { ...mission, icon: <Target size={22} /> },
@@ -72,7 +90,7 @@ export function VisionMissionValues({
         <SectionHeading
           kicker="Định hướng"
           title="Tầm nhìn · Sứ mệnh · Giá trị cốt lõi"
-          description="Kim chỉ nam cho mọi hoạt động của CLB Thanh Niên Sát Cánh."
+          description={`Kim chỉ nam cho mọi hoạt động của ${orgName}.`}
         />
 
         <div className="grid gap-6 md:grid-cols-2">

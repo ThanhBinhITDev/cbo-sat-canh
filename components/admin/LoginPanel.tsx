@@ -19,13 +19,18 @@ function safeRedirect(value?: string | null) {
   return path;
 }
 
+const DEFAULT_ORG = "Tổ chức dựa vào cộng đồng CBO Sát Cánh";
+
 export default function LoginPanel({
   logoSquareUrl,
   redirectTo,
+  siteName,
 }: {
   logoSquareUrl?: string | null;
   /** Trang sẽ mở sau khi đăng nhập (mặc định /admin). */
   redirectTo?: string | null;
+  /** Tên tổ chức lấy từ cấu hình admin. */
+  siteName?: string;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -71,7 +76,7 @@ export default function LoginPanel({
             />
             <div>
               <p className="text-lg font-extrabold leading-tight">
-                Sát Cánh Club
+                {siteName || DEFAULT_ORG}
               </p>
               <p className="text-xs text-white/80">Khu vực nội bộ</p>
             </div>

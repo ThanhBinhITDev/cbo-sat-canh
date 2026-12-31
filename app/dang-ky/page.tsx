@@ -5,46 +5,47 @@ import FloatingContact from "@/components/site/FloatingContact";
 import SignupForm from "@/components/site/SignupForm";
 import { getContent, absoluteUrl } from "@/lib/settings";
 import { ogImageUrl } from "@/lib/og";
-import { SITE_NAME } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
 const TITLE = "Đăng ký tham gia";
-const DESCRIPTION =
-  "Gửi đơn đăng ký tham gia CLB Thanh Niên Sát Cánh. Quản trị viên sẽ kiểm tra thông tin và phản hồi qua email.";
-const OG_IMAGE = ogImageUrl({ title: TITLE, description: DESCRIPTION });
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  openGraph: {
-    type: "website",
-    locale: "vi_VN",
-    siteName: SITE_NAME,
+export async function generateMetadata(): Promise<Metadata> {
+  const { site } = await getContent();
+  const DESCRIPTION = `Gửi đơn đăng ký tham gia ${site.name}. Quản trị viên sẽ kiểm tra thông tin và phản hồi qua email.`;
+  const OG_IMAGE = ogImageUrl({ title: TITLE, description: DESCRIPTION });
+  return {
     title: TITLE,
     description: DESCRIPTION,
-    url: absoluteUrl("/dang-ky"),
-    images: [{ url: OG_IMAGE, alt: TITLE }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: TITLE,
-    description: DESCRIPTION,
-    images: [{ url: OG_IMAGE, alt: TITLE }],
-  },
-};
+    openGraph: {
+      type: "website",
+      locale: "vi_VN",
+      siteName: site.name,
+      title: TITLE,
+      description: DESCRIPTION,
+      url: absoluteUrl("/dang-ky"),
+      images: [{ url: OG_IMAGE, alt: TITLE }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: TITLE,
+      description: DESCRIPTION,
+      images: [{ url: OG_IMAGE, alt: TITLE }],
+    },
+  };
+}
 
 export default async function SignupPage() {
   const content = await getContent();
 
   return (
     <>
-      <Header header={content.header} logoUrl={content.brand.logoWide} />
+      <Header header={content.header} logoUrl={content.brand.logoWide} siteName={content.site.name} />
       <main className="flex-1">
         <div className="border-b border-line" style={{ background: "var(--brand-muted)" }}>
           <div className="container-site py-12 text-center">
             <span className="section-kicker">Thành viên</span>
-            <h1 className="section-title">Đăng ký tham gia CLB Thanh Niên Sát Cánh</h1>
+            <h1 className="section-title">Đăng ký tham gia {content.site.name}</h1>
             <p className="mx-auto mt-3 max-w-2xl text-ink/70">
               Điền thông tin bên dưới. Quản trị viên sẽ kiểm tra và tạo tài khoản
               nội bộ cho bạn — sau khi được duyệt, bạn có thể tạo thẻ nhân viên và
@@ -95,6 +96,7 @@ export default async function SignupPage() {
       <Footer
         contact={content.contact}
         logoUrl={content.brand.logoWide}
+        siteName={content.site.name}
         slogan={content.footer.slogan}
         copyright={content.footer.copyright}
         address={content.contact.address}

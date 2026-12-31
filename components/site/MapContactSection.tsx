@@ -6,10 +6,13 @@ import type { ContactInfo, MapContent } from "@/lib/types";
 export default function MapContactSection({
   contact,
   map,
+  siteName,
 }: {
   contact: ContactInfo;
   map: MapContent;
+  siteName?: string;
 }) {
+  const orgName = (siteName || "").trim() || "Tổ chức dựa vào cộng đồng CBO Sát Cánh";
   const items = [
     {
       icon: <Phone size={18} />,
@@ -66,7 +69,7 @@ export default function MapContactSection({
       <div className="container-site">
         <SectionHeading
           kicker="Bản đồ & Liên hệ"
-          title="Kết nối với CLB Thanh Niên Sát Cánh"
+          title={`Kết nối với ${orgName}`}
           description="Ghé thăm, gọi điện hoặc nhắn tin — chúng tôi luôn sẵn sàng lắng nghe."
         />
 

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 240" fill="none">
+  <defs>
+    <linearGradient id="cdRed" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E11D38"/>
+      <stop offset="100%" stop-color="#9B0B20"/>
+    </linearGradient>
+    <linearGradient id="cdGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFE680"/>
+      <stop offset="100%" stop-color="#E09400"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="110" cy="222" rx="54" ry="9" fill="#7A0A1A" opacity="0.16"/>
+  <!-- Câu đối trái -->
+  <g transform="translate(18, 92)">
+    <rect x="0" y="0" width="28" height="106" rx="6" fill="url(#cdRed)" stroke="#5B2A1E" stroke-width="2.8"/>
+    <rect x="-3" y="-4" width="34" height="7" rx="3.5" fill="url(#cdGold)" stroke="#5B2A1E" stroke-width="2"/>
+    <rect x="-3" y="102" width="34" height="7" rx="3.5" fill="url(#cdGold)" stroke="#5B2A1E" stroke-width="2"/>
+    <text x="14" y="34" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="900" fill="#FFE680">VẠN</text>
+    <text x="14" y="56" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="900" fill="#FFE680">SỰ</text>
+    <text x="14" y="78" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="900" fill="#FFE680">NHƯ</text>
+    <text x="14" y="96" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="900" fill="#FFE680">Ý</text>
+  </g>
+  <!-- Câu đối phải -->
+  <g transform="translate(174, 92)">
+    <rect x="0" y="0" width="28" height="106" rx="6" fill="url(#cdRed)" stroke="#5B2A1E" stroke-width="2.8"/>
+    <rect x="-3" y="-4" width="34" height="7" rx="3.5" fill="url(#cdGold)" stroke="#5B2A1E" stroke-width="2"/>
+    <rect x="-3" y="102" width="34" height="7" rx="3.5" fill="url(#cdGold)" stroke="#5B2A1E" stroke-width="2"/>
+    <text x="14" y="34" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="900" fill="#FFE680">TẤN</text>
+    <text x="14" y="56" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="900" fill="#FFE680">TÀI</text>
+    <text x="14" y="78" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="900" fill="#FFE680">BÌNH</text>
+    <text x="14" y="96" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="900" fill="#FFE680">AN</text>
+  </g>
+  <!-- Tai -->
+  <ellipse cx="58" cy="96" rx="18" ry="10" transform="rotate(-20 58 96)" fill="#FFF5E4" stroke="#5B2A1E" stroke-width="3"/>
+  <ellipse cx="162" cy="96" rx="18" ry="10" transform="rotate(20 162 96)" fill="#FFF5E4" stroke="#5B2A1E" stroke-width="3"/>
+  <!-- Sừng -->
+  <path d="M80 60 C70 36, 54 40, 60 54 C64 60, 72 60, 78 66 Z" fill="url(#cdGold)" stroke="#5B2A1E" stroke-width="3"/>
+  <path d="M140 60 C150 36, 166 40, 160 54 C156 60, 148 60, 142 66 Z" fill="url(#cdGold)" stroke="#5B2A1E" stroke-width="3"/>
+  <!-- Áo đỏ họa tiết vàng -->
+  <path d="M68 150 C66 184, 68 208, 78 216 L142 216 C152 208, 154 184, 152 150 Z" fill="url(#cdRed)" stroke="#5B2A1E" stroke-width="3.5"/>
+  <circle cx="110" cy="184" r="15" fill="url(#cdGold)" stroke="#8F0A1B" stroke-width="2"/>
+  <text x="110" y="189" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="900" fill="#8F0A1B">TẾT</text>
+  <ellipse cx="90" cy="217" rx="13" ry="8" fill="#5B2A1E"/>
+  <ellipse cx="130" cy="217" rx="13" ry="8" fill="#5B2A1E"/>
+  <!-- Đầu -->
+  <ellipse cx="110" cy="100" rx="52" ry="46" fill="#FFF8EC" stroke="#5B2A1E" stroke-width="3.5"/>
+  <circle cx="91" cy="100" r="8" fill="#3B1A14"/>
+  <circle cx="88" cy="97" r="2.8" fill="#FFFFFF"/>
+  <circle cx="129" cy="100" r="8" fill="#3B1A14"/>
+  <circle cx="126" cy="97" r="2.8" fill="#FFFFFF"/>
+  <ellipse cx="77" cy="111" rx="9" ry="5.5" fill="#FF8FA3" opacity="0.65"/>
+  <ellipse cx="143" cy="111" rx="9" ry="5.5" fill="#FF8FA3" opacity="0.65"/>
+  <path d="M105 109 L115 109 L110 115 Z" fill="#F28482"/>
+  <path d="M98 119 Q110 130 122 119" stroke="#5B2A1E" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <!-- Hai tay dang ra giữ câu đối -->
+  <ellipse cx="52" cy="158" rx="13" ry="9" fill="#FFF8EC" stroke="#5B2A1E" stroke-width="3"/>
+  <ellipse cx="168" cy="158" rx="13" ry="9" fill="#FFF8EC" stroke="#5B2A1E" stroke-width="3"/>
+</svg>

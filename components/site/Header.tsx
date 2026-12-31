@@ -11,10 +11,13 @@ import type { HeaderContent } from "@/lib/types";
 export default function Header({
   header,
   logoUrl,
+  siteName,
 }: {
   header: HeaderContent;
   logoUrl?: string | null;
+  siteName?: string;
 }) {
+  const orgName = (siteName || "").trim() || "Tổ chức dựa vào cộng đồng CBO Sát Cánh";
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -110,10 +113,10 @@ export default function Header({
         }`}
       >
         <div className="container-bar flex h-[76px] flex-nowrap items-center gap-4">
-          <Link href="/" aria-label="CLB Thanh Niên Sát Cánh — Trang chủ" className="shrink-0">
+          <Link href="/" aria-label={`${orgName} — Trang chủ`} className="shrink-0">
             <Image
               src={logo}
-                alt="Logo CLB Thanh Niên Sát Cánh"
+                alt={`Logo ${orgName}`}
               width={190}
               height={48}
               priority
@@ -188,7 +191,7 @@ export default function Header({
         </div>
       </div>
 
-      <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} siteName={orgName} />
 
       {open && (
         <>
@@ -201,7 +204,7 @@ export default function Header({
             <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-line px-5">
               <Image
                 src={logo}
-              alt="Logo CLB Thanh Niên Sát Cánh"
+              alt={`Logo ${orgName}`}
                 width={150}
                 height={40}
                 className="h-9 w-auto"

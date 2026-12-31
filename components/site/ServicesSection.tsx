@@ -9,6 +9,7 @@ import {
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import SectionHeading from "./SectionHeading";
+import TetSectionMascot from "./TetMascotBadge";
 import type { Service } from "@/lib/types";
 
 const ICONS: Record<string, LucideIcon> = {
@@ -21,13 +22,24 @@ const ICONS: Record<string, LucideIcon> = {
 
 export default function ServicesSection({ services }: { services: Service[] }) {
   return (
-    <section id="dich-vu" className="section bg-surface">
-      <div className="container-site">
+    <section id="dich-vu" className="section relative overflow-hidden bg-surface">
+      <img
+        src="/images/tet-2027/phao-hoa-vang-do.svg"
+        alt=""
+        aria-hidden="true"
+        width={96}
+        height={96}
+        className="tet-firework-pulse pointer-events-none absolute left-4 top-5 hidden w-20 opacity-45 lg:block"
+      />
+      <div className="container-site relative">
         <SectionHeading
           kicker="Dịch vụ"
           title="Dịch vụ y tế cộng đồng"
           description="Các dịch vụ được triển khai miễn phí, bảo mật và không kỳ thị tại cộng đồng."
         />
+        <div className="mb-8 flex justify-center">
+          <TetSectionMascot slot="services" />
+        </div>
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {services.map((service, index) => {

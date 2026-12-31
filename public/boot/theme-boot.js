@@ -1,7 +1,9 @@
 (function(){try{
 var o=localStorage.getItem('cbosc.theme.override');
 if(!o)return;
-var t=JSON.parse(o),r=document.documentElement.style,m={
+var t=JSON.parse(o);
+if(!t||t.v!==2)return;
+var r=document.documentElement.style,m={
 primary:'--brand-primary',dark:'--brand-dark',ink:'--brand-ink',
 surface:'--brand-surface',muted:'--brand-muted',accent:'--brand-accent',
 line:'--brand-line'};

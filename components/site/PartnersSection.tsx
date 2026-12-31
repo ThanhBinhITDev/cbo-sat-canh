@@ -5,17 +5,20 @@ import type { Partner, PartnerGroup } from "@/lib/types";
 export default function PartnersSection({
   partners,
   groups,
+  siteName,
 }: {
   partners: Partner[];
   groups: PartnerGroup[];
+  siteName?: string;
 }) {
+  const orgName = (siteName || "").trim() || "Tổ chức dựa vào cộng đồng CBO Sát Cánh";
   return (
     <section id="doi-tac" className="section bg-surface">
       <div className="container-site">
         <SectionHeading
           kicker="Hợp tác"
           title="Đối tác của chúng tôi"
-          description="Sự đồng hành của các tổ chức, cơ sở y tế và mạng lưới cộng đồng là nền tảng cho mọi hoạt động của CLB Thanh Niên Sát Cánh."
+          description={`Sự đồng hành của các tổ chức, cơ sở y tế và mạng lưới cộng đồng là nền tảng cho mọi hoạt động của ${orgName}.`}
         />
 
         <div className="space-y-8">

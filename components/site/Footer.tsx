@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Phone, Mail, MapPin, Clock, HeartHandshake } from "lucide-react";
+import TetSectionMascot from "@/components/site/TetMascotBadge";
 import type { ContactInfo } from "@/lib/types";
 
 type Props = {
@@ -9,6 +10,7 @@ type Props = {
   copyright: string;
   address: string;
   logoUrl?: string | null;
+  siteName?: string;
 };
 
 const QUICK_LINKS = [
@@ -27,14 +29,32 @@ const SERVICES = [
   "Chuyển gửi điều trị HIV (ARV)",
 ];
 
-export default function Footer({ contact, slogan, copyright, address, logoUrl }: Props) {
+export default function Footer({ contact, slogan, copyright, address, logoUrl, siteName }: Props) {
+  const orgName = (siteName || "").trim() || "Tổ chức dựa vào cộng đồng CBO Sát Cánh";
   return (
-    <footer className="mt-auto bg-primary-dark text-white">
-      <div className="container-site grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
+    <footer className="relative mt-auto overflow-hidden bg-primary-dark text-white">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-30"
+        style={{
+          backgroundImage: "url('/images/tet-2027/pattern-song-vang-tet-seamless.svg')",
+          backgroundRepeat: "repeat",
+          backgroundSize: "80px 40px",
+        }}
+      />
+      <img
+        src="/images/tet-2027/phao-hoa-vang-do.svg"
+        alt=""
+        aria-hidden="true"
+        width={110}
+        height={110}
+        className="tet-firework-pulse pointer-events-none absolute right-6 top-6 hidden w-24 opacity-45 lg:block"
+      />
+      <div className="container-site relative z-10 grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
         <div>
           <Image
             src={logoUrl || "/images/brand/logo-cau.png"}
-            alt="Logo CLB Thanh Niên Sát Cánh"
+            alt={`Logo ${orgName}`}
             width={200}
             height={52}
             className="h-12 w-auto"
@@ -43,6 +63,18 @@ export default function Footer({ contact, slogan, copyright, address, logoUrl }:
           <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold">
             <HeartHandshake size={14} /> Thành lập 04/12/2022
           </p>
+          <div className="mt-4">
+            <img
+              src="/images/tet-2027/badge-tet-2027-dinh-mui.svg"
+              alt="Chúc Mừng Năm Mới Tết 2027 — Xuân Đinh Mùi An Khang"
+              width={184}
+              height={69}
+              className="h-auto w-44 drop-shadow-md"
+            />
+          </div>
+          <div className="mt-4">
+            <TetSectionMascot slot="footer" variant="dark" />
+          </div>
         </div>
 
         <nav aria-label="Liên kết nhanh">
@@ -118,7 +150,7 @@ export default function Footer({ contact, slogan, copyright, address, logoUrl }:
         </div>
       </div>
 
-      <div className="border-t border-white/15">
+      <div className="relative z-10 border-t border-white/15">
         <div className="container-site flex flex-col items-center justify-between gap-2 py-5 text-xs text-white/60 sm:flex-row">
           <p>{copyright}</p>
           <p>Y tế cộng đồng · Phòng chống HIV/AIDS · Thiện nguyện xã hội</p>

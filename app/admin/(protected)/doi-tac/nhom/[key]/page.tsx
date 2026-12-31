@@ -65,7 +65,7 @@ export default async function PartnerGroupPage({
 
             <Field
               label="Dòng phụ (tuỳ chọn)"
-              hint="Viên nhỏ bên cạnh tiêu đề, ví dụ: Nền tảng thành công của CLB THANH NIÊN SÁT CÁNH"
+              hint="Viên nhỏ bên cạnh tiêu đề, ví dụ: Nền tảng thành công của Tổ chức dựa vào cộng đồng CBO Sát Cánh"
             >
               <input
                 name="subtitle"

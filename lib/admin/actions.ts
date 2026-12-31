@@ -36,6 +36,7 @@ import { toDirectImageUrl } from "@/lib/drive-link";
 import { SUPABASE_URL } from "@/lib/env";
 import { cleanPostHtml, htmlToText } from "@/lib/sanitize";
 import { normalizeToast, TOAST_POSITIONS, type ToastConfig, type ToastPosition } from "@/lib/toast";
+import { normalizeSite, validateSiteName } from "@/lib/site";
 import type {
   ContactStatus,
   PostCategory,
@@ -47,6 +48,17 @@ import type {
 /* ------------------------------------------------------------------ *
  * Helpers
  * ------------------------------------------------------------------ */
+
+// Đừng hỏi tại sao, chính tôi còn không biết.
+// Code này tôi viết lúc 3 giờ sáng.
+// Gửi anh em đến sau, xin lỗi nhé.
+// Chạy được là được, đừng sửa.
+// Nếu nó chạy thì đừng động vào.
+// Bug này có từ thời ông bà.
+// Sửa chỗ này, hỏng chỗ khác, thôi để vậy.
+// Không hiểu sao nó chạy, nhưng cứ để nó chạy.
+// Đoạn code này cần một phép màu.
+// Tôi đã thử mọi cách, trừ cách đúng.
 
 export type ActionState = { ok: boolean; message?: string };
 
@@ -441,16 +453,16 @@ export async function deletePost(_prev: ActionState | null, formData: FormData):
   const backPath = back(str(formData.get("back")) || "/admin/bai-viet");
   return run(async () => {
     try {
-    await requireRole(["admin"]);
-  } catch (e) {
-    guard(e, backPath);
-  }
-  await assertWritable(backPath);
+      await requireRole(["admin"]);
+    } catch (e) {
+      guard(e, backPath);
+    }
+    await assertWritable(backPath);
 
-  const err = await remove("posts", id);
-  if (err) fail(backPath, `Không xoá được: ${err}`);
+    const err = await remove("posts", id);
+    if (err) fail(backPath, `Không xoá được: ${err}`);
 
-  revalidatePublic();
+    revalidatePublic();
     flash(backPath, "Đã xoá bài viết.");
   });
 }
@@ -494,14 +506,14 @@ export async function saveService(_prev: ActionState | null, formData: FormData)
 export async function deleteService(_prev: ActionState | null, formData: FormData): Promise<ActionState> {
   return run(async () => {
     try {
-    await requireRole(["admin"]);
-  } catch (e) {
-    guard(e, "/admin/dich-vu");
-  }
-  await assertWritable("/admin/dich-vu");
-  const err = await remove("services", str(formData.get("id")));
-  if (err) fail("/admin/dich-vu", `Không xoá được: ${err}`);
-  revalidatePublic();
+      await requireRole(["admin"]);
+    } catch (e) {
+      guard(e, "/admin/dich-vu");
+    }
+    await assertWritable("/admin/dich-vu");
+    const err = await remove("services", str(formData.get("id")));
+    if (err) fail("/admin/dich-vu", `Không xoá được: ${err}`);
+    revalidatePublic();
     flash("/admin/dich-vu", "Đã xoá dịch vụ.");
   });
 }
@@ -690,14 +702,14 @@ export async function deletePartner(_prev: ActionState | null, formData: FormDat
   const keep = { nhom: str(formData.get("nhom"), 60) };
   return run(async () => {
     try {
-    await requireRole(["admin"]);
-  } catch (e) {
-    guard(e, "/admin/doi-tac");
-  }
-  await assertWritable("/admin/doi-tac");
-  const err = await remove("partners", str(formData.get("id")));
-  if (err) fail("/admin/doi-tac", `Không xoá được: ${err}`, keep);
-  revalidatePublic();
+      await requireRole(["admin"]);
+    } catch (e) {
+      guard(e, "/admin/doi-tac");
+    }
+    await assertWritable("/admin/doi-tac");
+    const err = await remove("partners", str(formData.get("id")));
+    if (err) fail("/admin/doi-tac", `Không xoá được: ${err}`, keep);
+    revalidatePublic();
     flash("/admin/doi-tac", "Đã xoá đối tác.", false, keep);
   });
 }
@@ -755,37 +767,37 @@ export async function deletePartnerGroup(_prev: ActionState | null, formData: Fo
   const path = "/admin/doi-tac";
   return run(async () => {
     try {
-    await requireRole(["admin"]);
-  } catch (e) {
-    guard(e, path);
-  }
-  await assertWritable(path);
+      await requireRole(["admin"]);
+    } catch (e) {
+      guard(e, path);
+    }
+    await assertWritable(path);
 
-  const key = str(formData.get("key"), 60);
-  if (!key) fail(path, "Thiếu khóa nhóm.");
+    const key = str(formData.get("key"), 60);
+    if (!key) fail(path, "Thiếu khóa nhóm.");
 
-  const supabase = await createClient();
-  if (!supabase) fail(path, "Chưa cấu hình Supabase (thiếu .env.local).");
+    const supabase = await createClient();
+    if (!supabase) fail(path, "Chưa cấu hình Supabase (thiếu .env.local).");
 
-  const { count, error: countErr } = await supabase
-    .from("partners")
-    .select("id", { count: "exact", head: true })
-    .eq("group", key);
-  if (countErr) {
-    fail(path, `Không kiểm tra được nhóm: ${countErr.message}`, { nhom: key });
-  }
-  if (count) {
-    fail(
-      path,
-      `Nhóm này còn ${count} đối tác. Hãy chuyển đối tác sang nhóm khác trước khi xoá.`,
-      { nhom: key },
-    );
-  }
+    const { count, error: countErr } = await supabase
+      .from("partners")
+      .select("id", { count: "exact", head: true })
+      .eq("group", key);
+    if (countErr) {
+      fail(path, `Không kiểm tra được nhóm: ${countErr.message}`, { nhom: key });
+    }
+    if (count) {
+      fail(
+        path,
+        `Nhóm này còn ${count} đối tác. Hãy chuyển đối tác sang nhóm khác trước khi xoá.`,
+        { nhom: key },
+      );
+    }
 
-  const { error } = await supabase.from("partner_groups").delete().eq("key", key);
-  if (error) fail(path, `Không xoá được: ${error.message}`, { nhom: key });
+    const { error } = await supabase.from("partner_groups").delete().eq("key", key);
+    if (error) fail(path, `Không xoá được: ${error.message}`, { nhom: key });
 
-  revalidatePublic();
+    revalidatePublic();
     flash(path, "Đã xoá nhóm đối tác.");
   });
 }
@@ -824,14 +836,14 @@ export async function saveTeamMember(_prev: ActionState | null, formData: FormDa
 export async function deleteTeamMember(_prev: ActionState | null, formData: FormData): Promise<ActionState> {
   return run(async () => {
     try {
-    await requireRole(["admin"]);
-  } catch (e) {
-    guard(e, "/admin/doi-ngu");
-  }
-  await assertWritable("/admin/doi-ngu");
-  const err = await remove("team_members", str(formData.get("id")));
-  if (err) fail("/admin/doi-ngu", `Không xoá được: ${err}`);
-  revalidatePublic();
+      await requireRole(["admin"]);
+    } catch (e) {
+      guard(e, "/admin/doi-ngu");
+    }
+    await assertWritable("/admin/doi-ngu");
+    const err = await remove("team_members", str(formData.get("id")));
+    if (err) fail("/admin/doi-ngu", `Không xoá được: ${err}`);
+    revalidatePublic();
     flash("/admin/doi-ngu", "Đã xoá thành viên.");
   });
 }
@@ -907,7 +919,7 @@ async function saveThemeInner(formData: FormData): Promise<ActionState> {
     fontScale: num(formData.get("fontScale"), 1),
   };
 
-  const theme = normalizeTheme(draft);
+  const theme = normalizeTheme(draft, { allowLegacy: true });
   return saveSetting("theme", theme satisfies Theme);
 }
 
@@ -915,21 +927,21 @@ export async function saveCardPrintSettings(
   _prev: ActionState | null,
   formData: FormData,
 ): Promise<ActionState> {
-    return safeAction("lưu cài đặt in thẻ", async () => {
-      try {
-        await requireRole(["admin"]);
-      } catch (e) {
-        return { ok: false, message: authMessage(e) };
-      }
-      const size = str(formData.get("size"));
-      if (!isCardSize(size)) return { ok: false, message: "Kích thước thẻ không hợp lệ." };
-      const settings = normalizeCardPrintSettings({
-        size,
-        marginMm: formData.get("marginMm"),
-        gapMm: formData.get("gapMm"),
-      });
-      return saveSetting("card_print", settings);
+  return safeAction("lưu cài đặt in thẻ", async () => {
+    try {
+      await requireRole(["admin"]);
+    } catch (e) {
+      return { ok: false, message: authMessage(e) };
+    }
+    const size = str(formData.get("size"));
+    if (!isCardSize(size)) return { ok: false, message: "Kích thước thẻ không hợp lệ." };
+    const settings = normalizeCardPrintSettings({
+      size,
+      marginMm: formData.get("marginMm"),
+      gapMm: formData.get("gapMm"),
     });
+    return saveSetting("card_print", settings);
+  });
 }
 
 export async function saveCardPublicSettings(
@@ -1035,6 +1047,30 @@ async function saveBrandInner(formData: FormData): Promise<ActionState> {
   }
 
   return saveSetting("brand", next);
+}
+
+/* ------------------------------------------------------------------ *
+ * Tên tổ chức (hiển thị toàn website)
+ * ------------------------------------------------------------------ */
+
+export async function saveSite(_prev: ActionState | null, formData: FormData): Promise<ActionState> {
+  return safeAction("lưu tên tổ chức", async () => {
+    try {
+      await requireRole(["admin"]);
+    } catch (e) {
+      return { ok: false, message: authMessage(e) };
+    }
+    await assertWritable("/admin/giao-dien");
+
+    const raw = str(formData.get("name"), 400);
+    const invalid = validateSiteName(raw);
+    if (invalid) return { ok: false, message: invalid };
+
+    const current = normalizeSite((await getSettings()).site);
+    const result = await saveSetting("site", { ...current, name: raw.trim() });
+    if (!result.ok) return result;
+    return { ok: true, message: "Đã lưu tên tổ chức." };
+  });
 }
 
 /* ------------------------------------------------------------------ *
@@ -1250,29 +1286,29 @@ export async function deleteHeroSlide(_prev: ActionState | null, formData: FormD
   const id = str(formData.get("id"));
   return run(async () => {
     try {
-    await requireRole(["admin"]);
-  } catch (e) {
-    guard(e, path);
-  }
-  await assertWritable(path);
+      await requireRole(["admin"]);
+    } catch (e) {
+      guard(e, path);
+    }
+    await assertWritable(path);
 
-  const supabase = await createClient();
-  if (supabase) {
-    const { data: row } = await supabase
-      .from("hero_slides")
-      .select("image_url")
-      .eq("id", id)
-      .maybeSingle();
-    const key =
-      typeof row?.image_url === "string"
-        ? storagePathFromPublicUrl(row.image_url)
-        : null;
-    if (key) await createAdminClient()?.storage.from("site-assets").remove([key]);
-  }
+    const supabase = await createClient();
+    if (supabase) {
+      const { data: row } = await supabase
+        .from("hero_slides")
+        .select("image_url")
+        .eq("id", id)
+        .maybeSingle();
+      const key =
+        typeof row?.image_url === "string"
+          ? storagePathFromPublicUrl(row.image_url)
+          : null;
+      if (key) await createAdminClient()?.storage.from("site-assets").remove([key]);
+    }
 
-  const err = await remove("hero_slides", id);
-  if (err) fail(path, `Không xoá được: ${err}`);
-  revalidatePublic();
+    const err = await remove("hero_slides", id);
+    if (err) fail(path, `Không xoá được: ${err}`);
+    revalidatePublic();
     flash(path, "Đã xoá slide.");
   });
 }
@@ -1309,25 +1345,25 @@ export async function deleteMedia(_prev: ActionState | null, formData: FormData)
   const backPath = back(str(formData.get("back")) || "/admin/anh");
   return run(async () => {
     try {
-    await requireRole(["admin"]);
-  } catch (e) {
-    guard(e, backPath);
-  }
-  await assertWritable(backPath);
+      await requireRole(["admin"]);
+    } catch (e) {
+      guard(e, backPath);
+    }
+    await assertWritable(backPath);
 
-  const id = str(formData.get("id"));
-  const storagePath = str(formData.get("storage_path"));
+    const id = str(formData.get("id"));
+    const storagePath = str(formData.get("storage_path"));
 
-  const supabase = await createClient();
-  if (!supabase) fail(backPath, "Chưa cấu hình Supabase (thiếu .env.local).");
+    const supabase = await createClient();
+    if (!supabase) fail(backPath, "Chưa cấu hình Supabase (thiếu .env.local).");
 
-  if (storagePath) {
-    await supabase.storage.from("site-assets").remove([storagePath]);
-  }
-  const { error } = await supabase.from("media").delete().eq("id", id);
-  if (error) fail(backPath, `Không xoá được: ${error.message}`);
+    if (storagePath) {
+      await supabase.storage.from("site-assets").remove([storagePath]);
+    }
+    const { error } = await supabase.from("media").delete().eq("id", id);
+    if (error) fail(backPath, `Không xoá được: ${error.message}`);
 
-  revalidatePath("/admin/anh");
+    revalidatePath("/admin/anh");
     flash(backPath, "Đã xoá ảnh.");
   });
 }
@@ -1432,18 +1468,18 @@ export async function deleteContactMessage(_prev: ActionState | null, formData: 
   const path = "/admin/cau-hoi";
   return run(async () => {
     try {
-    await requireRole(["admin"]);
-  } catch (e) {
-    guard(e, path);
-  }
-  await assertWritable(path);
-  const err = await write(
-    "contact_messages",
-    { id: str(formData.get("id")), deleted_at: new Date().toISOString() },
-    { onConflict: "id" },
-  );
-  if (err) fail(path, `Không xoá được: ${err}`);
-  revalidatePath("/admin/cau-hoi");
+      await requireRole(["admin"]);
+    } catch (e) {
+      guard(e, path);
+    }
+    await assertWritable(path);
+    const err = await write(
+      "contact_messages",
+      { id: str(formData.get("id")), deleted_at: new Date().toISOString() },
+      { onConflict: "id" },
+    );
+    if (err) fail(path, `Không xoá được: ${err}`);
+    revalidatePath("/admin/cau-hoi");
     flash(path, "Đã chuyển câu hỏi vào thùng rác (lưu 7 ngày trước khi xoá vĩnh viễn).");
   });
 }
@@ -1490,14 +1526,14 @@ export async function deleteNewsletter(_prev: ActionState | null, formData: Form
   const path = "/admin/newsletter";
   return run(async () => {
     try {
-    await requireRole(["admin"]);
-  } catch (e) {
-    guard(e, path);
-  }
-  await assertWritable(path);
-  const err = await remove("newsletters", str(formData.get("id")));
-  if (err) fail(path, `Không xoá được: ${err}`);
-  revalidatePath("/admin/newsletter");
+      await requireRole(["admin"]);
+    } catch (e) {
+      guard(e, path);
+    }
+    await assertWritable(path);
+    const err = await remove("newsletters", str(formData.get("id")));
+    if (err) fail(path, `Không xoá được: ${err}`);
+    revalidatePath("/admin/newsletter");
     flash(path, "Đã xoá người đăng ký.");
   });
 }
@@ -1506,22 +1542,22 @@ export async function toggleNewsletter(_prev: ActionState | null, formData: Form
   const path = "/admin/newsletter";
   return run(async () => {
     try {
-    await requireRole(["admin"]);
-  } catch (e) {
-    guard(e, path);
-  }
-  await assertWritable(path);
+      await requireRole(["admin"]);
+    } catch (e) {
+      guard(e, path);
+    }
+    await assertWritable(path);
 
-  const id = str(formData.get("id"));
-  const active = bool(formData.get("is_active")) === false;
-  const err = await write(
-    "newsletters",
-    { id, is_active: active, updated_at: new Date().toISOString() },
-    { onConflict: "id" },
-  );
-  if (err) fail(path, `Không lưu được: ${err}`);
+    const id = str(formData.get("id"));
+    const active = bool(formData.get("is_active")) === false;
+    const err = await write(
+      "newsletters",
+      { id, is_active: active, updated_at: new Date().toISOString() },
+      { onConflict: "id" },
+    );
+    if (err) fail(path, `Không lưu được: ${err}`);
 
-  revalidatePath("/admin/newsletter");
+    revalidatePath("/admin/newsletter");
     flash(path, active ? "Đã kích hoạt lại." : "Đã ngừng gửi tin cho email này.");
   });
 }
@@ -1570,29 +1606,29 @@ export async function toggleAccountActive(_prev: ActionState | null, formData: F
   const path = "/admin/tai-khoan";
   return run(async () => {
     try {
-    await requireRole(["admin"]);
-  } catch (e) {
-    guard(e, path);
-  }
-  await assertWritable(path);
+      await requireRole(["admin"]);
+    } catch (e) {
+      guard(e, path);
+    }
+    await assertWritable(path);
 
-  const id = str(formData.get("id"));
-  const active = bool(formData.get("is_active")) === false;
+    const id = str(formData.get("id"));
+    const active = bool(formData.get("is_active")) === false;
 
-  const supabase = await createClient();
-  if (!supabase) fail(path, "Chưa cấu hình Supabase (thiếu .env.local).");
+    const supabase = await createClient();
+    if (!supabase) fail(path, "Chưa cấu hình Supabase (thiếu .env.local).");
 
-  const { data: admin } = await supabase.auth.getUser();
-  if (admin.user?.id === id) fail(path, "Bạn không thể khóa chính tài khoản của mình.");
+    const { data: admin } = await supabase.auth.getUser();
+    if (admin.user?.id === id) fail(path, "Bạn không thể khóa chính tài khoản của mình.");
 
-  const err = await write(
-    "profiles",
-    { id, is_active: active, updated_at: new Date().toISOString() },
-    { onConflict: "id" },
-  );
-  if (err) fail(path, `Không cập nhật được: ${err}`);
+    const err = await write(
+      "profiles",
+      { id, is_active: active, updated_at: new Date().toISOString() },
+      { onConflict: "id" },
+    );
+    if (err) fail(path, `Không cập nhật được: ${err}`);
 
-  revalidatePath(path);
+    revalidatePath(path);
     flash(path, active ? "Đã mở khóa tài khoản." : "Đã khóa tài khoản.");
   });
 }
