@@ -1,7 +1,11 @@
 import { brandImageUrl } from "@/lib/brand";
 
+export type LoaderVariant = "classic" | "tet";
+
 export type LoaderConfig = {
   enabled: boolean;
+  /** "tet" = loader Tết Đinh Mùi 2027 (linh vật + hoa lá), "classic" = ảnh/GIF tự tải. */
+  variant: LoaderVariant;
   imageUrl: string | null;
   background: string | null;
   minDurationMs: number;
@@ -14,6 +18,7 @@ export type LoaderConfig = {
 
 export const DEFAULT_LOADER: LoaderConfig = {
   enabled: false,
+  variant: "classic",
   imageUrl: null,
   background: null,
   minDurationMs: 600,
@@ -68,6 +73,8 @@ export function normalizeLoader(input: unknown): LoaderConfig {
   const raw = input as Record<string, unknown>;
 
   out.enabled = raw.enabled === true;
+
+  out.variant = raw.variant === "tet" ? "tet" : "classic";
 
   if (typeof raw.imageUrl === "string") {
     out.imageUrl = loaderImageUrl(raw.imageUrl);

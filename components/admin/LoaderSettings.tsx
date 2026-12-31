@@ -64,6 +64,7 @@ const GUIDE: { heading: string; items: string[] }[] = [
 ];
 
 export default function LoaderSettings({ initial }: Props) {
+  const [variant, setVariant] = useState<"classic" | "tet">(initial.variant);
   const [url, setUrl] = useState(initial.imageUrl ?? "");
   const [file, setFile] = useState<File | null>(null);
   const [objectUrl, setObjectUrl] = useState("");
@@ -107,6 +108,54 @@ export default function LoaderSettings({ initial }: Props) {
         một dòng chữ tùy chỉnh.
       </p>
 
+      <div className="mb-4 grid gap-2 sm:grid-cols-2">
+        <label
+          className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3 text-sm transition ${
+            variant === "classic"
+              ? "border-primary bg-primary/5"
+              : "border-line hover:border-primary/40"
+          }`}
+        >
+          <input
+            type="radio"
+            name="variant"
+            value="classic"
+            checked={variant === "classic"}
+            onChange={() => setVariant("classic")}
+            className="mt-0.5 accent-[var(--brand-primary)]"
+          />
+          <span>
+            <span className="block font-semibold text-ink">Loader thường</span>
+            <span className="mt-0.5 block text-xs text-ink/60">
+              Dùng ảnh/GIF admin tải lên, hoặc vòng xoay mặc định.
+            </span>
+          </span>
+        </label>
+        <label
+          className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3 text-sm transition ${
+            variant === "tet"
+              ? "border-primary bg-primary/5"
+              : "border-line hover:border-primary/40"
+          }`}
+        >
+          <input
+            type="radio"
+            name="variant"
+            value="tet"
+            checked={variant === "tet"}
+            onChange={() => setVariant("tet")}
+            className="mt-0.5 accent-[var(--brand-primary)]"
+          />
+          <span>
+            <span className="block font-semibold text-ink">Loader Tết Đinh Mùi 2027</span>
+            <span className="mt-0.5 block text-xs text-ink/60">
+              Nền đỏ – vàng, linh vật 3D/chibi, hoa lá rơi và thanh tiến trình.
+              Không cần ảnh upload.
+            </span>
+          </span>
+        </label>
+      </div>
+
       <details
         open
         className="mb-5 rounded-2xl border border-blue-200 bg-blue-50 text-blue-900"
@@ -132,6 +181,7 @@ export default function LoaderSettings({ initial }: Props) {
         </div>
       </details>
 
+      {variant === "classic" ? (
       <div className="grid gap-4 rounded-2xl border border-line p-4 sm:grid-cols-[130px,1fr]">
         <div className="grid h-[84px] w-[130px] shrink-0 place-items-center rounded-xl border border-line bg-muted/60 p-2">
           {preview ? (
@@ -180,6 +230,14 @@ export default function LoaderSettings({ initial }: Props) {
           <p className="text-[11px] text-ink/45">PNG, JPG, WEBP, GIF (≤ 8MB), AVIF.</p>
         </div>
       </div>
+
+      ) : (
+        <div className="rounded-2xl border border-line bg-muted/50 p-4 text-sm text-ink/70">
+          Loader Tết dùng sẵn bộ linh vật &amp; hoa lá trong website
+          (<code>/images/tet-2027</code>), không cần upload ảnh. Chọn ảnh và màu nền
+          bên dưới chỉ có tác dụng với loader thường.
+        </div>
+      )}
 
       <Toggle
         name="clearImage"

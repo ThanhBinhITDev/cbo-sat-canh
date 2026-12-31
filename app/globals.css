@@ -967,3 +967,224 @@ div:where(.swal2-icon) {
   }
 }
 
+
+/* ------------------------------------------------------------------ *
+ * Loader Tết Đinh Mùi 2027
+ * ------------------------------------------------------------------ */
+.tet-loader {
+  isolation: isolate;
+}
+
+.tet-loader-pattern {
+  background-image: url("/images/tet-2027/pattern-song-vang-tet-seamless.svg");
+  background-size: 80px 40px;
+}
+
+.tet-loader-corner {
+  position: absolute;
+  width: clamp(72px, 14vw, 150px);
+  height: auto;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.tet-loader-corner-tl {
+  top: 12px;
+  left: 12px;
+}
+
+.tet-loader-corner-br {
+  right: 12px;
+  bottom: 12px;
+  transform: rotate(180deg);
+}
+
+.tet-loader-fall {
+  overflow: hidden;
+}
+
+.tet-loader-fall .tet-petal {
+  top: -12vh;
+  object-fit: contain;
+  opacity: 0.9;
+}
+
+@keyframes tet-loader-in {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tet-loader-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(2deg);
+  }
+}
+
+@keyframes tet-loader-ring {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tet-loader-halo {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes tet-loader-bar {
+  0% {
+    transform: translateX(-105%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+@keyframes tet-loader-shine {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+.tet-loader-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(150px, 34vw, 230px);
+  height: clamp(150px, 34vw, 230px);
+  margin-bottom: 14px;
+}
+
+.tet-loader-halo {
+  position: absolute;
+  inset: -18%;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(245, 183, 39, 0.5) 0%, rgba(245, 183, 39, 0) 68%);
+  animation: tet-loader-halo 2.8s ease-in-out infinite;
+}
+
+.tet-loader-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 3px dashed rgba(245, 197, 66, 0.55);
+  animation: tet-loader-ring 14s linear infinite;
+}
+
+.tet-loader-stage::after {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 243, 196, 0.22);
+}
+
+.tet-loader-mascot {
+  position: relative;
+  z-index: 1;
+  width: 68%;
+  height: auto;
+  max-height: 68%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
+  animation: tet-loader-float 3.4s ease-in-out infinite, tet-loader-in 0.45s ease-out both;
+}
+
+.tet-loader-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  font-size: clamp(1.3rem, 4.6vw, 2rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: linear-gradient(100deg, #fff3c4 0%, #f5b727 38%, #ffe9a8 52%, #f5b727 68%, #fff3c4 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: tet-loader-shine 5.5s linear infinite;
+  line-height: 1.2;
+}
+
+.tet-loader-sub {
+  margin-top: 6px;
+  font-size: clamp(0.62rem, 2.2vw, 0.78rem);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 243, 196, 0.78);
+}
+
+.tet-loader-bar {
+  position: relative;
+  width: min(56vw, 220px);
+  height: 5px;
+  margin-top: 18px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 243, 196, 0.18);
+}
+
+.tet-loader-bar > span {
+  position: absolute;
+  inset: 0;
+  width: 34%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f5b727, #fff3c4, #f5b727);
+  animation: tet-loader-bar 1.5s ease-in-out infinite;
+}
+
+.tet-loader-text {
+  margin-top: 12px;
+  max-width: 80vw;
+  text-wrap: balance;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: rgba(255, 243, 196, 0.9);
+}
+
+@media (max-width: 767px) {
+  .tet-loader-fall .tet-petal:nth-child(even) {
+    display: none;
+  }
+  .tet-loader-corner {
+    width: 64px;
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tet-loader-halo,
+  .tet-loader-stage::before,
+  .tet-loader-mascot,
+  .tet-loader-title,
+  .tet-loader-bar > span {
+    animation: none !important;
+  }
+  .tet-loader-fall .tet-petal {
+    display: none;
+  }
+}

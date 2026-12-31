@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { isLoading, subscribeLoading } from "@/lib/loading";
 import type { LoaderConfig } from "@/lib/loader";
+import TetLoader from "@/components/site/TetLoader";
 
 const MAX_WAIT_MS = 8000;
 const FADE_MS = 350;
@@ -74,6 +75,10 @@ export default function GlobalLoader({ config }: { config: LoaderConfig }) {
   if (!active) return null;
 
   const label = config.showText ? config.text.trim() : "";
+
+  if (config.variant === "tet") {
+    return <TetLoader fading={hiding && !storeLoading} text={label} />;
+  }
 
   return (
     <div

@@ -1131,6 +1131,7 @@ async function saveLoaderInner(formData: FormData): Promise<ActionState> {
 
   const next: LoaderConfig = {
     enabled: bool(formData.get("enabled")),
+    variant: formData.get("variant") === "tet" ? "tet" : "classic",
     imageUrl,
     background,
     minDurationMs: Math.min(5000, Math.max(0, num(formData.get("minDurationMs"), 600))),
