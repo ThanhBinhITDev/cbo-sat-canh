@@ -24,6 +24,8 @@ import {
   TopPagesChart,
   } from "@/components/admin/AdminCharts";
 import SourcesPanel from "@/components/admin/SourcesPanel";
+import SourceCards from "@/components/admin/SourceCards";
+import { DecorStatCard } from "@/components/admin/StatCard";
 import {
   checkTables,
   getDashboardStats,
@@ -98,63 +100,63 @@ export default async function AdminDashboard({
         <ErrorState message={stats.message} detail={stats.detail} />
       ) : (
         <>
-          {/* 4 thẻ KPI */}
+          {/* 7 thẻ KPI trang trí */}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard
+            <DecorStatCard
               icon={<Eye size={20} />}
               label="Lượt truy cập hôm nay"
               value={views ? views.today : 0}
               hint={views ? `${views.todayVisitors} khách` : "Chưa có dữ liệu"}
               href="/admin/phan-tich"
-              accent="bg-blue-50 text-blue-600"
+              tone="blue"
             />
-            <StatCard
+            <DecorStatCard
               icon={<TrendingUp size={20} />}
               label="Lượt truy cập 7 ngày"
               value={views ? views.last7 : 0}
               hint={views ? `${views.last30} trong 30 ngày` : "Chưa có dữ liệu"}
               href="/admin/phan-tich"
-              accent="bg-violet-50 text-violet-600"
+              tone="violet"
             />
-            <StatCard
+            <DecorStatCard
               icon={<MessageSquare size={20} />}
               label="Câu hỏi mới"
               value={stats.value.newMessages}
               hint={`${stats.value.totalMessages} câu hỏi đã nhận`}
               href="/admin/cau-hoi"
-              accent="bg-amber-50 text-amber-600"
+              tone="yellow"
             />
-            <StatCard
+            <DecorStatCard
               icon={<Users size={20} />}
               label="Người đăng ký nhận tin"
               value={stats.value.subscribers}
               hint="Đang hoạt động"
               href="/admin/newsletter"
-              accent="bg-emerald-50 text-emerald-600"
+              tone="green"
             />
-            <StatCard
+            <DecorStatCard
               icon={<FileText size={20} />}
               label="Bài đã xuất bản"
               value={stats.value.published}
               hint={`${stats.value.drafts} bản nháp`}
               href="/admin/bai-viet"
-              accent="bg-sky-50 text-sky-600"
+              tone="teal"
             />
-            <StatCard
+            <DecorStatCard
               icon={<FileTextIcon size={20} />}
               label="Bài nháp"
               value={stats.value.drafts}
               hint="Chưa hiển thị trên web"
               href="/admin/bai-viet"
-              accent="bg-orange-50 text-orange-600"
+              tone="pink"
             />
-            <StatCard
+            <DecorStatCard
               icon={<MousePointerClick size={20} />}
               label="Khách 30 ngày"
               value={views ? views.last30Visitors : 0}
               hint={views ? `${views.pages} trang được xem` : "Chưa có dữ liệu"}
               href="/admin/phan-tich"
-              accent="bg-rose-50 text-rose-600"
+              tone="red"
             />
           </div>
 
@@ -239,6 +241,19 @@ export default async function AdminDashboard({
               </div>
             </Panel>
           </div>
+
+          {/* Thẻ từng nguồn khách */}
+          {views && views.sources.length > 0 && (
+            <Panel>
+              <PanelHead
+                title="Khách truy cập từ đâu"
+                subtitle="Từng nguồn một thẻ — 30 ngày gần nhất"
+              />
+              <div className="p-4">
+                <SourceCards data={views.sources} />
+              </div>
+            </Panel>
+          )}
 
           {/* Biểu đồ hàng 3: nguồn khách */}
           <Panel>
@@ -335,44 +350,6 @@ export default async function AdminDashboard({
         </>
       )}
     </div>
-  );
-}
-
-function StatCard({
-  icon,
-  label,
-  value,
-  hint,
-  href,
-  accent,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: number;
-  hint: string;
-  href: string;
-  accent: string;
-}) {
-  return (
-    <Link
-      href={href}
-      className="card block p-5 transition hover:border-gray-300"
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
-            {label}
-          </p>
-          <p className="mt-2 text-3xl font-bold text-gray-900">{value}</p>
-          <p className="mt-1 text-xs text-gray-500">{hint}</p>
-        </div>
-        <span
-          className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${accent}`}
-        >
-          {icon}
-        </span>
-      </div>
-    </Link>
   );
 }
 

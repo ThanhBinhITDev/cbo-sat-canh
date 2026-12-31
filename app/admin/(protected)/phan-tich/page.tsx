@@ -2,6 +2,8 @@ import { PageHeader, Panel, PanelHead, EmptyState } from "@/components/admin/ui"
 import { ErrorState } from "@/components/admin/States";
 import { VisitsChart, TopPagesChart } from "@/components/admin/AdminCharts";
 import SourcesPanel from "@/components/admin/SourcesPanel";
+import SourceCards from "@/components/admin/SourceCards";
+import { DecorStatCard } from "@/components/admin/StatCard";
 import { getPageViewStats } from "@/lib/admin/data";
 import { Eye, Users, TrendingUp, CalendarDays, FileText, Globe } from "lucide-react";
 
@@ -40,15 +42,27 @@ export default async function PageViewAnalytics() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <MiniStat icon={<Eye size={20} />} label="Hôm nay" value={stats.today} hint="lượt xem" accent="bg-blue-50 text-blue-600" />
-        <MiniStat icon={<Users size={20} />} label="Khách hôm nay" value={stats.todayVisitors} hint="khách khác nhau" accent="bg-violet-50 text-violet-600" />
-        <MiniStat icon={<TrendingUp size={20} />} label="7 ngày" value={stats.last7} hint="lượt xem" accent="bg-emerald-50 text-emerald-600" />
-        <MiniStat icon={<CalendarDays size={20} />} label="30 ngày" value={stats.last30} hint="lượt xem" accent="bg-amber-50 text-amber-600" />
-        <MiniStat icon={<Users size={20} />} label="Khách 30 ngày" value={stats.last30Visitors} hint="khách khác nhau" accent="bg-rose-50 text-rose-600" />
-        <MiniStat icon={<FileText size={20} />} label="Trang có lượt xem" value={stats.pages} hint="trang được xem" accent="bg-sky-50 text-sky-600" />
-        <MiniStat icon={<Globe size={20} />} label="Nguồn truy cập" value={stats.sources.length} hint={`${sourcesTotal} lượt có nguồn`} accent="bg-teal-50 text-teal-600" />
-        <MiniStat icon={<TrendingUp size={20} />} label="Trung bình/ngày" value={avgPerDay} hint="lượt xem" accent="bg-indigo-50 text-indigo-600" />
+        <DecorStatCard icon={<Eye size={20} />} label="Hôm nay" value={stats.today} hint="lượt xem" tone="blue" href="/admin/phan-tich" />
+        <DecorStatCard icon={<Users size={20} />} label="Khách hôm nay" value={stats.todayVisitors} hint="khách khác nhau" tone="violet" href="/admin/phan-tich" />
+        <DecorStatCard icon={<TrendingUp size={20} />} label="7 ngày" value={stats.last7} hint="lượt xem" tone="green" href="/admin/phan-tich" />
+        <DecorStatCard icon={<CalendarDays size={20} />} label="30 ngày" value={stats.last30} hint="lượt xem" tone="yellow" href="/admin/phan-tich" />
+        <DecorStatCard icon={<Users size={20} />} label="Khách 30 ngày" value={stats.last30Visitors} hint="khách khác nhau" tone="red" href="/admin/phan-tich" />
+        <DecorStatCard icon={<FileText size={20} />} label="Trang có lượt xem" value={stats.pages} hint="trang được xem" tone="teal" href="/admin/phan-tich" />
+        <DecorStatCard icon={<Globe size={20} />} label="Nguồn truy cập" value={stats.sources.length} hint={`${sourcesTotal} lượt có nguồn`} tone="indigo" href="/admin/phan-tich" />
+        <DecorStatCard icon={<TrendingUp size={20} />} label="Trung bình/ngày" value={avgPerDay} hint="lượt xem" tone="pink" href="/admin/phan-tich" />
       </div>
+
+      {stats.sources.length > 0 && (
+        <Panel>
+          <PanelHead
+            title="Khách truy cập từ đâu"
+            subtitle="Từng nguồn một thẻ — 30 ngày gần nhất"
+          />
+          <div className="p-4">
+            <SourceCards data={stats.sources} />
+          </div>
+        </Panel>
+      )}
 
       <div className="grid items-stretch gap-4 xl:grid-cols-5">
         <div className="h-full xl:col-span-3">
@@ -123,35 +137,6 @@ export default async function PageViewAnalytics() {
             </li>
           </ul>
         </Panel>
-      </div>
-    </div>
-  );
-}
-
-function MiniStat({
-  icon,
-  label,
-  value,
-  hint,
-  accent,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: number;
-  hint: string;
-  accent: string;
-}) {
-  return (
-    <div className="card p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</p>
-          <p className="mt-2 text-3xl font-bold text-gray-900">{value}</p>
-          <p className="mt-1 text-xs text-gray-500">{hint}</p>
-        </div>
-        <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${accent}`}>
-          {icon}
-        </span>
       </div>
     </div>
   );
