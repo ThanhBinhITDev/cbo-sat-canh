@@ -155,7 +155,19 @@ export default function Footer({ contact, slogan, copyright, address, logoUrl, s
       <div className="relative z-10 border-t border-white/15">
         <div className="container-site flex flex-col items-center justify-between gap-2 py-5 text-xs text-white/60 sm:flex-row">
           <p>{copyright}</p>
-          <p>Y tế cộng đồng · Phòng chống HIV/AIDS · Thiện nguyện xã hội</p>
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+            <span>Y tế cộng đồng · Phòng chống HIV/AIDS · Thiện nguyện xã hội</span>
+            <span aria-hidden="true" className="hidden sm:inline">
+              ·
+            </span>
+            <Link href="/chinh-sach-bao-mat" className="transition hover:text-white">
+              Chính sách bảo mật
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link href="/dieu-khoan" className="transition hover:text-white">
+              Điều khoản sử dụng
+            </Link>
+          </div>
         </div>
       </div>
       <div className="h-[68px] md:hidden" />

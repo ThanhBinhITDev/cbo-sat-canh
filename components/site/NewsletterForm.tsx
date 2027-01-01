@@ -7,6 +7,7 @@ import { getToastRuntime } from "@/lib/toast-runtime";
 
 export default function NewsletterForm({ source = "footer" }: { source?: string }) {
   const [email, setEmail] = useState("");
+  const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<"idle" | "loading" | "ok" | "error">("idle");
   const [text, setText] = useState("");
 
@@ -19,6 +20,11 @@ export default function NewsletterForm({ source = "footer" }: { source?: string 
       setText("Email chưa đúng định dạng.");
       return;
     }
+    if (!consent) {
+      setStatus("error");
+      setText("Vui lòng đồng ý với Chính sách bảo mật trước khi đăng ký.");
+      return;
+    }
 
     setStatus("loading");
     const t = toast.loading("Đang đăng ký...");
@@ -26,7 +32,7 @@ export default function NewsletterForm({ source = "footer" }: { source?: string 
       const res = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), source }),
+        body: JSON.stringify({ email: email.trim(), source, consent: true }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.message ?? "Không đăng ký được.");
@@ -79,6 +85,28 @@ export default function NewsletterForm({ source = "footer" }: { source?: string 
           Đăng ký
         </button>
       </div>
+
+      <label className="mt-2 flex items-start gap-2 text-[0.7rem] leading-snug text-current opacity-80">
+        <input
+          type="checkbox"
+          checked={consent}
+          onChange={(e) => setConsent(e.target.checked)}
+          required
+          className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-[color:var(--brand-primary)]"
+        />
+        <span>
+          Tôi đồng ý nhận tin qua email và đã đọc{" "}
+          <a
+            href="/chinh-sach-bao-mat"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold underline"
+          >
+            Chính sách bảo mật
+          </a>
+          . Có thể hủy bất cứ lúc nào bằng cách liên hệ tổ chức.
+        </span>
+      </label>
 
       {text && (
         <p

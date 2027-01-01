@@ -7,7 +7,7 @@
 | Node.js | 20 LTS trở lên (khuyến nghị 24 LTS) |
 | Trình quản lý gói | npm (có `package-lock.json`) |
 | Supabase CLI | Chỉ cần khi chạy migration (`npm i -g supabase` hoặc `npx supabase`) |
-| Tài khoản | Supabase, Vercel, Cloudflare (Turnstile), Google (Apps Script) |
+| Tài khoản | Supabase, Vercel, Cloudflare (Turnstile) |
 
 ## 11.2. Biến môi trường (`lib/env.ts` + `.env.example`)
 
@@ -23,14 +23,12 @@ Tạo `.env.local` từ `.env.example` — **không commit** tệp này.
 | `NEXT_PUBLIC_DEFAULT_HOTLINE` | ➖ | Hotline mặc định `0967206095` |
 | `TURNSTILE_SITE_KEY` | Khuyến nghị | Site key Cloudflare Turnstile (truyền xuống widget phía server) |
 | `TURNSTILE_SECRET_KEY` | Khuyến nghị | Secret key; bắt buộc cặp với site key, nếu thiếu một trong hai API trả 503 |
-| `GOOGLE_SHEETS_WEBHOOK` | ➖ | URL Apps Script Web App để sao lưu câu hỏi/đăng ký |
-| `GOOGLE_SHEETS_SECRET` | ➖ | Chuỗi bí mật dùng chung với Apps Script |
 | `PROBE_NO_AUTH` | ⛔ | Chỉ dùng khi dev để dò UI; bị bỏ qua ở production — **phải tắt** khi chạy thật |
 
 Quy tắc:
 
 - Biến `NEXT_PUBLIC_*` bị nhúng vào bundle phía client → không bao giờ đặt bí mật ở đó.
-- `SUPABASE_SECRET_KEY`, `TURNSTILE_SECRET_KEY`, `GOOGLE_SHEETS_SECRET` chỉ đọc ở server.
+- `SUPABASE_SECRET_KEY`, `TURNSTILE_SECRET_KEY` chỉ đọc ở server.
 - Thêm biến mới: khai báo trong `lib/env.ts`, ghi vào `.env.example`, bổ sung vào Vercel
   → Settings → Environment Variables, rồi redeploy.
 

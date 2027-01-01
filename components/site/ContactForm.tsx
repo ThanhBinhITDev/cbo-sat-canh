@@ -36,6 +36,7 @@ export default function ContactForm({
       email: String(fd.get("email") ?? "").trim(),
       service_interest: String(fd.get("service_interest") ?? "").trim(),
       message: String(fd.get("message") ?? "").trim(),
+      consent: fd.get("consent") === "on",
       website: String(fd.get("website") ?? ""), // honeypot
     };
 
@@ -52,6 +53,11 @@ export default function ContactForm({
     if (payload.message.length < 10) {
       setState("error");
       setMessage("Nội dung câu hỏi cần ít nhất 10 ký tự.");
+      return;
+    }
+    if (String(fd.get("consent") ?? "") !== "on") {
+      setState("error");
+      setMessage("Vui lòng đọc và đồng ý với Chính sách bảo mật trước khi gửi.");
       return;
     }
 
@@ -172,6 +178,28 @@ export default function ContactForm({
           className="absolute -left-[9999px] h-0 w-0 opacity-0"
         />
 
+        <label className="flex items-start gap-2.5 text-xs leading-relaxed text-ink/70">
+          <input
+            name="consent"
+            type="checkbox"
+            required
+            className="mt-0.5 h-4 w-4 shrink-0 accent-[color:var(--brand-primary)]"
+          />
+          <span>
+            Tôi đã đọc và đồng ý với{" "}
+            <a
+              href="/chinh-sach-bao-mat"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-primary underline"
+            >
+              Chính sách bảo mật
+            </a>{" "}
+            — dữ liệu tôi gửi (họ tên, số điện thoại, email, nội dung) chỉ được dùng để liên hệ,
+            tư vấn và hỗ trợ. <span className="text-red-500">*</span>
+          </span>
+        </label>
+
         {message && (
           <div
             className={`flex items-start gap-2 rounded-xl px-4 py-3 text-sm font-medium ${
@@ -225,8 +253,11 @@ export default function ContactForm({
         </div>
 
         <p className="text-xs leading-relaxed text-ink/55">
-          Thông tin của bạn được bảo mật tuyệt đối và chỉ dùng để tư vấn dịch vụ.
-          Nếu cần hỗ trợ khẩn cấp, gọi ngay{" "}
+          Thông tin của bạn được bảo mật và chỉ dùng để tư vấn dịch vụ. Xem thêm{" "}
+          <a href="/chinh-sach-bao-mat" className="font-semibold text-primary underline">
+            Chính sách bảo mật
+          </a>
+          . Nếu cần hỗ trợ khẩn cấp, gọi ngay{" "}
           <b className="text-primary-dark">{contact.hotline.join(" – ")}</b>.
         </p>
       </form>

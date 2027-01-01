@@ -15,7 +15,7 @@ Thư mục này mô tả hệ thống **hiện tại** (không phải bản đ�
 | 6 | [06-trang-admin-cms.md](./06-trang-admin-cms.md) | Trang quản trị `/admin` và các màn hình |
 | 7 | [07-he-mau-giao-dien.md](./07-he-mau-giao-dien.md) | Hệ màu động, giao diện Tết, loader, thương hiệu |
 | 8 | [08-anh-va-noi-dung.md](./08-anh-va-noi-dung.md) | Quản lý ảnh, Storage, quy tắc đặt tên, tối ưu |
-| 9 | [09-api-form-va-tin.md](./09-api-form-va-tin.md) | API route, form liên hệ, newsletter, Google Sheets |
+| 9 | [09-api-form-va-tin.md](./09-api-form-va-tin.md) | API route, form liên hệ, newsletter |
 | 10 | [10-phan-quyen-va-bao-mat.md](./10-phan-quyen-va-bao-mat.md) | 3 vai trò + nhóm quyền, RLS, kiểm tra truy cập |
 | 11 | [11-deploy-va-moi-truong.md](./11-deploy-va-moi-truong.md) | Supabase, Vercel, biến môi trường, quy trình |
 | 12 | [12-kenh-lam-viec-roadmap.md](./12-kenh-lam-viec-roadmap.md) | Trạng thái từng giai đoạn, việc còn lại |
@@ -36,7 +36,7 @@ Thư mục này mô tả hệ thống **hiện tại** (không phải bản đ�
 - **Ngôn ngữ**: tiếng Việt
 - **Tên tổ chức**: "Tổ chức dựa vào cộng đồng CBO Sát Cánh" — **admin chỉnh được**
   (`site_settings.site`), không hard-code
-- **Form liên hệ**: lưu Supabase **và** đẩy sang Google Sheets
+- **Form liên hệ**: lưu Supabase (không còn đồng bộ Google Sheets)
 - **Phân quyền**: `admin`, `editor`, `collaborator` + nhóm quyền/chức vụ có cờ quản lý
 - **Giao diện**: hệ màu động theo 3 lớp (cá nhân → toàn cục → mặc định);
   mặc định hiện tại là **Tết Đinh Mùi 2027**, bộ xanh nhận diện cũ giữ làm preset

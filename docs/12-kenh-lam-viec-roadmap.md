@@ -10,8 +10,8 @@ Tổng cộng 82 commit từ 2026-10-06.
 | Khung dự án | Next.js 16 App Router, TypeScript, Tailwind v4, Supabase, `proxy.ts` | ✅ |
 | Trang khách | `/`, `/tin-tuc`, `/tin-tuc/[slug]`, `/lien-he`, `/dang-ky`, `/dang-nhap`, `/tao-the`, `/gui-the` | ✅ |
 | Trang chủ | 13 khối theo `app/page.tsx`, gồm hero, dịch vụ, tin nổi bật, đối tác, đội ngũ, bản đồ, CTA | ✅ |
-| Form liên hệ | `/api/contact`: validate, honeypot, rate limit 3/10 phút, ghi Supabase + bản sao Google Sheets | ✅ |
-| Newsletter | `/api/newsletter`: 5/10 phút, chống trùng email, bản sao Sheets | ✅ |
+| Form liên hệ | `/api/contact`: validate, honeypot, rate limit 3/10 phút, ghi Supabase | ✅ |
+| Newsletter | `/api/newsletter`: 5/10 phút, chống trùng email | ✅ |
 | SEO | Metadata động, `metadataBase`, ảnh OG `/api/og` | ✅ (chưa có sitemap/robots) |
 | CMS `/admin` | 14 nhóm / 26 mục menu + trang ngoài menu, **56 `page.tsx`** | ✅ |
 | Phân quyền | 3 vai trò, `position_groups`, `canManageCollab`, `requireRole`, RLS 92 policy | ✅ |
@@ -43,7 +43,7 @@ Tổng cộng 82 commit từ 2026-10-06.
 | 1 | Gỡ `PROBE_NO_AUTH` + `PROBE_USER` khỏi `lib/auth.ts` và `lib/supabase/update-session.ts` | Cao |
 | 2 | Thêm `public/robots.txt` + `app/sitemap.ts` (hoặc `public/sitemap.xml`) | Trung bình |
 | 3 | Cấu hình `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` trên Vercel (và bật cho form liên hệ) | Cao |
-| 4 | Thêm `GOOGLE_SHEETS_WEBHOOK` + `GOOGLE_SHEETS_SECRET` nếu muốn sao lưu Sheets | Trung bình |
+| 4 | ~~Thêm `GOOGLE_SHEETS_WEBHOOK` + `GOOGLE_SHEETS_SECRET`~~ — đã bỏ Google Sheets | — |
 | 5 | Đổi `NEXT_PUBLIC_SITE_URL` trên Vercel thành `https://satcanh.angiang.vn` | Cao |
 | 6 | Chạy `supabase db push` lên project thật (nếu migration chưa đồng bộ) | Cao |
 | 7 | Rà Lighthouse trang chủ (mục tiêu ≥ 85) | Trung bình |
@@ -55,7 +55,7 @@ Tổng cộng 82 commit từ 2026-10-06.
 - [x] Trang chủ hiển thị đủ các khối
 - [x] Mobile 360px không tràn ngang, menu trượt mở được
 - [x] Gọi hotline bằng nút nổi
-- [x] Form liên hệ ghi vào Supabase (Sheets cần webhook)
+- [x] Form liên hệ ghi vào Supabase (đã bỏ đồng bộ Google Sheets)
 - [x] Đăng bài → hiện ở `/tin-tuc`, có link SEO
 - [x] Admin đổi màu → khách mở tab ẩn danh thấy màu mới
 - [x] Khách chỉnh màu → reload vẫn giữ; "Khôi phục mặc định" về màu admin

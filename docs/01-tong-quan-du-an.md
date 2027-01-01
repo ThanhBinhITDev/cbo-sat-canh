@@ -23,8 +23,8 @@
 2. Hệ quản trị nội dung (CMS) `/admin`: admin tự sửa mọi thứ không cần đụng code —
    bài viết, dịch vụ, đối tác, đội ngũ, slider, màu giao diện, logo, tên tổ chức,
    màn hình chờ.
-3. Nhận câu hỏi từ khách qua form liên hệ: lưu Supabase (**bản chính**) + đẩy bản sao
-   sang Google Sheets.
+3. Nhận câu hỏi từ khách qua form liên hệ: lưu Supabase (bản chính, **không** chuyển
+   dữ liệu sang dịch vụ bên thứ ba).
 4. Công cụ **tạo và gửi thẻ nhân viên** trực tuyến (tạo thẻ, xuất ảnh/PDF, gửi đơn
    cho admin duyệt, in hàng loạt).
 5. **Không gian làm việc nội bộ** cho thành viên (`/feed`): bảng tin, hồ sơ, nhiệm vụ,
@@ -75,7 +75,7 @@
 - Hiển thị tốt trên điện thoại (phần lớn lượt truy cập).
 - Trang chủ nạp dưới 3 giây trên 4G.
 - Admin sửa nội dung, màu, logo, loader, tên tổ chức mà không cần lập trình viên.
-- Câu hỏi từ form hiện ngay trong CMS và có dòng tương ứng ở Google Sheets.
+- Câu hỏi từ form hiện ngay trong CMS (bảng `contact_messages`).
 - Thành viên tự đăng ký – được duyệt – dùng được `/feed`.
 - Website chạy công khai trên `https://satcanh.angiang.vn`, có HTTPS.
 
@@ -84,7 +84,7 @@
 | Rủi ro | Ảnh hưởng | Cách xử lý trong hệ thống |
 |---|---|---|
 | Ảnh Google Drive bị đổi quyền | Ảnh vỡ | `lib/drive-link.ts` chuẩn hoá link; ưu tiên upload vào Storage |
-| Google Apps Script lỗi / giới hạn | Mất dòng trong Sheets | Supabase ghi trước, Sheets chỉ là bản sao |
+| Lỗi khi ghi form vào Supabase | Khách tưởng đã gửi nhưng mất câu hỏi | API trả lỗi rõ ràng kèm hotline; ghi log server |
 | Tài khoản chờ duyệt | Không vào được | `/admin/dang-ky` duyệt; `profiles.is_active` kiểm soát |
 | Spam form / thẻ | Rác dữ liệu | Honeypot + rate limit (`lib/rate-limit.ts`) + Turnstile (thẻ) |
 | XSS qua nội dung rich text | Bảo mật | `sanitize-html` (`lib/sanitize.ts`) + RLS |

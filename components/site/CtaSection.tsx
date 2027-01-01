@@ -34,7 +34,7 @@ export default function CtaSection({ contact, siteName }: { contact: ContactInfo
             Đừng ngần ngại hỏi thêm — mọi câu hỏi đều được lắng nghe
           </h2>
           <p className="mt-4 max-w-lg text-ink/90">
-            Tư vấn miễn phí, bảo mật tuyệt đối, không kỳ thị. Chúng tôi sẵn sàng
+            Tư vấn miễn phí, bảo mật thông tin, không kỳ thị. Chúng tôi sẵn sàng
             đồng hành cùng bạn và người thân.
           </p>
 

@@ -70,7 +70,7 @@ Hiện các nhóm đối tác quản lý động trong bảng `partner_groups`, 
 
 | Yêu cầu | Hiện trạng |
 |---|---|
-| Form khách hỏi thêm | `POST /api/contact` → Supabase + Google Sheets; form ở `/lien-he` và trang chủ |
+| Form khách hỏi thêm | `POST /api/contact` → Supabase; form ở `/lien-he` và trang chủ |
 | Đăng ký nhận tin | `POST /api/newsletter`; xuất CSV ở `/api/admin/newsletter-csv` |
 | CMS tự sửa nội dung | `/admin/noi-dung`, `/admin/bai-viet`, `/admin/slider`… |
 | Hệ màu động | `/admin/giao-dien`; khách tự chọn màu ở `ThemeSwitcher` |

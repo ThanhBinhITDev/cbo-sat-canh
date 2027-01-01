@@ -28,6 +28,8 @@ Không chỉ là trang giới thiệu: đây là **nền tảng chạy hoàn to�
 - `/dang-nhap` — đăng nhập bằng **email hoặc username**.
 - `/tao-the`, `/gui-the` — công cụ **tạo thẻ nhân viên / thẻ thành viên** (vẽ trên canvas,
   xem trước, xuất ảnh/PDF, gửi đơn cho admin duyệt; có Cloudflare Turnstile chống spam).
+- `/chinh-sach-bao-mat` — chính sách bảo mật (dữ liệu thu thập, mục đích, quyền của người dùng).
+- `/dieu-khoan` — điều khoản sử dụng website.
 - `/admin/...` — CMS quản trị.
 - `/feed` — mạng xã hội nội bộ cho thành viên (xem mục dưới).
 
@@ -86,7 +88,6 @@ flowchart LR
     F --> SB
     C --> SB
     API --> SB
-    API --> GS["Google Sheets<br/>Apps Script"]
     SB --> ST["Storage<br/>site-assets / internal-docs"]
 ```
 
@@ -104,15 +105,18 @@ flowchart LR
                               ├─ /admin        CMS (bảo vệ bởi proxy.ts)
                               └─ /api/*        Route handler
                                      │
-                ┌────────────────────┼────────────────────┐
+                ┌────────────────────┴────────────────────┐
                 ▼                    ▼                    ▼
-          Supabase             Google Sheets         (Storage)
-       PostgreSQL · Auth      (bản sao form,      site-assets (public)
-       · Storage · RLS         qua Apps Script)    internal-docs (private)
+          Supabase             Supabase Auth        (Storage)
+       PostgreSQL · Auth      phiên đăng nhập     site-assets (public)
+       · Storage · RLS         (/dang-nhap)       internal-docs (private)
 ```
 
 **Luồng form liên hệ:** `Form → POST /api/contact → INSERT contact_messages (Supabase)
-→ đẩy sang Google Sheets (bản sao) → trả thành công`.
+→ trả thành công`. Không còn đồng bộ Google Sheets: dữ liệu form chỉ nằm ở Supabase.
+
+**Luồng newsletter:** `Form → POST /api/newsletter → INSERT newsletters (Supabase)
+→ trả thành công`.
 
 **Bảo vệ /admin và /feed:** `proxy.ts` (`updateSession`) refresh phiên và chặn chưa
 đăng nhập → `requireRole()` / `canManageCollab()` ở server action & page → **RLS** ở
@@ -130,6 +134,8 @@ web/
 │  ├─ page.tsx                    # Trang chủ (một trang cuộn)
 │  ├─ tin-tuc/                    # Danh sách + chi tiết bài viết
 │  ├─ lien-he/                    # Liên hệ + form + bản đồ
+│  ├─ chinh-sach-bao-mat/         # Chính sách bảo mật (trang tĩnh, nội dung trong page.tsx)
+│  ├─ dieu-khoan/                 # Điều khoản sử dụng (trang tĩnh)
 │  ├─ dang-ky/ dang-nhap/         # Đăng ký thành viên / đăng nhập
 │  ├─ tao-the/ gui-the/           # Tạo và gửi thẻ nhân viên
 │  ├─ feed/                       # Mạng xã hội nội bộ
@@ -170,7 +176,6 @@ web/
 │  ├─ loader.ts                   # Cấu hình màn hình chờ (classic | tet)
 │  ├─ brand.ts site.ts header.ts  # Logo, tên tổ chức, header
 │  ├─ turnstile.ts rate-limit.ts  # Chống spam
-│  ├─ sheets.ts                   # Gửi Apps Script
 │  ├─ drive-link.ts               # Chuẩn hoá link ảnh ngoài
 │  ├─ sanitize.ts og.ts slug.ts   # Làm sạch HTML, ảnh OG, slug
 │  └─ avatar.ts env.ts types.ts
@@ -650,7 +655,6 @@ Tài nguyên gốc để tạo lại: `/Users/thanhbinh/Documents/CBO SAT CANH/l
 
 - Node.js **20+** (khuyến nghị 24 LTS)
 - Một project **Supabase**
-- (Tuỳ chọn) Google Apps Script cho form → Google Sheets
 - (Tuỳ chọn) Cloudflare Turnstile để chống spam form thẻ
 
 ### 2. Cài đặt
@@ -671,8 +675,6 @@ Sao chép `.env.example` → `.env.local` rồi điền:
 | `NEXT_PUBLIC_SITE_URL` | ✅ | Dev `http://localhost:3000`, thật `https://satcanh.angiang.vn` |
 | `NEXT_PUBLIC_SITE_NAME` | ❌ | Mặc định "Tổ chức dựa vào cộng đồng CBO Sát Cánh" |
 | `NEXT_PUBLIC_DEFAULT_HOTLINE` | ❌ | Hotline mặc định |
-| `GOOGLE_SHEETS_WEBHOOK` | ❌ | URL Apps Script |
-| `GOOGLE_SHEETS_SECRET` | ❌ | Chuỗi bí mật xác thực webhook |
 | `TURNSTILE_SITE_KEY` | ❌ | Site key Turnstile (chống spam thẻ) |
 | `TURNSTILE_SECRET_KEY` | ❌ | Secret key Turnstile |
 

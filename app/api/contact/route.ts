@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getClientIp, cleanupRateLimits, rateLimit } from "@/lib/rate-limit";
-import { sendContactToSheet } from "@/lib/sheets";
 import { SERVICE_OPTIONS } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -12,6 +11,7 @@ type Body = {
   email?: unknown;
   service_interest?: unknown;
   message?: unknown;
+  consent?: unknown;
   website?: unknown;
 };
 
@@ -62,6 +62,11 @@ export async function POST(request: Request) {
     return bad("Nội dung câu hỏi cần từ 10 đến 2000 ký tự.");
   }
 
+  // Bắt buộc đồng ý chính sách bảo mật (checkbox ở form) — không nhận dữ liệu khi chưa đồng ý.
+  if (body.consent !== true) {
+    return bad("Vui lòng đọc và đồng ý với Chính sách bảo mật trước khi gửi.");
+  }
+
   const allowedServices = SERVICE_OPTIONS.map((s) => s.value);
   const serviceInterest =
     service && allowedServices.includes(service as never) ? service : "other";
@@ -102,10 +107,6 @@ export async function POST(request: Request) {
     );
   }
 
-  // 2) BẢN SAO: Google Sheets (không chặn trả lời cho khách)
-  if (stored) {
-    void sendContactToSheet(clean);
-  }
-
+  // Dữ liệu chỉ lưu tại Supabase — không chuyển sang dịch vụ bên thứ ba.
   return NextResponse.json({ ok: true, stored });
 }

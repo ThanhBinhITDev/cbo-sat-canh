@@ -16,14 +16,14 @@ export default function ContactFormSection({ contact }: { contact: ContactInfo }
           <SectionHeading
             kicker="Hỏi thêm"
             title="Bạn cần hỗ trợ gì?"
-            description="Điền thông tin bên cạnh, chúng tôi sẽ liên hệ lại trong thời gian sớm nhất. Tất cả câu hỏi được bảo mật tuyệt đối."
+            description="Điền thông tin bên cạnh, chúng tôi sẽ liên hệ lại trong thời gian sớm nhất. Câu hỏi của bạn được bảo mật."
             align="left"
           />
 
           <ul className="space-y-4">
             {[
               {
-                title: "Bảo mật 100%",
+                title: "Bảo mật thông tin",
                 desc: "Thông tin chỉ dùng để tư vấn, không chia sẻ cho bên thứ ba.",
               },
               {

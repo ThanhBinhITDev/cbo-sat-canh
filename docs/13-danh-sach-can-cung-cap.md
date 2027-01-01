@@ -19,14 +19,13 @@
 | # | Thông tin | Dùng để | Ưu tiên |
 |---|---|---|---|
 | 1 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` (Cloudflare) | Chống spam `/gui-the` | Cao — hiện chưa có trong `.env.local` |
-| 2 | `GOOGLE_SHEETS_WEBHOOK`, `GOOGLE_SHEETS_SECRET` | Sao lưu câu hỏi/đăng ký sang Sheets | Trung bình |
 | 3 | `NEXT_PUBLIC_SITE_URL` = `https://satcanh.angiang.vn` trên Vercel | Ảnh OG, link chia sẻ | Cao |
 | 4 | Ảnh hoạt động thực tế (≥ 6 tấm, cạnh ≥ 1600px) | Trang chủ, tin tức | Trung bình |
 | 5 | Chân dung Ban điều hành + chức danh + 1 dòng tiểu sử | Section Đội ngũ | Trung bình |
 | 6 | Số liệu nổi bật (lượt xét nghiệm, số người hỗ trợ…) | Thẻ thống kê trang chủ | Thấp |
 | 7 | Email + họ tên admin đầu tiên (nếu chưa tạo) | Tài khoản CMS | Cao nếu chưa có |
-| 8 | Tài khoản Cloudflare, Vercel, Google | Vận hành | — |
-| 9 | Xác nhận nội dung chính sách bảo mật / điều khoản | Trang chân (nếu cần) | Thấp |
+| 8 | Tài khoản Cloudflare, Vercel | Vận hành | — |
+| 9 | Rà lại nội dung Chính sách bảo mật (`/chinh-sach-bao-mat`) và Điều khoản sử dụng (`/dieu-khoan`) — đã tạo bản nháp | Trang chân | Thấp |
 | 10 | Google Analytics / Search Console (nếu muốn) | Theo dõi | Thấp |
 | 11 | Nội dung "sau Tết" — có giữ giao diện Tết hay trả bộ xanh | Giao diện | Sau Tết |
 
@@ -48,16 +47,6 @@ supabase.com/dashboard → chọn project → Project Settings → API
 dash.cloudflare.com → Turnstile → Add site (domain satcanh.angiang.vn)
   Site key    → TURNSTILE_SITE_KEY
   Secret key  → TURNSTILE_SECRET_KEY
-```
-
-### Google Sheets (Apps Script)
-
-```
-Google Sheets → Extensions → Apps Script → dán script (xem lib/sheets.ts để biết
-  định dạng payload) → Deploy → New deployment → Web app
-  Execute as: Me · Who has access: Anyone
-  URL …/exec   → GOOGLE_SHEETS_WEBHOOK
-  Chuỗi bí mật → GOOGLE_SHEETS_SECRET
 ```
 
 ### Domain trên Vercel
@@ -90,10 +79,6 @@ NEXT_PUBLIC_DEFAULT_HOTLINE=0967206095
 # Chống spam (tùy chọn, nên bật khi chạy thật)
 TURNSTILE_SITE_KEY=
 TURNSTILE_SECRET_KEY=
-
-# Sao lưu Google Sheets (tùy chọn)
-GOOGLE_SHEETS_WEBHOOK=
-GOOGLE_SHEETS_SECRET=
 ```
 
 Không đặt `PROBE_NO_AUTH` trên production.

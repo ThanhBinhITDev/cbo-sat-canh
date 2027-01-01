@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getClientIp, cleanupRateLimits, rateLimit } from "@/lib/rate-limit";
-import { sendNewsletterToSheet } from "@/lib/sheets";
 
 export const runtime = "nodejs";
 
@@ -20,7 +19,13 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: { email?: unknown; name?: unknown; source?: unknown; website?: unknown };
+  let body: {
+    email?: unknown;
+    name?: unknown;
+    source?: unknown;
+    consent?: unknown;
+    website?: unknown;
+  };
   try {
     body = await request.json();
   } catch {
@@ -32,6 +37,14 @@ export async function POST(request: Request) {
 
   if (typeof body.website === "string" && body.website.trim() !== "") {
     return NextResponse.json({ ok: true });
+  }
+
+  // Bắt buộc đồng ý chính sách bảo mật (checkbox ở form).
+  if (body.consent !== true) {
+    return NextResponse.json(
+      { ok: false, message: "Vui lòng đồng ý với Chính sách bảo mật trước khi đăng ký." },
+      { status: 400 },
+    );
   }
 
   const email = String(body.email ?? "").trim().toLowerCase();
@@ -78,8 +91,6 @@ export async function POST(request: Request) {
       { status: 500 },
     );
   }
-
-  void sendNewsletterToSheet(email, source);
 
   return NextResponse.json({ ok: true, duplicate: false });
 }

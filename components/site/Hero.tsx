@@ -5,7 +5,7 @@ import ScrollHint from "@/components/site/ScrollHint";
 import type { HeroContent, HeroSlide } from "@/lib/types";
 
 const TRUST_PILLS = [
-  "Bảo mật tuyệt đối",
+  "Bảo mật thông tin",
   "Không kỳ thị",
   "Tư vấn miễn phí",
 ] as const;

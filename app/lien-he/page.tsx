@@ -84,7 +84,7 @@ export default async function ContactPage({
             <span className="section-kicker">Liên hệ</span>
             <h1 className="section-title">Kết nối với {content.site.name}</h1>
             <p className="mx-auto mt-3 max-w-2xl text-ink/70">
-              Tư vấn miễn phí, bảo mật tuyệt đối, không kỳ thị. Đặt câu hỏi hoặc
+              Tư vấn miễn phí, bảo mật thông tin, không kỳ thị. Đặt câu hỏi hoặc
               gọi trực tiếp cho chúng tôi.
             </p>
           </div>

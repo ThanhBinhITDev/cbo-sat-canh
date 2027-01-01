@@ -92,6 +92,9 @@ export async function submitAccountRequest(
   if (!PHONE_RE.test(phone)) return fail("Số điện thoại chưa hợp lệ (10–11 số, bắt đầu bằng 0).");
   const passwordError = validatePassword(password, confirm);
   if (passwordError) return fail(passwordError);
+  if (formData.get("consent") !== "on") {
+    return fail("Vui lòng đọc và đồng ý với Chính sách bảo mật trước khi gửi đơn.");
+  }
 
   const admin = createAdminClient();
   if (!admin) {

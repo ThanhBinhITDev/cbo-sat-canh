@@ -164,6 +164,34 @@ export default function SignupForm() {
         </label>
       </div>
 
+      <label className="flex items-start gap-2.5 rounded-xl border border-line bg-surface px-3 py-3 text-xs leading-relaxed text-ink/70">
+        <input
+          name="consent"
+          type="checkbox"
+          required
+          className="mt-0.5 h-4 w-4 shrink-0 accent-[color:var(--brand-primary)]"
+        />
+        <span>
+          Tôi đã đọc và đồng ý với{" "}
+          <Link
+            href="/chinh-sach-bao-mat"
+            target="_blank"
+            className="font-bold text-primary underline"
+          >
+            Chính sách bảo mật
+          </Link>{" "}
+          và{" "}
+          <Link
+            href="/dieu-khoan"
+            target="_blank"
+            className="font-bold text-primary underline"
+          >
+            Điều khoản sử dụng
+          </Link>
+          . <span className="text-red-500">*</span>
+        </span>
+      </label>
+
       <button
         type="submit"
         disabled={pending}

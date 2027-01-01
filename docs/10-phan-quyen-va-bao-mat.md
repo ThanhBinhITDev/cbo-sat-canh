@@ -124,7 +124,7 @@ Link tài liệu nội bộ là link ký tạm thời (`createSignedUrl`), khôn
 3. Mọi thao tác quản trị phải qua `requireRole` (hoặc `canManageCollab`).
 4. Không xoá cứng dữ liệu nghiệp vụ khi chưa xác nhận; dùng trạng thái lưu trữ/xoá mềm
    nếu có.
-5. Bí mật (service key, Turnstile secret, `GOOGLE_SHEETS_SECRET`) chỉ nằm trong biến môi
+5. Bí mật (service key, Turnstile secret) chỉ nằm trong biến môi
    trường server; không viết vào tài liệu hay mã nguồn.
 6. Đăng ký mới luôn ở trạng thái chờ duyệt (`account_requests`), không tự kích hoạt.
 7. Không để lộ lỗi DB trong phản hồi; ghi log phía server.

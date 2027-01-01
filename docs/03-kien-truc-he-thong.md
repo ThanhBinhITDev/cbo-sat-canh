@@ -12,15 +12,15 @@
                           │  - /feed (nội bộ)             │
                           │  - /admin (CMS)               │
                           │  - /api/*                     │
-                          └───────┬──────────┬────────────┘
-                                  │          │
-                 đọc/ghi nội dung │          │ ghi form
-                                  ▼          ▼
-                     ┌────────────────┐   ┌─────────────────────┐
-                     │   Supabase     │   │ Google Sheets       │
-                     │  PostgreSQL    │   │ (Apps Script Web    │
-                     │  Auth          │   │  App — bản sao)     │
-                     │  Storage       │   └─────────────────────┘
+                          └───────┬────────────┘
+                                  │
+                    đọc/ghi nội dung + form
+                                  ▼
+                     ┌────────────────┐
+                     │   Supabase     │
+                     │  PostgreSQL    │
+                     │  Auth          │
+                     │  Storage       │
                      │  RLS           │
                      └────────────────┘
 
@@ -116,7 +116,6 @@ web/
 │  ├─ loader.ts                     # Cấu hình màn hình chờ (classic | tet)
 │  ├─ brand.ts  site.ts  header.ts  # Logo, tên tổ chức, header
 │  ├─ turnstile.ts  rate-limit.ts   # Chống spam
-│  ├─ sheets.ts                     # Gửi Apps Script
 │  ├─ drive-link.ts                 # Chuẩn hoá link ảnh ngoài
 │  ├─ sanitize.ts  og.ts  slug.ts   # Làm sạch HTML, OG, slug
 │  ├─ collab.ts                     # canManageCollab(), nhãn trạng thái nhiệm vụ
@@ -176,8 +175,7 @@ flowchart TD
     D -->|"đạt"| F["Validate dữ liệu"]
     F -->|"lỗi"| G["400 báo lỗi"]
     F -->|"hợp lệ"| H[("INSERT contact_messages<br/>Supabase - bản chính")]
-    H --> I["sendContactToSheet<br/>Apps Script - bản sao, lỗi không chặn"]
-    I --> J["Trả ok: true"]
+    H --> J["Trả ok: true"]
     J --> K["Giao diện: Đã gửi, chúng tôi sẽ liên hệ lại"]
 ```
 
@@ -186,8 +184,7 @@ flowchart TD
 ```
 Form submit
   → POST /api/contact   (honeypot + rate limit 3 lần/10 phút/IP + validate)
-  → INSERT contact_messages   (Supabase — bản chính)
-  → sendContactToSheet()      (Apps Script — bản sao, lỗi không chặn)
+  → INSERT contact_messages   (Supabase — nơi lưu duy nhất)
   → trả { ok: true }
   → giao diện hiện "Đã gửi, chúng tôi sẽ liên hệ lại"
 ```

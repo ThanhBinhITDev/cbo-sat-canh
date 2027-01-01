@@ -13,6 +13,8 @@ Sửa trong CMS → người dùng tải lại là thấy.
 | Liên hệ | `/lien-he` | Công khai |
 | Đăng ký thành viên | `/dang-ky` | Công khai |
 | Đăng nhập | `/dang-nhap` | Công khai |
+| Chính sách bảo mật | `/chinh-sach-bao-mat` | Công khai |
+| Điều khoản sử dụng | `/dieu-khoan` | Công khai |
 | Tạo thẻ | `/tao-the` | Công khai (nếu bật `card_public`) |
 | Gửi đơn tạo thẻ | `/gui-the` | Công khai (nếu bật `card_public`) |
 | Mạng xã hội nội bộ | `/feed` và trang con | Thành viên đã đăng nhập |
@@ -94,7 +96,7 @@ Thứ tự component đúng theo `app/page.tsx`:
 
 | Cột trái | Cột phải |
 |---|---|
-| Tiêu đề + mô tả | **Form**: Họ tên · SĐT · Email · Dịch vụ · Nội dung · Gửi |
+| Tiêu đề + mô tả | **Form**: Họ tên · SĐT · Email · Dịch vụ · Nội dung · ô đồng ý Chính sách bảo mật · Gửi |
 | Hotline, Email, Fanpage (icon SVG Facebook), Zalo | Nút Messenger / Zalo |
 | Bản đồ nhúng | |
 

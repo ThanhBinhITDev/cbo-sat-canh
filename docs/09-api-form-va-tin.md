@@ -59,40 +59,36 @@ Nguồn: `app/api/contact/route.ts`.
 | `email` | rỗng hoặc đúng định dạng | `Email chưa đúng định dạng.` |
 | `service_interest` | phải thuộc `SERVICE_OPTIONS`, sai → `other` | — |
 | `message` | 10–2000 ký tự | `Nội dung câu hỏi cần từ 10 đến 2000 ký tự.` |
+| `consent` | phải là `true` (checkbox Chính sách bảo mật) | `Vui lòng đọc và đồng ý với Chính sách bảo mật trước khi gửi.` |
 | `website` | honeypot: có giá trị → trả `{ ok: true }` im lặng | — |
 
 **Xử lý**
 
 1. Làm sạch HTML: bỏ thẻ `<...>`, gộp khoảng trắng.
 2. Ghi `contact_messages` (`source: "website"`) bằng `createAdminClient()`.
-3. Nếu đã ghi thành công → gửi bản sao Google Sheets (`sendContactToSheet`, lỗi không
-   chặn phản hồi).
-4. Trả `{ ok: true, stored: true }`.
+3. Trả `{ ok: true, stored: true }`.
+
+Dữ liệu chỉ lưu tại Supabase — đã bỏ đồng bộ Google Sheets (không chuyển dữ liệu cá
+nhân sang dịch vụ bên thứ ba).
 
 Thiếu service-role → chỉ log cảnh báo, trả `{ ok: true, stored: false }`.
 Lỗi insert → HTTP 400 *"Không gửi được câu hỏi. Vui lòng thử lại hoặc gọi hotline."*
-
-**Bản sao Google Sheets**
-
-- Biến môi trường: `GOOGLE_SHEETS_WEBHOOK` (URL Apps Script Web App),
-  `GOOGLE_SHEETS_SECRET`.
-- `lib/sheets.ts`: `sendContactToSheet()`, `sendNewsletterToSheet()` — gửi không chờ
-  (`void`), lỗi được log, không ảnh hưởng API chính.
 
 ## 9.4. `POST /api/newsletter`
 
 **Thân yêu cầu**
 
 ```json
-{ "email": "a@example.com", "name": "Nguyễn Văn A", "source": "footer", "website": "" }
+{ "email": "a@example.com", "name": "Nguyễn Văn A", "source": "footer", "consent": true, "website": "" }
 ```
 
 - Rate limit 5/10 phút mỗi IP.
+- `consent` phải là `true`, thiếu → `400` `Vui lòng đồng ý với Chính sách bảo mật trước khi đăng ký.`
 - Honeypot `website` → trả `{ ok: true }` nếu có giá trị.
 - `email` chuẩn hoá chữ thường, ≤ 254 ký tự, đúng định dạng.
 - `name` cắt 100 ký tự, `source` cắt 50 ký tự (mặc định `footer`).
 - Trùng email → trả `{ ok: true, duplicate: true }` (không lỗi, không ghi thêm).
-- Ghi bảng `newsletters (email, name, source)`; gửi bản sao Sheets.
+- Ghi bảng `newsletters (email, name, source)`; không gửi sang dịch vụ ngoài.
 - Trả `{ ok: true, duplicate: false }`.
 
 Nguồn form: `NewsletterForm` ở footer, section CTA, trang chủ.
@@ -175,7 +171,8 @@ Nguồn: `app/api/admin/newsletter-csv/route.ts`.
 
 1. Mọi đầu vào công khai phải validate phía server, kể cả khi đã validate phía client.
 2. Lỗi nội bộ chỉ log server; phản hồi cho khách dùng câu tiếng Việt thân thiện.
-3. Form liên hệ và newsletter luôn kèm honeypot `website` ẩn.
+3. Form liên hệ và newsletter luôn kèm honeypot `website` ẩn và checkbox đồng ý
+   Chính sách bảo mật (`consent`) — máy chủ kiểm tra lại, không tin client.
 4. Không trả thông tin chi tiết DB hay stack trace.
 5. Bật Turnstile cho form tạo thẻ là bắt buộc khi chạy thật (đăng ký key Cloudflare).
 6. API admin dùng `requireRole` (không chỉ dựa vào `proxy.ts`).
