@@ -81,7 +81,7 @@ export default function FeedShell({
   );
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#f0f2f5]">
+    <div className="feed-shell min-h-screen overflow-x-hidden bg-[#f0f2f5]">
       <header className="sticky top-0 z-40 border-b border-[#dddfe2] bg-white">
         <div className="mx-auto flex h-14 w-full max-w-[1320px] items-center gap-2 px-3 sm:px-4">
           <Link href="/feed" className="flex min-w-0 items-center gap-2">
