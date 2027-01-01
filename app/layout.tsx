@@ -11,7 +11,6 @@ import { normalizeToast } from "@/lib/toast";
 import GlobalLoader from "@/components/site/GlobalLoader";
 import LoaderTriggers from "@/components/site/LoaderTriggers";
 import TetDecorations from "@/components/site/TetDecorations";
-import CardFx from "@/components/site/CardFx";
 import { Toaster } from "react-hot-toast";
 import FlashToast from "@/components/shared/FlashToast";
 import ToastConfigSync from "@/components/shared/ToastConfigSync";
@@ -115,7 +114,6 @@ export default async function RootLayout({
           <LoaderTriggers enabled={loaderActive} />
         </Suspense>
         {children}
-        <CardFx />
         <TetDecorations />
       </body>
     </html>

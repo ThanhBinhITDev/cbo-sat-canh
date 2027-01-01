@@ -55,7 +55,7 @@ export default function CtaSection({ contact, siteName }: { contact: ContactInfo
           </div>
         </div>
 
-        <div className="card p-6 sm:p-8">
+        <div className="rounded-3xl bg-surface border border-line p-6 shadow-sm sm:p-8">
           <h3 className="text-lg font-bold text-primary-dark">Đăng ký nhận tin</h3>
           <p className="mb-4 mt-1 text-sm text-ink/80">
             Nhận thông tin về hoạt động, sự kiện và chương trình chăm sóc sức

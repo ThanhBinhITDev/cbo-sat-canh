@@ -99,6 +99,7 @@ export function VisionMissionValues({
             <div
               key={value.title}
               className="card flex items-start gap-4 p-7"
+              style={{ background: "var(--brand-surface)" }}
             >
               <div
                 className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-white"
