@@ -1,4 +1,5 @@
 import { HeartHandshake, Eye, Target, Gem } from "lucide-react";
+import AboutStats from "./AboutStats";
 import SectionHeading from "./SectionHeading";
 import TetSectionMascot from "./TetMascotBadge";
 import type { AboutContent, TextBlock, ValueItem } from "@/lib/types";
@@ -41,22 +42,7 @@ export function AboutSection({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            {about.stats.map((stat) => (
-              <div
-                key={stat.label}
-                className="card p-5 text-center"
-                style={{ background: "var(--brand-muted)" }}
-              >
-                <p className="text-balance break-words text-xl font-extrabold leading-tight text-primary-dark sm:text-2xl">
-                  {stat.value}
-                </p>
-            <p className="mt-1 text-balance text-xs leading-snug text-ink/65 sm:text-sm">
-              {stat.label}
-            </p>
-              </div>
-            ))}
-          </div>
+          <AboutStats stats={about.stats} />
         </div>
       </div>
     </section>
