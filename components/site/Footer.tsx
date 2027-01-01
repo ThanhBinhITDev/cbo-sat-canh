@@ -12,6 +12,8 @@ type Props = {
   address: string;
   logoUrl?: string | null;
   siteName?: string;
+  /** false = giao diện gốc, không trang trí Tết (dùng cho trang pháp lý). */
+  festive?: boolean;
 };
 
 const QUICK_LINKS = [
@@ -29,27 +31,39 @@ const SERVICES = [
   "Chuyển gửi điều trị HIV (ARV)",
 ];
 
-export default function Footer({ contact, slogan, copyright, address, logoUrl, siteName }: Props) {
+export default function Footer({
+  contact,
+  slogan,
+  copyright,
+  address,
+  logoUrl,
+  siteName,
+  festive = true,
+}: Props) {
   const orgName = (siteName || "").trim() || "Tổ chức dựa vào cộng đồng CBO Sát Cánh";
   return (
     <footer className="relative mt-auto overflow-hidden bg-primary-dark text-white">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-30"
-        style={{
-          backgroundImage: "url('/images/tet-2027/pattern-song-vang-tet-seamless.svg')",
-          backgroundRepeat: "repeat",
-          backgroundSize: "80px 40px",
-        }}
-      />
-      <img
-        src="/images/tet-2027/phao-hoa-vang-do.svg"
-        alt=""
-        aria-hidden="true"
-        width={110}
-        height={110}
-        className="tet-firework-pulse pointer-events-none absolute right-6 top-6 hidden w-24 opacity-45 lg:block"
-      />
+      {festive && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-30"
+            style={{
+              backgroundImage: "url('/images/tet-2027/pattern-song-vang-tet-seamless.svg')",
+              backgroundRepeat: "repeat",
+              backgroundSize: "80px 40px",
+            }}
+          />
+          <img
+            src="/images/tet-2027/phao-hoa-vang-do.svg"
+            alt=""
+            aria-hidden="true"
+            width={110}
+            height={110}
+            className="tet-firework-pulse pointer-events-none absolute right-6 top-6 hidden w-24 opacity-45 lg:block"
+          />
+        </>
+      )}
       <div className="container-site relative z-10 grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
         <div>
           <Image
@@ -63,18 +77,22 @@ export default function Footer({ contact, slogan, copyright, address, logoUrl, s
           <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold">
             <HeartHandshake size={14} /> Thành lập 04/12/2022
           </p>
-          <div className="mt-4">
-            <img
-              src="/images/tet-2027/badge-tet-2027-dinh-mui.svg"
-              alt="Chúc Mừng Năm Mới Tết 2027 — Xuân Đinh Mùi An Khang"
-              width={184}
-              height={69}
-              className="h-auto w-44 drop-shadow-md"
-            />
-          </div>
-          <div className="mt-4">
-            <TetSectionMascot slot="footer" variant="dark" />
-          </div>
+          {festive && (
+            <>
+              <div className="mt-4">
+                <img
+                  src="/images/tet-2027/badge-tet-2027-dinh-mui.svg"
+                  alt="Chúc Mừng Năm Mới Tết 2027 — Xuân Đinh Mùi An Khang"
+                  width={184}
+                  height={69}
+                  className="h-auto w-44 drop-shadow-md"
+                />
+              </div>
+              <div className="mt-4">
+                <TetSectionMascot slot="footer" variant="dark" />
+              </div>
+            </>
+          )}
         </div>
 
         <nav aria-label="Liên kết nhanh">

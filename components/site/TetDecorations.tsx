@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { X, Sparkles } from "lucide-react";
-import { readTetEnabled, subscribeTetEnabled } from "@/lib/tet";
+import { isTetExemptPath, readTetEnabled, subscribeTetEnabled } from "@/lib/tet";
 import { TET_MASCOTS, TET_WISHES } from "@/components/site/TetMascotBadge";
 
 const subscribeNoop = () => () => {};
@@ -83,7 +83,7 @@ export default function TetDecorations() {
 
   // Thỉnh thoảng tự bật bong bóng chúc Tết ngẫu nhiên (luân phiên trái / phải)
   useEffect(() => {
-    if (!mounted || !enabled || pathname?.startsWith("/admin")) return;
+    if (!mounted || !enabled || pathname?.startsWith("/admin") || isTetExemptPath(pathname)) return;
 
     let turn = 0;
     let hideTimer: number | null = null;
@@ -125,7 +125,7 @@ export default function TetDecorations() {
     };
   }, [mounted, enabled, pathname]);
 
-  if (!mounted || !enabled || pathname?.startsWith("/admin")) {
+  if (!mounted || !enabled || pathname?.startsWith("/admin") || isTetExemptPath(pathname)) {
     return null;
   }
 

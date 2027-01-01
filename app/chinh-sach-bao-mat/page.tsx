@@ -4,6 +4,7 @@ import { ShieldCheck } from "lucide-react";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
 import FloatingContact from "@/components/site/FloatingContact";
+import ClassicThemeScope from "@/components/site/ClassicThemeScope";
 import { absoluteUrl, getContent } from "@/lib/settings";
 import { ogImageUrl } from "@/lib/og";
 
@@ -67,7 +68,7 @@ export default async function PrivacyPolicyPage() {
   const { contact, site } = content;
 
   return (
-    <>
+    <ClassicThemeScope>
       <Header header={content.header} logoUrl={content.brand.logoWide} siteName={site.name} />
       <main className="flex-1 pt-0">
         <div className="border-b border-line" style={{ background: "var(--brand-muted)" }}>
@@ -235,6 +236,7 @@ export default async function PrivacyPolicyPage() {
       </main>
 
       <Footer
+        festive={false}
         contact={content.contact}
         logoUrl={content.brand.logoWide}
         siteName={content.site.name}
@@ -243,6 +245,6 @@ export default async function PrivacyPolicyPage() {
         address={content.contact.address}
       />
       <FloatingContact contact={content.contact} />
-    </>
+    </ClassicThemeScope>
   );
 }

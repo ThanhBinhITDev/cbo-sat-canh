@@ -30,7 +30,8 @@ Không chỉ là trang giới thiệu: đây là **nền tảng chạy hoàn to�
   hình thông báo "đã ngừng hoạt động"; API `/api/card-requests` trả 403. Bật lại bằng cờ
   `CARD_PUBLIC_CLOSED` trong `lib/card/config.ts`. Quản trị thẻ cũ vẫn ở `/admin/the-nhan-vien`.
 - `/chinh-sach-bao-mat` — chính sách bảo mật (dữ liệu thu thập, mục đích, quyền của người dùng).
-- `/dieu-khoan` — điều khoản sử dụng website.
+- `/dieu-khoan` — điều khoản sử dụng website. Hai trang pháp lý dùng `ClassicThemeScope`
+  (bộ màu gốc xanh Sát Cánh) và không hiện trang trí Tết (`isTetExemptPath` trong `lib/tet.ts`).
 - `/admin/...` — CMS quản trị.
 - `/feed` — mạng xã hội nội bộ cho thành viên (xem mục dưới).
 

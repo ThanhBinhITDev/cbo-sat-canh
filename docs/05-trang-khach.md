@@ -13,8 +13,8 @@ Sửa trong CMS → người dùng tải lại là thấy.
 | Liên hệ | `/lien-he` | Công khai |
 | Đăng ký thành viên | `/dang-ky` | Công khai |
 | Đăng nhập | `/dang-nhap` | Công khai |
-| Chính sách bảo mật | `/chinh-sach-bao-mat` | Công khai |
-| Điều khoản sử dụng | `/dieu-khoan` | Công khai |
+| Chính sách bảo mật | `/chinh-sach-bao-mat` | Công khai — **giữ theme gốc, không áp dụng theme Tết** |
+| Điều khoản sử dụng | `/dieu-khoan` | Công khai — **giữ theme gốc, không áp dụng theme Tết** |
 | Tạo thẻ | `/tao-the` | **Đã ngừng** (`CARD_PUBLIC_CLOSED`) — chỉ hiện thông báo |
 | Gửi đơn tạo thẻ | `/gui-the` | **Đã ngừng** — chuyển hướng về `/tao-the` |
 | Mạng xã hội nội bộ | `/feed` và trang con | Thành viên đã đăng nhập |

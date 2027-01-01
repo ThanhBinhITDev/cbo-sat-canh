@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import { isLoading, subscribeLoading } from "@/lib/loading";
+import { isTetExemptPath } from "@/lib/tet";
 import type { LoaderConfig } from "@/lib/loader";
 import TetLoader from "@/components/site/TetLoader";
 
@@ -16,6 +18,7 @@ const subscribeNoop = () => () => {};
  * - Hiện trong lúc điều hướng / lưu form chậm (qua store ở lib/loading).
  */
 export default function GlobalLoader({ config }: { config: LoaderConfig }) {
+  const pathname = usePathname();
   const enabled = config.enabled;
   const storeLoading = useSyncExternalStore(subscribeLoading, isLoading, () => false);
 
@@ -76,7 +79,7 @@ export default function GlobalLoader({ config }: { config: LoaderConfig }) {
 
   const label = config.showText ? config.text.trim() : "";
 
-  if (config.variant === "tet") {
+  if (config.variant === "tet" && !isTetExemptPath(pathname)) {
     return <TetLoader fading={hiding && !storeLoading} text={label} />;
   }
 

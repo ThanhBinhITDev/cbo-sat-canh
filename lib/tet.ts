@@ -34,3 +34,11 @@ export function subscribeTetEnabled(onChange: () => void): () => void {
     window.removeEventListener(TET_CHANGE_EVENT, onChange);
   };
 }
+
+/** Trang pháp lý giữ giao diện gốc, không áp dụng theme Tết. */
+const TET_EXEMPT_PATHS = ["/dieu-khoan", "/chinh-sach-bao-mat"];
+
+export function isTetExemptPath(pathname: string | null | undefined): boolean {
+  if (!pathname) return false;
+  return TET_EXEMPT_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));
+}
