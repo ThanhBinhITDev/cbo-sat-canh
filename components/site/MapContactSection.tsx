@@ -7,11 +7,15 @@ export default function MapContactSection({
   contact,
   map,
   siteName,
+  email,
 }: {
   contact: ContactInfo;
   map: MapContent;
   siteName?: string;
+  /** Ghi đè email hiển thị (dùng cho trang Liên hệ). */
+  email?: string;
 }) {
+  const shownEmail = (email || contact.email).trim();
   const orgName = (siteName || "").trim() || "Tổ chức dựa vào cộng đồng CBO Sát Cánh";
   const items = [
     {
@@ -36,10 +40,10 @@ export default function MapContactSection({
       label: "Email",
       content: (
         <a
-          href={`mailto:${contact.email}`}
+          href={`mailto:${shownEmail}`}
           className="break-all font-semibold text-primary-dark transition hover:text-primary"
         >
-          {contact.email}
+          {shownEmail}
         </a>
       ),
     },

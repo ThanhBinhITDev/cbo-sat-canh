@@ -68,6 +68,7 @@ export default async function ContactPage({
 }: PageProps<"/lien-he">) {
   const params = await searchParams;
   const content = await getContent();
+  const contactEmail = (content.contact.email_contact || content.contact.email || "").trim();
   const service = matchService(
     typeof params["dich-vu"] === "string" ? params["dich-vu"] : undefined,
   );
@@ -125,7 +126,7 @@ export default async function ContactPage({
                 ))}
 
                 <a
-                  href={`mailto:${content.contact.email}`}
+                  href={`mailto:${contactEmail}`}
                   className="card card-hover flex items-center gap-4 p-5"
                 >
                   <span
@@ -139,7 +140,7 @@ export default async function ContactPage({
                       Email
                     </span>
                     <span className="break-all font-bold text-primary-dark">
-                      {content.contact.email}
+                      {contactEmail}
                     </span>
                   </span>
                 </a>
@@ -175,7 +176,12 @@ export default async function ContactPage({
           </div>
         </section>
 
-        <MapContactSection contact={content.contact} map={content.map} siteName={content.site.name} />
+        <MapContactSection
+          contact={content.contact}
+          map={content.map}
+          siteName={content.site.name}
+          email={contactEmail}
+        />
       </main>
 
       <Footer

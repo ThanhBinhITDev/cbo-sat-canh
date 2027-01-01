@@ -11,7 +11,7 @@
 - Liên hệ:
   - Fanpage: **CBO SÁT CÁNH** — `https://www.facebook.com/satcanhkg68`
   - Hotline: 0967.206.095 – 0396.433.095
-  - Email: satcanhkg68@gmail.com
+  - Email: support@satcanh.angiang.vn (hiển thị chính) — contact@satcanh.angiang.vn (trang Liên hệ)
   - Website: `https://satcanh.angiang.vn`
 
 > Tên tổ chức hiển thị lấy từ `site_settings.site`, **không hard-code** trong component.

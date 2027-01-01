@@ -6,7 +6,7 @@ Website + **CMS** và **không gian làm việc nội bộ (feed)** của
 - Thành lập: 04/12/2022
 - Lĩnh vực: y tế cộng đồng & thiện nguyện xã hội (chăm sóc sức khỏe, phòng chống HIV/AIDS)
 - Fanpage: **CBO SÁT CÁNH** (`https://www.facebook.com/satcanhkg68`) · Hotline: **0967.206.095 – 0396.433.095**
-- Email: **satcanhkg68@gmail.com**
+- Email: **support@satcanh.angiang.vn** (hiển thị chính) · **contact@satcanh.angiang.vn** (trang Liên hệ)
 - Website: `https://satcanh.angiang.vn`
 
 > Toàn bộ giao diện và nội dung bằng **tiếng Việt**. Tên tổ chức là **dữ liệu do admin chỉnh**

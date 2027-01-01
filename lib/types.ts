@@ -134,7 +134,10 @@ export type Newsletter = {
 
 export type ContactInfo = {
   hotline: string[];
+  /** Email hiển thị chính toàn site (Footer, Điều khoản, Chính sách, khối bản đồ trang chủ). */
   email: string;
+  /** Email riêng hiển thị ở trang Liên hệ; để trống thì dùng chung `email`. */
+  email_contact: string;
   fanpage: string;
   fanpage_url: string;
   zalo: string;

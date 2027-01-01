@@ -71,7 +71,8 @@ export const DEFAULT_VALUES: ValueItem[] = [
 
 export const DEFAULT_CONTACT: ContactInfo = {
   hotline: ["0967.206.095", "0396.433.095"],
-  email: "satcanhkg68@gmail.com",
+  email: "support@satcanh.angiang.vn",
+  email_contact: "contact@satcanh.angiang.vn",
   fanpage: "CBO SÁT CÁNH",
   fanpage_url: "https://www.facebook.com/",
   zalo: "0967206095",

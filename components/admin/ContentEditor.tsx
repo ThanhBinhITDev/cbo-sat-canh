@@ -422,8 +422,20 @@ function Fields({
             />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Email" required>
+            <Field label="Email hiển thị chính (Footer, Điều khoản, Chính sách)" required>
               <input className="input" type="email" value={text("email")} onChange={(e) => set("email", e.target.value)} />
+            </Field>
+            <Field
+              label="Email trang Liên hệ (tuỳ chọn)"
+              hint="Để trống thì dùng chung email hiển thị chính"
+            >
+              <input
+                className="input"
+                type="email"
+                value={text("email_contact")}
+                onChange={(e) => set("email_contact", e.target.value)}
+                placeholder="contact@satcanh.angiang.vn"
+              />
             </Field>
             <Field label="Giờ làm việc">
               <input className="input" value={text("working_hours")} onChange={(e) => set("working_hours", e.target.value)} />

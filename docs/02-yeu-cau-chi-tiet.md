@@ -54,7 +54,7 @@ trong quá trình phát triển. Bản gốc trích xuất:
 |---|---|
 | Fanpage | CBO SÁT CÁNH — `https://www.facebook.com/satcanhkg68` |
 | Hotline | 0967.206.095 – 0396.433.095 |
-| Email | satcanhkg68@gmail.com |
+| Email | support@satcanh.angiang.vn (hiển thị chính) · contact@satcanh.angiang.vn (trang Liên hệ) |
 
 ### Đối tác (3 nhóm — xem [appendix/nhom-doi-tac.md](./appendix/nhom-doi-tac.md))
 

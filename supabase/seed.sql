@@ -124,7 +124,8 @@ insert into public.site_settings (key, value) values
 
 ('contact', '{
   "hotline": ["0967.206.095", "0396.433.095"],
-  "email": "satcanhkg68@gmail.com",
+  "email": "support@satcanh.angiang.vn",
+  "email_contact": "contact@satcanh.angiang.vn",
   "fanpage": "CLB THANH NIÊN SÁT CÁNH",
   "fanpage_url": "https://www.facebook.com/",
   "zalo": "0967206095",
