@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { Construction, IdCard } from "lucide-react";
+import { Construction } from "lucide-react";
 import { BackLink, PageHeader, Panel } from "@/components/admin/ui";
 
 export default function CardDevelopmentNotice() {
@@ -24,12 +23,9 @@ export default function CardDevelopmentNotice() {
           </h2>
           <p className="mt-2 max-w-lg text-sm leading-relaxed text-ink/70">
             Tính năng tạo và quản lý thẻ nhân viên trong khu vực quản trị đang
-            được hoàn thiện. Vui lòng quay lại sau. Trong lúc này, bạn có thể
-            tạo thẻ công khai không cần đăng nhập.
+            được hoàn thiện. Vui lòng quay lại sau. Trang tạo thẻ công khai hiện
+            đã tắt.
           </p>
-          <Link href="/tao-the" className="btn btn-primary mt-6 !py-2.5 !text-sm">
-            <IdCard size={16} aria-hidden /> Tạo thẻ công khai
-          </Link>
         </div>
       </Panel>
     </div>

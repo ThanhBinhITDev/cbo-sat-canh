@@ -125,10 +125,6 @@ export default async function PrivacyPolicyPage() {
                   <strong>Đơn đăng ký tài khoản thành viên:</strong> họ tên, email, số điện thoại,
                   thông tin giới thiệu, mật khẩu (được mã hóa một chiều khi lưu trữ).
                 </li>
-                <li>
-                  <strong>Yêu cầu tạo thẻ nhân viên:</strong> họ tên, chức danh, thông tin in trên
-                  thẻ và ảnh chân dung bạn tải lên (nếu có).
-                </li>
               </ul>
               <p>
                 Ngoài ra, khi bạn truy cập website, hệ thống ghi nhận thống kê lượt xem gồm: đường
@@ -149,7 +145,6 @@ export default async function PrivacyPolicyPage() {
                 <li>Phản hồi câu hỏi, tư vấn và liên hệ lại theo yêu cầu của bạn.</li>
                 <li>Gửi tin tức, thông tin hoạt động nếu bạn đã đăng ký nhận tin.</li>
                 <li>Xem xét đơn đăng ký tài khoản thành viên và cấp quyền truy cập khi được duyệt.</li>
-                <li>In ấn, cấp thẻ nhân viên theo yêu cầu.</li>
                 <li>Thống kê, đánh giá hiệu quả hoạt động truyền thông của website.</li>
               </ul>
               <p>

@@ -150,19 +150,7 @@ export default async function TermsPage() {
               </p>
             </Section>
 
-            <Section n={5} title="Tạo thẻ nhân viên">
-              <p>
-                Công cụ tạo thẻ trên website chỉ dùng để tạo thẻ cho thành viên, tình nguyện viên
-                của tổ chức. Bạn không được dùng để giả mạo, làm thẻ giả hoặc gây hiểu nhầm rằng bạn
-                là cán bộ của tổ chức hay cơ quan nhà nước.
-              </p>
-              <p>
-                Thẻ do công cụ tạo ra chỉ có giá trị sau khi được ban quản trị duyệt và phát hành
-                chính thức.
-              </p>
-            </Section>
-
-            <Section n={6} title="Nội dung, bản quyền và trích dẫn">
+            <Section n={5} title="Nội dung, bản quyền và trích dẫn">
               <p>
                 Nội dung do {site.name} biên soạn thuộc quyền của tổ chức. Bạn có thể chia sẻ lại
                 kèm tên nguồn và đường dẫn tới bài viết gốc; việc sử dụng cho mục đích thương mại
@@ -180,7 +168,7 @@ export default async function TermsPage() {
               </p>
             </Section>
 
-            <Section n={7} title="Liên kết bên ngoài">
+            <Section n={6} title="Liên kết bên ngoài">
               <p>
                 Website có thể dẫn tới trang của bên thứ ba (Facebook, Zalo, trang của đối tác...).
                 Chúng tôi không kiểm soát và không chịu trách nhiệm về nội dung, chính sách bảo mật
@@ -188,7 +176,7 @@ export default async function TermsPage() {
               </p>
             </Section>
 
-            <Section n={8} title="Thay đổi điều khoản">
+            <Section n={7} title="Thay đổi điều khoản">
               <p>
                 Chúng tôi có thể sửa đổi điều khoản này khi cần thiết. Phiên bản mới có hiệu lực kể
                 từ khi được đăng tại trang này kèm ngày cập nhật. Việc tiếp tục sử dụng website sau
@@ -196,7 +184,7 @@ export default async function TermsPage() {
               </p>
             </Section>
 
-            <Section n={9} title="Pháp luật áp dụng và giải quyết tranh chấp">
+            <Section n={8} title="Pháp luật áp dụng và giải quyết tranh chấp">
               <p>
                 Các điều khoản này được điều chỉnh bởi pháp luật Việt Nam. Mọi tranh chấp phát sinh
                 sẽ được ưu tiên giải quyết thông qua thương lượng, hòa giải; nếu không đạt kết quả,
@@ -204,7 +192,7 @@ export default async function TermsPage() {
               </p>
             </Section>
 
-            <Section n={10} title="Liên hệ">
+            <Section n={9} title="Liên hệ">
               <p>
                 Mọi câu hỏi về điều khoản sử dụng, vui lòng liên hệ{" "}
                 <a className="font-semibold text-primary underline" href={`mailto:${contact.email}`}>

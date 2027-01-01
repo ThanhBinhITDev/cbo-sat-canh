@@ -4,7 +4,6 @@ import ThemeEditor from "@/components/admin/ThemeEditor";
 import BrandSettings from "@/components/admin/BrandSettings";
 import SiteSettings from "@/components/admin/SiteSettings";
 import CardPrintSettings from "@/components/admin/CardPrintSettings";
-import CardPublicSettings from "@/components/admin/CardPublicSettings";
 import LoaderSettings from "@/components/admin/LoaderSettings";
 import ToastSettings from "@/components/admin/ToastSettings";
 import { getSettings } from "@/lib/settings";
@@ -13,7 +12,6 @@ import { normalizeBrand } from "@/lib/brand";
 import { normalizeSite } from "@/lib/site";
 import {
   normalizeCardPrintSettings,
-  normalizeCardPublicEnabled,
 } from "@/lib/card/config";
 import { normalizeLoader } from "@/lib/loader";
 import { normalizeToast } from "@/lib/toast";
@@ -29,7 +27,6 @@ export default async function ThemeAdminPage({
   const loader = normalizeLoader(settings.loader);
   const toastCfg = normalizeToast(settings.toast);
   const cardPrint = normalizeCardPrintSettings(settings.card_print);
-  const cardPublicEnabled = normalizeCardPublicEnabled(settings.card_public_enabled);
 
   return (
     <>
@@ -60,7 +57,17 @@ export default async function ThemeAdminPage({
       <div className="mt-5" />
       <SiteSettings key={site.name} initial={site} />
       <div className="mt-5" />
-      <CardPublicSettings key={String(cardPublicEnabled)} initial={cardPublicEnabled} />
+      <div className="card p-5 text-sm leading-relaxed text-ink/70">
+        <p className="text-base font-bold text-ink">Trang tạo thẻ công khai: đã tắt</p>
+        <p className="mt-2">
+          Trang <code className="text-[0.9em] text-primary-dark">/tao-the</code>, {" "}
+          <code className="text-[0.9em] text-primary-dark">/gui-the</code> và mục tạo thẻ của
+          thành viên đã ngừng hoạt động; công tắc bật/tắt tạm ẩn. Muốn mở lại, đổi{" "}
+          <code className="text-[0.9em] text-primary-dark">CARD_PUBLIC_CLOSED</code> trong{" "}
+          <code className="text-[0.9em] text-primary-dark">lib/card/config.ts</code> thành{" "}
+          <code className="text-[0.9em] text-primary-dark">false</code>.
+        </p>
+      </div>
       <div className="mt-5" />
       <CardPrintSettings
         key={`${cardPrint.size}-${cardPrint.marginMm}-${cardPrint.gapMm}`}

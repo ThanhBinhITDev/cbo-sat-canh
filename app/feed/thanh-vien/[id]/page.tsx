@@ -8,7 +8,6 @@ import { FacebookIcon, MessengerIcon } from "@/components/site/BrandIcons";
 import {
   ExternalLink,
   Phone,
-  IdCard,
   Award,
   Star,
   MessageCircle,
@@ -170,12 +169,6 @@ export default async function MemberProfileView({
                   className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary-dark"
                 >
                   <Pencil size={15} /> Sửa trang cá nhân
-                </Link>
-                <Link
-                  href="/feed/the"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#e4e6eb] px-3 py-2 text-sm font-semibold text-[#050505] hover:bg-[#d8dadf]"
-                >
-                  <IdCard size={15} /> Thẻ nhân viên
                 </Link>
               </>
             ) : (

@@ -48,8 +48,8 @@ export default async function SignupPage() {
             <h1 className="section-title">Đăng ký tham gia {content.site.name}</h1>
             <p className="mx-auto mt-3 max-w-2xl text-ink/70">
               Điền thông tin bên dưới. Quản trị viên sẽ kiểm tra và tạo tài khoản
-              nội bộ cho bạn — sau khi được duyệt, bạn có thể tạo thẻ nhân viên và
-              truy cập trang cá nhân.
+              nội bộ cho bạn — sau khi được duyệt, bạn có thể đăng nhập và truy cập
+              trang cá nhân.
             </p>
           </div>
         </div>
@@ -64,7 +64,7 @@ export default async function SignupPage() {
                     "Bạn điền thông tin, tự đặt mật khẩu và gửi đơn.",
                     "Quản trị viên kiểm tra thông tin, có thể liên hệ để xác minh.",
                     "Quản trị viên duyệt — tài khoản được kích hoạt.",
-                    "Đăng nhập bằng email + mật khẩu của bạn, rồi tạo thẻ nhân viên.",
+                    "Đăng nhập bằng email + mật khẩu của bạn để vào trang cá nhân.",
                   ].map((step, i) => (
                     <li key={step} className="flex gap-3">
                       <span

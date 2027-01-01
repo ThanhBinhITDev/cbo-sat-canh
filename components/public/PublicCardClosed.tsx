@@ -14,11 +14,11 @@ export default function PublicCardClosed({ content }: { content: Content }) {
       <main className="flex-1">
         <div className="border-b border-line" style={{ background: "var(--brand-muted)" }}>
           <div className="container-site py-16 text-center">
-            <span className="section-kicker">Đang bảo trì</span>
-            <h1 className="section-title mt-2">Trang tạo và gửi thẻ đang bảo trì</h1>
+            <span className="section-kicker">Đã ngừng</span>
+            <h1 className="section-title mt-2">Trang tạo thẻ đã ngừng hoạt động</h1>
             <p className="mx-auto mt-3 max-w-xl text-ink/70">
-              Chúng tôi đang khắc phục một lỗi liên quan đến tạo và gửi thẻ. Các yêu cầu đã gửi
-              trước đó vẫn được xử lý bình thường trong trang quản trị.
+              Công cụ tạo và gửi thẻ nhân viên trên website đã được tắt. Các yêu cầu gửi trước đó
+              vẫn được ban quản trị xử lý bình thường.
             </p>
           </div>
         </div>
@@ -28,9 +28,9 @@ export default function PublicCardClosed({ content }: { content: Content }) {
               <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-muted text-primary">
                 <LockKeyhole size={22} aria-hidden />
               </span>
-              <p className="mt-4 text-base font-bold">Vui lòng quay lại sau</p>
+              <p className="mt-4 text-base font-bold">Cần hỗ trợ về thẻ?</p>
               <p className="mt-2 text-sm text-ink/65">
-                Nếu bạn cần hỗ trợ ngay, dùng nút liên hệ ở góc màn hình hoặc quay về trang chủ.
+                Vui lòng liên hệ ban quản trị qua hotline hoặc nút liên hệ ở góc màn hình.
               </p>
               <Link href="/" className="btn btn-primary mt-5 !py-2.5 text-sm">
                 Về trang chủ

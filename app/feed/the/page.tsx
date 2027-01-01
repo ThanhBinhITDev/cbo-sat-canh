@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
 import { getMyCard } from "@/lib/admin/cards";
@@ -9,12 +10,37 @@ import { getSettings } from "@/lib/settings";
 import { PageHeader } from "@/components/admin/ui";
 import MemberCardForm from "@/components/admin/MemberCardForm";
 import { IdCard } from "lucide-react";
+import { CARD_PUBLIC_CLOSED } from "@/lib/card/config";
 
 export const dynamic = "force-dynamic";
 
 export default async function MemberCardFeedPage() {
   const user = await getSessionUser();
   if (!user?.profile) redirect("/dang-nhap");
+
+  // Sếp chốt 01/01/2027: ngừng tạo thẻ — trang thành viên cũng đóng.
+  if (CARD_PUBLIC_CLOSED) {
+    return (
+      <div className="mx-auto max-w-3xl">
+        <PageHeader
+          title="Thẻ nhân viên"
+          description="Tính năng tạo thẻ đã ngừng hoạt động."
+        />
+        <div className="card p-6 text-sm leading-relaxed text-ink/70">
+          <p className="text-base font-bold text-ink">
+            Tính năng tạo thẻ nhân viên đã ngừng hoạt động
+          </p>
+          <p className="mt-2">
+            Ban quản trị đã tắt công cụ tạo và xuất thẻ trên website. Thẻ đã tạo trước đó vẫn
+            được lưu và do ban quản trị quản lý.
+          </p>
+          <Link href="/feed" className="btn btn-ghost mt-4 !py-2.5 text-sm">
+            Về bảng tin
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   const [myCard, brand, positionsRes, themesRes] = await Promise.all([
     getMyCard(user.id),

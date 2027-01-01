@@ -26,8 +26,9 @@ Không chỉ là trang giới thiệu: đây là **nền tảng chạy hoàn to�
 - `/lien-he` — form câu hỏi + thông tin liên hệ + bản đồ.
 - `/dang-ky` — đăng ký thành viên (chờ admin duyệt).
 - `/dang-nhap` — đăng nhập bằng **email hoặc username**.
-- `/tao-the`, `/gui-the` — công cụ **tạo thẻ nhân viên / thẻ thành viên** (vẽ trên canvas,
-  xem trước, xuất ảnh/PDF, gửi đơn cho admin duyệt; có Cloudflare Turnstile chống spam).
+- `/tao-the`, `/gui-the` — **đã ngừng từ 01/01/2027**: route vẫn tồn tại nhưng chỉ hiện màn
+  hình thông báo "đã ngừng hoạt động"; API `/api/card-requests` trả 403. Bật lại bằng cờ
+  `CARD_PUBLIC_CLOSED` trong `lib/card/config.ts`. Quản trị thẻ cũ vẫn ở `/admin/the-nhan-vien`.
 - `/chinh-sach-bao-mat` — chính sách bảo mật (dữ liệu thu thập, mục đích, quyền của người dùng).
 - `/dieu-khoan` — điều khoản sử dụng website.
 - `/admin/...` — CMS quản trị.
@@ -100,7 +101,7 @@ flowchart LR
                               ├─ /tin-tuc      Tin tức + chi tiết
                               ├─ /lien-he      Liên hệ + form + bản đồ
                               ├─ /dang-ky      Đăng ký thành viên
-                              ├─ /tao-the      Tạo / gửi thẻ
+                              ├─ /tao-the      Tạo / gửi thẻ (đã ngừng)
                               ├─ /feed         Mạng xã hội nội bộ (chỉ thành viên)
                               ├─ /admin        CMS (bảo vệ bởi proxy.ts)
                               └─ /api/*        Route handler

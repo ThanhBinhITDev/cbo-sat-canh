@@ -15,8 +15,8 @@ Sửa trong CMS → người dùng tải lại là thấy.
 | Đăng nhập | `/dang-nhap` | Công khai |
 | Chính sách bảo mật | `/chinh-sach-bao-mat` | Công khai |
 | Điều khoản sử dụng | `/dieu-khoan` | Công khai |
-| Tạo thẻ | `/tao-the` | Công khai (nếu bật `card_public`) |
-| Gửi đơn tạo thẻ | `/gui-the` | Công khai (nếu bật `card_public`) |
+| Tạo thẻ | `/tao-the` | **Đã ngừng** (`CARD_PUBLIC_CLOSED`) — chỉ hiện thông báo |
+| Gửi đơn tạo thẻ | `/gui-the` | **Đã ngừng** — chuyển hướng về `/tao-the` |
 | Mạng xã hội nội bộ | `/feed` và trang con | Thành viên đã đăng nhập |
 
 Không còn `/admin/login` riêng: đường dẫn này chuyển về `/dang-nhap`
@@ -120,7 +120,12 @@ Chi tiết API: [09-api-form-va-tin.md](./09-api-form-va-tin.md).
 - Tài khoản chưa có hồ sơ → hiện *"Tài khoản chưa được cấp quyền"*.
 - Hỗ trợ quên mật khẩu qua Supabase Auth.
 
-## 5.9. `/tao-the` và `/gui-the` — thẻ nhân viên
+## 5.9. `/tao-the` và `/gui-the` — thẻ nhân viên (ĐÃ NGỪNG 01/01/2027)
+
+> Trạng thái hiện tại: cờ `CARD_PUBLIC_CLOSED = true` trong `lib/card/config.ts` buộc
+> `cardPublicEnabled = false`; `/tao-the` chỉ render màn hình "Trang tạo thẻ đã ngừng hoạt
+> động", `/gui-the` chuyển hướng về đó, `/api/card-requests` trả `403`. Mục "Thẻ nhân viên"
+> đã bị gỡ khỏi menu `/feed` và chân trang. Phần mô tả dưới đây giữ lại để tham khảo khi mở lại.
 
 - `/tao-the`: xem trước thẻ ngay trên trình duyệt — chọn kiểu thẻ (`executive`/`member`),
   kích thước, mẫu màu (`cbo`/`green`/`brown`/`purple`), kiểu trang trí (`motif`),
@@ -147,7 +152,7 @@ Chặn bởi `proxy.ts`: chưa đăng nhập bị chuyển về `/dang-nhap?den=
 | Thông báo | `/feed/thong-bao` | `notifications` |
 | Huy chương | `/feed/huy-chuong` | Huy chương cá nhân |
 | Xếp hạng | `/feed/xep-hang` | Bảng xếp hạng điểm đóng góp |
-| Thẻ của tôi | `/feed/the` | Thẻ nhân viên của thành viên |
+| Thẻ của tôi | `/feed/the` | Đã đóng — hiện thông báo tính năng đã ngừng |
 
 ## 5.11. Yêu cầu kỹ thuật chung
 

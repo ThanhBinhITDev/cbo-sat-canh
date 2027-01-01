@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
+  CARD_PUBLIC_CLOSED,
   isCardLogoKey,
   isCardPaletteKey,
   normalizeCardPublicEnabled,
@@ -56,6 +57,10 @@ export async function POST(request: Request) {
     body = await request.json();
   } catch {
     return bad("Dữ liệu gửi lên không hợp lệ.");
+  }
+
+  if (CARD_PUBLIC_CLOSED) {
+    return bad("Trang tạo thẻ đã ngừng hoạt động.", 403);
   }
 
   if (typeof body.website === "string" && body.website.trim() !== "") {

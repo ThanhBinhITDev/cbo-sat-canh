@@ -85,8 +85,16 @@ export function normalizeCardPrintSettings(input: unknown): CardPrintSettings {
   };
 }
 
+/**
+ * Cờ tắt cứng trang tạo thẻ công khai (/tao-the, /gui-the, /api/card-requests).
+ * Sếp chốt 2027-01-01: ngừng cho tạo thẻ từ website. Khi = true, mọi cài đặt
+ * trong DB đều bị bỏ qua; muốn mở lại thì đổi về false.
+ */
+export const CARD_PUBLIC_CLOSED: boolean = true;
+
 /** Mặc định mở để các trang công khai không bị tắt sau khi deploy. */
 export function normalizeCardPublicEnabled(input: unknown): boolean {
+  if (CARD_PUBLIC_CLOSED) return false;
   if (typeof input === "boolean") return input;
   if (input && typeof input === "object") {
     const obj = input as Record<string, unknown>;

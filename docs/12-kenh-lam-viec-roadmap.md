@@ -17,7 +17,7 @@ Tổng cộng 82 commit từ 2026-10-06.
 | Phân quyền | 3 vai trò, `position_groups`, `canManageCollab`, `requireRole`, RLS 92 policy | ✅ |
 | Storage | `site-assets` (public), `internal-docs` (private, 10 MB) | ✅ |
 | Mạng xã hội nội bộ | `/feed` và 12 trang con (bảng tin, hồ sơ, thành viên, nhiệm vụ, dự án, hoạt động, tài liệu, tin nội bộ, thông báo, xếp hạng, huy chương, thẻ, việc của tôi) | ✅ |
-| Thẻ nhân viên | `/tao-the`, `/gui-the` (Turnstile), duyệt & in ở `/admin/the-nhan-vien/in`, 20 bảng màu + 15 kiểu trang trí | ✅ |
+| Thẻ nhân viên | `/tao-the`, `/gui-the` (đã ngừng 01/01/2027 theo `CARD_PUBLIC_CLOSED`); duyệt & in cũ vẫn ở `/admin/the-nhan-vien/in` | ⏸️ tắt |
 | Hệ màu động | 3 lớp, `THEME_VERSION = 2`, 6 preset, `ThemeSwitcher` + đổi màu cộng tác trong admin/feed | ✅ |
 | Giao diện Tết 2027 | `DEFAULT_THEME` đỏ – vàng, hoa lá rơi, 10 linh vật, lời chúc ngẫu nhiên, logo Tết 6 biến thể | ✅ |
 | Loader Tết | `TetLoader` (logo + "Đang tải…"), chọn classic/tết trong `/admin/giao-dien` | ✅ |
